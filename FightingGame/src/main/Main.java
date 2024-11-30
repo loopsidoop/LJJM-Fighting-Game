@@ -13,7 +13,7 @@ public class Main extends Application {
 	public static void main(String[] args) {
         launch(args);
     }
-	// HI
+	// THIS IS IT GUMAGANA NA
     @Override
     public void start(Stage stage){
         Menu menu = new Menu(stage, false);
