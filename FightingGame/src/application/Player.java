@@ -20,24 +20,24 @@ public class Player implements Runnable{
 
 //    private SpriteSheet idleSheet;
     
-    private final SpriteSheet idleSheet = new SpriteSheet("/player/boxerIdle.png", 8, 384, 384);
-    private final SpriteSheet walkLeftSheet = new SpriteSheet("/player/walkleft.png", 10, 384, 384);
-    private final SpriteSheet walkRightSheet = new SpriteSheet("/player/walkright.png", 10, 384, 384);
+    private SpriteSheet idleSheet;
+    private final SpriteSheet walkLeftSheet = new SpriteSheet("/player/walkleft.png", 8, 384, 384);
+    private final SpriteSheet walkRightSheet = new SpriteSheet("/player/walkright.png", 8, 384, 384);
 //    private final SpriteSheet quickPunchSheet = new SpriteSheet("punch.png", 10, 512, 512);
     
     private boolean isFlipped;
 
 	private String charImageFilePath;
 
-    public Player(double x, double y, boolean flip) {
+    public Player(double x, double y, String charImageFilePath, boolean flip) {
         this.x = x;
         this.y = y;
         this.isFlipped = flip;
         
         // set the image
 //        this.charImageFilePath = charImageFilePath;
-//        this.idleSheet = idleSheet;
-   
+        this.idleSheet = new SpriteSheet(charImageFilePath, 10, 384, 384);
+        System.out.println(this.idleSheet.getFrameCount());
     }
     
     
@@ -54,13 +54,13 @@ public class Player implements Runnable{
 	
 	public void moveLeft() {
         state = State.WALK_LEFT;
-        x -= 5;
+        x -= 10;
         
     }
 
     public void moveRight() {
         state = State.WALK_RIGHT;
-        x += 5;
+        x += 10;
     }
 	
 	public void update() {
@@ -79,7 +79,7 @@ public class Player implements Runnable{
 
         double drawX = x; 
         double scaleX = 1;
-        if (isFlipped) {
+        if (this.isFlipped == true && this.state == state.IDLE) {
         	scaleX = -1; 
         	drawX = x + frameWidth;
         }
@@ -98,7 +98,7 @@ public class Player implements Runnable{
         switch (state) {
         case WALK_LEFT: return walkLeftSheet;
         case WALK_RIGHT: return walkRightSheet;
-        default: return idleSheet;
+        default: return this.idleSheet;
     }
 	}
 

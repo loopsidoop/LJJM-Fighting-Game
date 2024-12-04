@@ -32,30 +32,25 @@ public class GameTimer extends AnimationTimer{
 	private Thread playerTwoThread;
 	
 	public final static int P1_START_X = 100;
-	public final static int P1_START_Y = 100;
+	public final static int P1_START_Y = 300;
 	public final static int P2_START_X = 400;
-	public final static int P2_START_Y = 100;
+	public final static int P2_START_Y = 300;
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
-	
-	private final String boxerIdlePath = getClass().getResource("/player/BoxerIdle.png").toExternalForm();
-	private final String knightIdlePath = getClass().getResource("/player/KnightIdle.png").toExternalForm();
-	
-	private final SpriteSheet boxerIdle = new SpriteSheet(boxerIdlePath, 8, 384, 384);
-	private final SpriteSheet knightIdle = new SpriteSheet(knightIdlePath, 8, 384, 384);
+//	
+	private final String boxerIdlePath = "/player/BoxerIdle.png";
+	private final String knightIdlePath = "/player/KnightIdle.png";
+
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
+    
     	
- 
-    	
-//    	this.playerOne = new Player(P1_START_X, P1_START_Y, this.boxerIdle, false);
-//    	this.playerTwo = new Player(P2_START_X, P2_START_Y, this.knightIdle, true);
-    	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, true);
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, this.boxerIdlePath, false);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, this.knightIdlePath, true);
+    
     	
     	this.playerOneThread = new Thread(playerOne);
         this.playerTwoThread = new Thread(playerTwo);
@@ -103,31 +98,27 @@ public class GameTimer extends AnimationTimer{
 	    else if (activeKeys.contains(KeyCode.LEFT) && !activeKeys.contains(KeyCode.RIGHT)) {
 	    	playerTwo.moveLeft(); // ensures moving left without moving right
 	    } else playerTwo.idle(); // it means neither or both keys are pressed, so stop moving
-	    
+//	    
 	    playerOne.update();
 	    playerTwo.update();
 	}
 	
 	private void render() {
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
 	}
 	
 	@Override
-	public void handle(long now) {
-		gc.clearRect(0, 0, Menu.WINDOW_WIDTH,Menu.WINDOW_HEIGHT);
-        
-        gc.drawImage(backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-        
-        
-		this.handleKeyPressEvent();
-		
+	public void handle(long now) {   
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
+			this.handleKeyPressEvent();
 			update();
 			render();
 			lastFrameTime = now;
 		}
+	
 	}
 
 }
