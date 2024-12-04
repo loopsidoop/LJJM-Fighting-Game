@@ -41,14 +41,21 @@ public class GameTimer extends AnimationTimer{
 	private final String boxerIdlePath = getClass().getResource("/player/BoxerIdle.png").toExternalForm();
 	private final String knightIdlePath = getClass().getResource("/player/KnightIdle.png").toExternalForm();
 	
+	private final SpriteSheet boxerIdle = new SpriteSheet(boxerIdlePath, 8, 384, 384);
+	private final SpriteSheet knightIdle = new SpriteSheet(knightIdlePath, 8, 384, 384);
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
     	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, this.boxerIdlePath, false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, this.knightIdlePath, true);
+ 
+    	
+//    	this.playerOne = new Player(P1_START_X, P1_START_Y, this.boxerIdle, false);
+//    	this.playerTwo = new Player(P2_START_X, P2_START_Y, this.knightIdle, true);
+    	
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, false);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, true);
     	
     	this.playerOneThread = new Thread(playerOne);
         this.playerTwoThread = new Thread(playerTwo);

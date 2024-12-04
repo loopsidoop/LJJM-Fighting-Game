@@ -18,24 +18,26 @@ public class Player implements Runnable{
     private enum State { IDLE, WALK_LEFT, WALK_RIGHT, QUICK_PUNCH, STRONG_PUNCH }
     private State state = State.IDLE;
 
-    private SpriteSheet idleSheet;
-    private final SpriteSheet walkLeftSheet = new SpriteSheet("walkleft.png", 10, 384, 384);
-    private final SpriteSheet walkRightSheet = new SpriteSheet("walkright.png", 10, 384, 384);
+//    private SpriteSheet idleSheet;
+    
+    private final SpriteSheet idleSheet = new SpriteSheet("/player/boxerIdle.png", 8, 384, 384);
+    private final SpriteSheet walkLeftSheet = new SpriteSheet("/player/walkleft.png", 10, 384, 384);
+    private final SpriteSheet walkRightSheet = new SpriteSheet("/player/walkright.png", 10, 384, 384);
 //    private final SpriteSheet quickPunchSheet = new SpriteSheet("punch.png", 10, 512, 512);
     
     private boolean isFlipped;
 
 	private String charImageFilePath;
 
-    public Player(double x, double y,  String charImageFilePath, boolean flip) {
+    public Player(double x, double y, boolean flip) {
         this.x = x;
         this.y = y;
         this.isFlipped = flip;
         
         // set the image
-        this.charImageFilePath = charImageFilePath;
-        
-        this.idleSheet = new SpriteSheet(this.charImageFilePath, 8, 384, 384);
+//        this.charImageFilePath = charImageFilePath;
+//        this.idleSheet = idleSheet;
+   
     }
     
     
