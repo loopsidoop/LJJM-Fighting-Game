@@ -1,0 +1,33 @@
+package application;
+
+import javafx.scene.image.Image;
+
+public class SpriteSheet {
+	private final Image sheetImage;
+    private final int frameCount;
+    private final int frameWidth;
+    private final int frameHeight;
+
+    public SpriteSheet(String filePath, int frameCount, int frameWidth, int frameHeight) {
+        this.sheetImage = new Image(filePath);
+        this.frameCount = frameCount;
+        this.frameWidth = frameWidth;
+        this.frameHeight = frameHeight;
+    }
+
+    public Image getImage() {
+        return sheetImage;
+    }
+
+    public int getFrameCount() {
+        return frameCount;
+    }
+
+    public int getFrameWidth() {
+        return frameWidth;
+    }
+
+    public int getFrameHeight() {
+        return frameHeight;
+    }
+}

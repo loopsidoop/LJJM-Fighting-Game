@@ -22,7 +22,7 @@ public class Menu {
 	public final static int WINDOW_WIDTH = 1280;
 	public final static int WINDOW_HEIGHT = 720;
 	
-	private Image bgImgGif = new Image(getClass().getResource("/bgImage/menuJungle.gif").toExternalForm()); // get image
+	private Image bgImgGif = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
 	private ImageView imageView;
 	
 	// FONT
@@ -143,9 +143,9 @@ public class Menu {
 	// WHAT HAPPENS WHEN YOU CLICKED BUTTON
 	private void handleButtonClick(String btnName) {
 		if(btnName.contentEquals("play")) {
-			
 			// change to game scene
-
+			Game game = new Game(this.stage);
+			this.stage.setScene(game.getScene());
 		} 
 		else if(btnName.contentEquals("guide")) {
 			// change to guide scene
