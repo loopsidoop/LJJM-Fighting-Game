@@ -5,9 +5,11 @@ import java.util.Set;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
+import javafx.scene.shape.Rectangle;
 
-public class Player implements Runnable{
+public class Player  implements Runnable {
 
 	private double x, y;
     private int frameIndex = 0;
@@ -15,37 +17,79 @@ public class Player implements Runnable{
     
     private static final long FRAME_DURATION = 1000 / 24; 
     
-    private enum State { IDLE, WALK_LEFT, WALK_RIGHT, QUICK_PUNCH, STRONG_PUNCH }
+    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, STRONG}
     private State state = State.IDLE;
 
 //    private SpriteSheet idleSheet;
     
+//    private final SpriteSheet boxerIdleSheet = new SpriteSheet("/player/BoxerIdle.png", 14, 384, 384);
+//    private final SpriteSheet boxerWalkLeftSheet = new SpriteSheet("/player/walkleft.png", 8, 384, 384);
+//    private final SpriteSheet boxerWalkRightSheet = new SpriteSheet("/player/walkright.png", 8, 384, 384);
+//    private final SpriteSheet knightIdleSheet = new SpriteSheet("/player/KnightIdle.png", 14, 384, 384);
+//    private final SpriteSheet knightWalkLeftSheet = new SpriteSheet("/player/walkleft.png", 8, 384, 384);
+//    private final SpriteSheet knightWalkRightSheet = new SpriteSheet("/player/walkright.png", 8, 384, 384);
+    
     private SpriteSheet idleSheet;
-    private final SpriteSheet walkLeftSheet = new SpriteSheet("/player/walkleft.png", 8, 384, 384);
-    private final SpriteSheet walkRightSheet = new SpriteSheet("/player/walkright.png", 8, 384, 384);
-//    private final SpriteSheet quickPunchSheet = new SpriteSheet("punch.png", 10, 512, 512);
+    private SpriteSheet walkLeftSheet;
+    private SpriteSheet walkRightSheet;
+    
+    public Rectangle playerHitBox;
     
     private boolean isFlipped;
 
 	private String charImageFilePath;
+	
+	public Image currentFrame;
 
-    public Player(double x, double y, String charImageFilePath, boolean flip) {
+    public Player(double x, double y, String character, boolean isPlayer2) {
         this.x = x;
         this.y = y;
-        this.isFlipped = flip;
+        this.isFlipped = isPlayer2; // means you're player two, flip the sprite
         
-        // set the image
-//        this.charImageFilePath = charImageFilePath;
-        this.idleSheet = new SpriteSheet(charImageFilePath, 10, 384, 384);
-        System.out.println(this.idleSheet.getFrameCount());
+        // character select
+        if(character == "boxer") {
+        	this.idleSheet = new SpriteSheet(this.x, this.y,"/player/BoxerIdle.png", 14, 384, 384);
+        	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/walkleft.png", 8, 384, 384);;
+        	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/walkright.png", 8, 384, 384);
+        }
+        else {
+        	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
+        	this.walkLeftSheet = new SpriteSheet(this.x, this.y, "/player/walkleft.png", 8, 384, 384);
+        	this.walkRightSheet = new SpriteSheet(this.x, this.y,"/player/walkright.png", 8, 384, 384);
+        }
+        updateHitBox();
+        getCurrentFrame();
+        
     }
     
+    public double getX() {
+    	return this.x;
+    }
+    public double getY() {
+    	return this.y;
+    }
     
+    public void getCurrentFrame() {
+    	SpriteSheet sheet = getCurrentSheet();
+		WritableImage frame = new WritableImage(
+		        sheet.getImage().getPixelReader(), // Source image's pixel reader
+		        (int) (frameIndex * sheet.getFrameWidth()),	// x-coordinate of the frame
+		        0,                                // y-coordinate (assuming one row of sprites)
+		        (int) sheet.getFrameWidth(),                 // Width of the frame
+		        (int) sheet.getFrameHeight()                 // Height of the frame
+		    ); 
+		this.currentFrame = frame;
+    }
     
+	public void updateHitBox() {
+		SpriteSheet sheet = getCurrentSheet();
+		this.playerHitBox = new Rectangle(this.x, this.y, sheet.getFrameWidth(), sheet.getFrameWidth());
+	}
+
+
 	@Override
 	public void run() {
 		this.update();
-		
 	}
 
 	public void idle() {
@@ -54,13 +98,12 @@ public class Player implements Runnable{
 	
 	public void moveLeft() {
         state = State.WALK_LEFT;
-        x -= 10;
-        
+        x -= 15;
     }
 
     public void moveRight() {
         state = State.WALK_RIGHT;
-        x += 10;
+        x += 15;
     }
 	
 	public void update() {
@@ -79,7 +122,7 @@ public class Player implements Runnable{
 
         double drawX = x; 
         double scaleX = 1;
-        if (this.isFlipped == true && this.state == state.IDLE) {
+        if (this.isFlipped == true && this.state == State.IDLE) { // player 2
         	scaleX = -1; 
         	drawX = x + frameWidth;
         }
@@ -91,6 +134,10 @@ public class Player implements Runnable{
                 frameWidth, frameHeight,
                 drawX * scaleX, y, 
                 frameWidth, frameHeight);
+
+        // get current frame and store the image
+        getCurrentFrame();
+        
         gc.restore();
     }
 
@@ -99,7 +146,7 @@ public class Player implements Runnable{
         case WALK_LEFT: return walkLeftSheet;
         case WALK_RIGHT: return walkRightSheet;
         default: return this.idleSheet;
-    }
+        }
 	}
 
 

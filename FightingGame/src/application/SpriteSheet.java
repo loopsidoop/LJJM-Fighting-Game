@@ -1,14 +1,17 @@
 package application;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
+import javafx.scene.shape.Rectangle;
 
 public class SpriteSheet {
 	private final Image sheetImage;
     private final int frameCount;
     private final int frameWidth;
     private final int frameHeight;
+   
 
-    public SpriteSheet(String filePath, int frameCount, int frameWidth, int frameHeight) {
+    public SpriteSheet(double x, double y, String filePath, int frameCount, int frameWidth, int frameHeight) {
         this.sheetImage = new Image(getClass().getResource(filePath).toExternalForm());
         this.frameCount = frameCount;
         this.frameWidth = frameWidth;

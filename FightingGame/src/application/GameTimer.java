@@ -11,6 +11,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 public class GameTimer extends AnimationTimer{
@@ -48,8 +49,8 @@ public class GameTimer extends AnimationTimer{
     	this.scene = scene;
     
     	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, this.boxerIdlePath, false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, this.knightIdlePath, true);
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", false);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "knight", true);
     
     	
     	this.playerOneThread = new Thread(playerOne);
@@ -101,6 +102,14 @@ public class GameTimer extends AnimationTimer{
 //	    
 	    playerOne.update();
 	    playerTwo.update();
+	    
+	    playerOne.updateHitBox();
+	    playerTwo.updateHitBox();
+	    
+	  
+//	    System.out.println("width frame: "+playerOne.currentFrame.getWidth());
+	    System.out.println("x : "+playerOne.getX());
+	    
 	}
 	
 	private void render() {
@@ -108,6 +117,9 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
+		
+		gc.setStroke(Color.BLACK);
+		gc.strokeRect(playerOne.getX(), playerOne.getY(), playerOne.currentFrame.getWidth(), playerOne.currentFrame.getHeight());
 	}
 	
 	@Override
