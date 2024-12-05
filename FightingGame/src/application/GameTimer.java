@@ -51,7 +51,7 @@ public class GameTimer extends AnimationTimer{
     
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "knight", true);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "boxer", true);
     
     	
     	this.playerOneThread = new Thread(playerOne);
@@ -127,6 +127,9 @@ public class GameTimer extends AnimationTimer{
 	    playerOne.updateHitBox();
 	    playerTwo.updateHitBox();
 	    
+	    playerOne.updateAttackBox();
+//	    playerTwo.updateHitBox();
+	    
 
 	    
 	}
@@ -141,10 +144,20 @@ public class GameTimer extends AnimationTimer{
 //		gc.strokeRect(playerOne.getX(), playerOne.getY(), playerOne.currentFrame.getWidth(), playerOne.currentFrame.getHeight());
 		gc.setLineWidth(5);
 		gc.setStroke(Color.RED);
-		gc.strokeRect(playerOne.getX()+112, playerOne.getY()+80, 136, 240);
+		gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240);
 		
 		gc.setStroke(Color.RED);
-		gc.strokeRect(playerTwo.getX()+136, playerTwo.getY()+80, 136, 240);	
+		gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240);	// looking left
+		
+		gc.setStroke(Color.BLACK);
+		if((playerOne.getFrameIndex() == 2 || playerOne.getFrameIndex() == 3) && (playerOne.getIsBasic())) {
+			gc.strokeRect(playerOne.getX()+304, playerOne.getY()+168, 56, 32);	
+		}
+
+		gc.setStroke(Color.RED);
+		gc.strokeRect(0,0,0,0);	
+		
+	
 	}
 	
 	public void checkWalkCollision() {
@@ -164,20 +177,24 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	public void checkAttackCollision() {
+		if(playerOne.playerAttackBox.intersects(playerTwo.playerHitBox)) {
+			System.out.println("Player One hits Player Two!");
+		}
+	}
+	
 	@Override
 	public void handle(long now) {   
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.checkWalkCollision(); // for walking collisions
+			this.checkAttackCollision();
 			
 			this.handleKeyPressEvent();
 			updatePlayers();
 			render();
 			lastFrameTime = now;
 			
-			System.out.println("Player 1: "+(playerOne.getX()+112+136));
-			System.out.println("Player 2: "+(playerTwo.getX()+136));
-			System.out.println(activeKeys);
-			// check intersect
+
 			
 		}
 	

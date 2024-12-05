@@ -34,7 +34,6 @@ public class Game {
     
         // start the car and pedestrian threads
         gameTimer.startPlayerThreads();
-        System.out.println("xd");
 	}
 	
 	public Scene getScene() {

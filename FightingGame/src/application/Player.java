@@ -35,6 +35,17 @@ public class Player  implements Runnable {
     private SpriteSheet basicAttkSheet;
     
     public Rectangle2D playerHitBox;
+    public Rectangle2D playerAttackBox;
+    
+    public Rectangle2D playerBoxerAttackBox;
+    public Rectangle2D playerKnightAttackBox;
+    
+    private int basicAttkXSize;
+    private int basicAttkYSize;
+    private int basicAttkXFrameDistRight;
+    private int basicAttkXFrameDistLeft;
+    private int basicAttkYFrameDist;
+    
     
     private boolean isFlipped;
 
@@ -44,10 +55,23 @@ public class Player  implements Runnable {
 
 	private boolean isBasic = false;
     private boolean canBasic = true;
+    
+    // for the player hitbox
+    private final int PLAYER_X_FRAME_DIST_LEFT = 144; // looking to the left
+    private final int PLAYER_X_FRAME_DIST_RIGHT = 104; // looking to the right
+    private final int PLAYER_Y_FRAME_DIST = 80;
+    
+    
+    private final int PLAYER_X_SIZE = 136;
+    private final int PLAYER_Y_SIZE = 240;
+    
+	private String character;
+
 
     public Player(double x, double y, String character, boolean isPlayer2) {
         this.x = x;
         this.y = y;
+        this.character = character;
         this.isFlipped = isPlayer2; // means you're player two, flip the sprite
         
         // character select
@@ -56,6 +80,7 @@ public class Player  implements Runnable {
         	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/walkleft.png", 8, 384, 384);;
         	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/walkright.png", 8, 384, 384);
         	this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBasic.png", 10, 384, 384);
+        	
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -67,6 +92,9 @@ public class Player  implements Runnable {
         updateCurrentFrame(); // get the overall frame image (why not)
         updateHitBox(); // get (initialize in this case) hitbox
         
+        updateAttackBox(); // initialize the attackBox
+        
+        
     }
     
     public double getX() {
@@ -76,13 +104,57 @@ public class Player  implements Runnable {
     	return this.y;
     }
     
+    public int getFrameIndex() {
+    	return this.frameIndex;
+    }
+    
     public boolean getFlipped() {
     	return this.isFlipped;
+    }
+    
+    public boolean getIsBasic() {
+    	return this.isBasic;
     }
     
     public boolean getCanBasic() {
     	return this.canBasic;
     }
+    
+    public void updateAttackBox() {
+    	if(this.character == "boxer") {
+    		if((frameIndex == 2 || frameIndex == 3) && (isBasic)) {
+    			this.basicAttkXFrameDistRight = 304;
+            	this.basicAttkXFrameDistLeft = 24;
+            	this.basicAttkYFrameDist = 168;
+            	
+            	this.basicAttkXSize = 56;
+            	this.basicAttkYSize = 32;
+          
+            	
+            	if(isFlipped) { // looking to the left
+            		this.playerAttackBox = new Rectangle2D(
+            				this.x + basicAttkXFrameDistLeft, 
+            				this.y+basicAttkYFrameDist,
+            				basicAttkXSize,
+            				basicAttkYSize);
+            	}
+            	else { // looking to the right
+            		this.playerAttackBox = new Rectangle2D(
+            				this.x + basicAttkXFrameDistRight, 
+            				this.y+basicAttkYFrameDist,
+            				basicAttkXSize,
+            				basicAttkYSize);
+            	}
+    		}
+    		else {
+    			this.playerAttackBox = new Rectangle2D(0,0,0,0);
+    		}
+    		
+        	
+    	}
+  
+    }
+    
    
     public void updateCurrentFrame() {
     	SpriteSheet sheet = getCurrentSheet();
@@ -97,9 +169,9 @@ public class Player  implements Runnable {
     }
     
 	public void updateHitBox() {
-		if(isFlipped) {
-			this.playerHitBox = new Rectangle2D(this.x+136, this.y+80, 136, 240);
-		}else this.playerHitBox = new Rectangle2D(this.x+112, this.y+80, 136, 240);
+		if(isFlipped) { // looking to the left
+			this.playerHitBox = new Rectangle2D(this.x+PLAYER_X_FRAME_DIST_LEFT, this.y+PLAYER_Y_FRAME_DIST, PLAYER_X_SIZE, PLAYER_Y_SIZE);
+		}else this.playerHitBox = new Rectangle2D(this.x+PLAYER_X_FRAME_DIST_RIGHT, this.y+PLAYER_Y_FRAME_DIST, PLAYER_X_SIZE, PLAYER_Y_SIZE);
 	}
 
 
