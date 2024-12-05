@@ -40,6 +40,10 @@ public class Player  implements Runnable {
 	private String charImageFilePath;
 	
 	public Image currentFrame;
+	
+	private boolean walkingLeft = false;
+	private boolean walkingRight = false;
+	private boolean chill = true;
 
     public Player(double x, double y, String character, boolean isPlayer2) {
         this.x = x;
@@ -69,6 +73,23 @@ public class Player  implements Runnable {
     	return this.y;
     }
     
+    
+    public boolean isChill() {
+    	return this.chill;
+    }
+    
+    public boolean isWalkingRight() {
+		return this.walkingRight;
+    }
+    
+    public boolean isWalkingLeft() {
+		return this.walkingLeft;
+    }
+    
+    public boolean getFlipped() {
+    	return this.isFlipped;
+    }
+   
     public void getCurrentFrame() {
     	SpriteSheet sheet = getCurrentSheet();
 		WritableImage frame = new WritableImage(
@@ -82,8 +103,9 @@ public class Player  implements Runnable {
     }
     
 	public void updateHitBox() {
-		SpriteSheet sheet = getCurrentSheet();
-		this.playerHitBox = new Rectangle2D(this.x+112, this.y+80, 136, 240);
+		if(isFlipped) {
+			this.playerHitBox = new Rectangle2D(this.x+136, this.y+80, 136, 240);
+		}else this.playerHitBox = new Rectangle2D(this.x+112, this.y+80, 136, 240);
 	}
 
 
@@ -93,17 +115,26 @@ public class Player  implements Runnable {
 	}
 
 	public void idle() {
+		this.walkingLeft = false;
+		this.walkingRight = false;
+		this.chill = true;
 		state = State.IDLE;
     }
 	
 	public void moveLeft() {
+		this.walkingRight = false;
+		this.walkingLeft = true;
+		this.chill = false;
         state = State.WALK_LEFT;
-        x -= 15;
+        x -= GameTimer.player_move_spd;
     }
 
     public void moveRight() {
+    	this.walkingRight = true;
+		this.walkingLeft = false;
+		this.chill = false;
         state = State.WALK_RIGHT;
-        x += 15;
+        x += GameTimer.player_move_spd;
     }
 	
 	public void update() {

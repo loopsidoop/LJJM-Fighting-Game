@@ -24,6 +24,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private static final long FRAME_DURATION = 1000 / 24;
     
+	public static int player_move_spd = 15;
 
     private long lastFrameTime = 0;
 	
@@ -49,8 +50,8 @@ public class GameTimer extends AnimationTimer{
     	this.scene = scene;
     
     	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "knight", true);
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, "knight", false);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "boxer", true);
     
     	
     	this.playerOneThread = new Thread(playerOne);
@@ -85,7 +86,7 @@ public class GameTimer extends AnimationTimer{
 		// RED CAR MOVE SETS
 		// LEFT AND RIGHT
 		if (activeKeys.contains(KeyCode.D) && !activeKeys.contains(KeyCode.A)) {
-	       playerOne.moveRight(); // ensures moving right without moving left
+			playerOne.moveRight(); // ensures moving right without moving left
 	    } 
 		else if (activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
 			playerOne.moveLeft(); // ensures moving left without moving right
@@ -124,7 +125,7 @@ public class GameTimer extends AnimationTimer{
 		gc.strokeRect(playerOne.getX()+112, playerOne.getY()+80, 136, 240);
 		
 		gc.setStroke(Color.RED);
-		gc.strokeRect(playerTwo.getX()+112, playerTwo.getY()+80, 136, 240);
+		gc.strokeRect(playerTwo.getX()+136, playerTwo.getY()+80, 136, 240);
 		
 		
 		
@@ -137,11 +138,26 @@ public class GameTimer extends AnimationTimer{
 			update();
 			render();
 			lastFrameTime = now;
-			
+			System.out.println("Player 1: "+playerOne.getX());
+			System.out.println("Player 2: "+playerTwo.getX());
+			System.out.println(activeKeys);
 			// check intersect
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
-				System.out.println("intersect!!");
+				if(!playerOne.getFlipped()) { // nasa left side;
+					if(activeKeys.contains(KeyCode.A) || (activeKeys.contains(KeyCode.LEFT) && (this.playerTwo.getX()-this.playerOne.getY()<=115))) {
+						player_move_spd = 15;
+					}
+//					else if(playerTwo.isWalkingRight() && !playerOne.isWalkingRight()) {
+//						player_move_spd = 15;
+//					}
+					else player_move_spd = 0;
+				}
+				System.out.println("intersect");
 			}
+			else {
+				System.out.println("no");
+			}
+			
 		}
 	
 	}
