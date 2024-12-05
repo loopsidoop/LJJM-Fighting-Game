@@ -32,6 +32,7 @@ public class Player  implements Runnable {
     private SpriteSheet idleSheet;
     private SpriteSheet walkLeftSheet;
     private SpriteSheet walkRightSheet;
+    private SpriteSheet basicAttkSheet;
     
     public Rectangle2D playerHitBox;
     
@@ -40,10 +41,9 @@ public class Player  implements Runnable {
 	private String charImageFilePath;
 	
 	public Image currentFrame;
-	
-	private boolean walkingLeft = false;
-	private boolean walkingRight = false;
-	private boolean chill = true;
+
+	private boolean isBasic = false;
+    private boolean canBasic = true;
 
     public Player(double x, double y, String character, boolean isPlayer2) {
         this.x = x;
@@ -55,14 +55,17 @@ public class Player  implements Runnable {
         	this.idleSheet = new SpriteSheet(this.x, this.y,"/player/BoxerIdle.png", 14, 384, 384);
         	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/walkleft.png", 8, 384, 384);;
         	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/walkright.png", 8, 384, 384);
+        	this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBasic.png", 10, 384, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
         	this.walkLeftSheet = new SpriteSheet(this.x, this.y, "/player/walkleft.png", 8, 384, 384);
         	this.walkRightSheet = new SpriteSheet(this.x, this.y,"/player/walkright.png", 8, 384, 384);
+        	this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/player/KnightBasic.png", 6, 512, 384);
         }
-        updateHitBox();
-        getCurrentFrame();
+        
+        updateCurrentFrame(); // get the overall frame image (why not)
+        updateHitBox(); // get (initialize in this case) hitbox
         
     }
     
@@ -73,24 +76,15 @@ public class Player  implements Runnable {
     	return this.y;
     }
     
-    
-    public boolean isChill() {
-    	return this.chill;
-    }
-    
-    public boolean isWalkingRight() {
-		return this.walkingRight;
-    }
-    
-    public boolean isWalkingLeft() {
-		return this.walkingLeft;
-    }
-    
     public boolean getFlipped() {
     	return this.isFlipped;
     }
+    
+    public boolean getCanBasic() {
+    	return this.canBasic;
+    }
    
-    public void getCurrentFrame() {
+    public void updateCurrentFrame() {
     	SpriteSheet sheet = getCurrentSheet();
 		WritableImage frame = new WritableImage(
 		        sheet.getImage().getPixelReader(), // Source image's pixel reader
@@ -111,37 +105,60 @@ public class Player  implements Runnable {
 
 	@Override
 	public void run() {
-		this.update();
+		this.updatePlayer();
 	}
-
+	
+	// change states
 	public void idle() {
-		this.walkingLeft = false;
-		this.walkingRight = false;
-		this.chill = true;
-		state = State.IDLE;
+		if(!this.isBasic) { // can't idle during an attaack animation
+			state = State.IDLE;
+		}
     }
 	
 	public void moveLeft() {
-		this.walkingRight = false;
-		this.walkingLeft = true;
-		this.chill = false;
-        state = State.WALK_LEFT;
-        x -= GameTimer.player_move_spd;
+		if(!this.isBasic) {
+			state = State.WALK_LEFT;
+	        x -= GameTimer.player_move_spd;
+		}
+        
     }
 
     public void moveRight() {
-    	this.walkingRight = true;
-		this.walkingLeft = false;
-		this.chill = false;
-        state = State.WALK_RIGHT;
-        x += GameTimer.player_move_spd;
+    	if(!this.isBasic) {
+            state = State.WALK_RIGHT;
+            x += GameTimer.player_move_spd;
+    	}
+
     }
+    
+    public void basicAttk() {
+    	if(!this.isBasic) {
+    		this.isBasic = true;
+        	this.canBasic = false;
+        	frameIndex = 0;
+            state = State.BASIC;
+    	}
+    }
+    
 	
-	public void update() {
+	public void updatePlayer() {
         long now = System.currentTimeMillis();
 		if (now - lastUpdateTime > FRAME_DURATION) {
         	SpriteSheet sheet = getCurrentSheet();
-            frameIndex = (frameIndex + 1) % sheet.getFrameCount();            	
+        	// check if doing basic or special attack
+        	if(this.isBasic) { // in the middle of a basic attack
+        		if (frameIndex+1 < sheet.getFrameCount()) {
+            		frameIndex++;
+            	} 
+        		else { // basic animation is finished
+            		isBasic = false; 
+            		canBasic= true;
+//            		frameIndex = 0; // reset frameIndex so other animations can use it
+            	}
+        	}
+        	else {
+        		frameIndex = (frameIndex + 1) % sheet.getFrameCount();  
+        	}    	
             lastUpdateTime = now;
         }
     }
@@ -153,7 +170,9 @@ public class Player  implements Runnable {
 
         double drawX = x; 
         double scaleX = 1;
-        if (this.isFlipped == true && this.state == State.IDLE) { // player 2
+        
+        // we flip the image if you're player two
+        if (this.isFlipped == true && this.state != State.WALK_LEFT && this.state != State.WALK_RIGHT) { // player 2
         	scaleX = -1; 
         	drawX = x + frameWidth;
         }
@@ -166,8 +185,8 @@ public class Player  implements Runnable {
                 drawX * scaleX, y, 
                 frameWidth, frameHeight);
 
-        // get current frame and store the image
-        getCurrentFrame();
+        // update current frame and hitbox
+        updateCurrentFrame();
         updateHitBox();
         
         gc.restore();
@@ -177,6 +196,7 @@ public class Player  implements Runnable {
         switch (state) {
         case WALK_LEFT: return walkLeftSheet;
         case WALK_RIGHT: return walkRightSheet;
+        case BASIC: return basicAttkSheet;
         default: return this.idleSheet;
         }
 	}
