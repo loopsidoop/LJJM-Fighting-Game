@@ -108,7 +108,7 @@ public class GameTimer extends AnimationTimer{
 	    
 	  
 //	    System.out.println("width frame: "+playerOne.currentFrame.getWidth());
-	    System.out.println("x : "+playerOne.getX());
+//	    System.out.println("x : "+playerOne.getX());
 	    
 	}
 	
@@ -118,8 +118,16 @@ public class GameTimer extends AnimationTimer{
 		playerOne.render(gc);
 		playerTwo.render(gc);
 		
-		gc.setStroke(Color.BLACK);
-		gc.strokeRect(playerOne.getX(), playerOne.getY(), playerOne.currentFrame.getWidth(), playerOne.currentFrame.getHeight());
+//		gc.setStroke(Color.BLACK);
+//		gc.strokeRect(playerOne.getX(), playerOne.getY(), playerOne.currentFrame.getWidth(), playerOne.currentFrame.getHeight());
+		gc.setStroke(Color.RED);
+		gc.strokeRect(playerOne.getX()+112, playerOne.getY()+80, 136, 240);
+		
+		gc.setStroke(Color.RED);
+		gc.strokeRect(playerTwo.getX()+112, playerTwo.getY()+80, 136, 240);
+		
+		
+		
 	}
 	
 	@Override
@@ -129,6 +137,11 @@ public class GameTimer extends AnimationTimer{
 			update();
 			render();
 			lastFrameTime = now;
+			
+			// check intersect
+			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
+				System.out.println("intersect!!");
+			}
 		}
 	
 	}

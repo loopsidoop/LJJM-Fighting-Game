@@ -2,7 +2,7 @@ package application;
 
 import java.util.Set;
 
-
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
@@ -33,7 +33,7 @@ public class Player  implements Runnable {
     private SpriteSheet walkLeftSheet;
     private SpriteSheet walkRightSheet;
     
-    public Rectangle playerHitBox;
+    public Rectangle2D playerHitBox;
     
     private boolean isFlipped;
 
@@ -83,7 +83,7 @@ public class Player  implements Runnable {
     
 	public void updateHitBox() {
 		SpriteSheet sheet = getCurrentSheet();
-		this.playerHitBox = new Rectangle(this.x, this.y, sheet.getFrameWidth(), sheet.getFrameWidth());
+		this.playerHitBox = new Rectangle2D(this.x+112, this.y+80, 136, 240);
 	}
 
 
@@ -137,6 +137,7 @@ public class Player  implements Runnable {
 
         // get current frame and store the image
         getCurrentFrame();
+        updateHitBox();
         
         gc.restore();
     }
