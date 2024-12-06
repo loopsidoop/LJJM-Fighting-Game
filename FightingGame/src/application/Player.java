@@ -1,5 +1,6 @@
 package application;
 
+
 import java.util.Set;
 
 import javafx.geometry.Rectangle2D;
@@ -17,14 +18,16 @@ public class Player  implements Runnable {
     
     private static final long FRAME_DURATION = 1000 / 24; 
     
-    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY}
+    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC,HEAVY, HEAVY_1, HEAVY_2}
     private State state = State.IDLE;
     
     private SpriteSheet idleSheet;
     private SpriteSheet walkLeftSheet;
     private SpriteSheet walkRightSheet;
     private SpriteSheet basicAttkSheet;
-    private SpriteSheet heavyAttkSheet;
+    private SpriteSheet heavyAttkSheetFirst;
+    private SpriteSheet heavyAttkSheetSecond;
+    
     
     public Rectangle2D playerHitBox;
     public Rectangle2D playerAttackBox;
@@ -39,6 +42,7 @@ public class Player  implements Runnable {
     private int basicAttkYFrameDist;
     
     
+    
     private boolean isFlipped;
 
 	private String charImageFilePath;
@@ -49,6 +53,8 @@ public class Player  implements Runnable {
     private boolean canBasic = true;
     private boolean isHeavy = false;
     private boolean canHeavy = true;
+    
+    private boolean HeavyState = false;
     
     // for the player hitbox
     private final int PLAYER_X_FRAME_DIST_LEFT = 144; // looking to the left
@@ -79,8 +85,8 @@ public class Player  implements Runnable {
         	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/walkleft.png", 8, 384, 384);
         	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/walkright.png", 8, 384, 384);
         	this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBasic.png", 10, 384, 384);
-        	this.heavyAttkSheet = new SpriteSheet(this.x, this.y, "/player/BoxerHeavy.png", 18, 512, 384);
-        	
+        	this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/player/BoxerHeavyFirst.png", 9, 512, 384);
+        	this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/player/BoxerHeavySecond.png", 9, 512, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -97,6 +103,7 @@ public class Player  implements Runnable {
         
     }
     
+    // SETTERS AND GETTERS
     public double getX() {
     	return this.x;
     }
@@ -123,7 +130,7 @@ public class Player  implements Runnable {
     public boolean getIsHeavy() {
     	return this.isHeavy;
     }
-    
+  
     public boolean getCanHeavy() {
     	return this.canHeavy;
     }
@@ -136,6 +143,7 @@ public class Player  implements Runnable {
     	this.startAttackTime = b;
     }
     
+    // UPDATING HIT AND ATTACK BOX
 	public void updateHitBox() {
 		if(isFlipped) { // looking to the left
 			this.playerHitBox = new Rectangle2D(this.x+PLAYER_X_FRAME_DIST_LEFT, this.y+PLAYER_Y_FRAME_DIST, PLAYER_X_SIZE, PLAYER_Y_SIZE);
@@ -197,7 +205,7 @@ public class Player  implements Runnable {
 	
 	// change states
 	public void idle() {
-		if(!this.isBasic && !this.isHeavy) { // can't idle during an attack animation
+		if(!isBasic && !isHeavy) { // can't idle during an attack animation
 			state = State.IDLE;
 			if(whichPlayer) { // player 1
 				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
@@ -219,7 +227,7 @@ public class Player  implements Runnable {
     }
 	
 	public void moveLeft() {
-		if(!this.isBasic && !this.isHeavy) {
+		if(!isBasic && !isHeavy) {
 			state = State.WALK_LEFT;
 	        x -= GameTimer.player_move_spd;
 		}
@@ -227,7 +235,7 @@ public class Player  implements Runnable {
     }
 
     public void moveRight() {
-    	if(!this.isBasic && !this.isHeavy) {
+    	if(!isBasic && !isHeavy) {
             state = State.WALK_RIGHT;
             x += GameTimer.player_move_spd;
     	}
@@ -235,7 +243,7 @@ public class Player  implements Runnable {
     }
     
     public void basicAttk() {
-    	if(!this.isBasic) {
+    	if(!isBasic && !isHeavy) {
     		isBasic = true; // we set to indicate you're attacking
     		canBasic = false; // you can't cut your basic attack by another basic attack
         	frameIndex = 0; // set to 0 to start the animation
@@ -244,17 +252,17 @@ public class Player  implements Runnable {
     }
     
     public void heavyAttk() {
-    	if(!this.isHeavy) {
+		if(!isHeavy && !isBasic) {
     		isHeavy = true; // we set to indicate you're attacking
     		canHeavy = false; // you can't cut your basic attack by another basic attack
         	frameIndex = 0; // set to 0 to start the animation
-            state = State.HEAVY;
-    	}
+        	state = State.HEAVY;
+		}
+    	
     }
     // =========================================
     public void basicAttackAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
-    		System.out.println(frameIndex);
     		frameIndex++;
     	} 
 		else { // basic animation is finished
@@ -275,8 +283,7 @@ public class Player  implements Runnable {
     }
     
     public void heavyAttackAnimation(SpriteSheet sheet) {
-    	if (frameIndex+1 < sheet.getFrameCount()) {
-    		System.out.println(frameIndex);
+    	if (frameIndex+1 < sheet.getFrameCount()*2) {
     		frameIndex++;
     	} 
 		else { // heavy animation is finished
@@ -301,11 +308,10 @@ public class Player  implements Runnable {
 		if (now - lastUpdateTime > FRAME_DURATION) {
         	SpriteSheet sheet = getCurrentSheet();
         	// check if doing basic or special attack
-        	if(this.isBasic && !this.isHeavy) { // do the basic attack animation
+        	if(isBasic && !isHeavy) { // do the basic attack animation
         		basicAttackAnimation(sheet);
         	}
-        	else if (this.isHeavy && !this.isBasic) { // do the heavy attack animation
-        		System.out.println("here!");
+        	else if (isHeavy && !isBasic) { // do the heavy attack animation
         		heavyAttackAnimation(sheet);
         	}
         	else {
@@ -319,25 +325,33 @@ public class Player  implements Runnable {
         SpriteSheet sheet = getCurrentSheet();
         double frameWidth = sheet.getFrameWidth();
         double frameHeight = sheet.getFrameHeight();
-        System.out.println(frameWidth);
-        System.out.println(frameHeight);
 
         double drawX = x; 
         double scaleX = 1;
         
         // we flip the image if you're player two
-        if (this.isFlipped == true && this.state != State.WALK_LEFT && this.state != State.WALK_RIGHT) { // player 2
+        if (isFlipped == true && state != State.WALK_LEFT && state != State.WALK_RIGHT) { // player 2
         	scaleX = -1; 
         	drawX = x + frameWidth;
         }
 
         gc.save(); 
         gc.scale(scaleX, 1); 
-        gc.drawImage(sheet.getImage(),
-                frameIndex * frameWidth, 0,
-                frameWidth, frameHeight,
-                drawX * scaleX, y, 
-                frameWidth, frameHeight);
+        if(state == State.HEAVY) { // this is for the animation for the heavy attack, since it is split into two
+        	gc.drawImage(sheet.getImage(),
+                    (frameIndex/2) * frameWidth, 0,
+                    frameWidth, frameHeight,
+                    drawX * scaleX, y, 
+                    frameWidth, frameHeight);
+        }
+        else {
+            gc.drawImage(sheet.getImage(),
+                    (frameIndex) * frameWidth, 0,
+                    frameWidth, frameHeight,
+                    drawX * scaleX, y, 
+                    frameWidth, frameHeight);
+        }
+  
 
         // update current frame and hitbox
 //        updateCurrentFrame();
@@ -348,10 +362,18 @@ public class Player  implements Runnable {
 
 	private SpriteSheet getCurrentSheet() {
         switch (state) {
-        case WALK_LEFT: return walkLeftSheet;
-        case WALK_RIGHT: return walkRightSheet;
-        case BASIC: return basicAttkSheet;
-        case HEAVY: return heavyAttkSheet;
+        case WALK_LEFT: return this.walkLeftSheet;
+        case WALK_RIGHT: return this.walkRightSheet;
+        case BASIC: {
+        	return this.basicAttkSheet;
+        }
+        case HEAVY:
+        	if(frameIndex % 2 == 0) {
+        		return this.heavyAttkSheetFirst;
+        	}else {
+        		return this.heavyAttkSheetSecond;
+        	}
+        	
         default: return this.idleSheet;
         }
 	}

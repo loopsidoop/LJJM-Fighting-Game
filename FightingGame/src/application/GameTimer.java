@@ -99,6 +99,7 @@ public class GameTimer extends AnimationTimer{
 	    	playerTwo.moveLeft(); // ensures moving left without moving right
 	    } else playerTwo.idle(); // it means neither or both keys are pressed, so stop moving
 	    
+
 	}
 	
 	private void updateBasicAttk() {
@@ -118,7 +119,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) {
+		if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
 	    	playerOne.heavyAttk();
 	    	playerOne.setStartAttackTime(currentTime);
 	    }
@@ -126,30 +127,11 @@ public class GameTimer extends AnimationTimer{
 	    if(activeKeys.contains(KeyBinds.P2_HEAVY) && playerTwo.getCanHeavy()) {
 	    	playerTwo.heavyAttk();
 	    	playerTwo.setStartAttackTime(currentTime);
-	    }
+	    }   
+	    
 	    
 	}
-	
-	private void updatePlayers() {
-		// CHECK FOR MOVE LEFT AND RIGHT
-		this.updateWalk();
-	    
-	    // CHECK FOR BASIC ATTACK AND HEAVY ATTACK
-	    this.updateBasicAttk();
-	    this.updateHeavyAttk();
 
-	    playerOne.updatePlayer();
-	    playerTwo.updatePlayer();
-	    
-//	    playerOne.updateHitBox();
-//	    playerTwo.updateHitBox();
-	    
-//	    playerOne.updateAttackBox();
-//	    playerTwo.updateAttackBox();
-	    
-
-	    
-	}
 	
 	private void render() {
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
@@ -162,15 +144,33 @@ public class GameTimer extends AnimationTimer{
 		gc.setLineWidth(5);
 		
 		// PLAYER ONE---------------
-		gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
+		
+		if(!playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
+			gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
+		}
+		
 		if((playerOne.getFrameIndex() == 3 || playerOne.getFrameIndex() == 4 || 
 				playerOne.getFrameIndex() == 5) && (playerOne.getIsBasic())) {
 			gc.strokeRect(playerOne.getX()+240, playerOne.getY()+168, 120, 32); // attack hit box
-//			gc.strokeRect(playerOne.getX()+304, playerOne.getY()+168, 56, 32);	// attack box
+			gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
 		}
-		else if((playerOne.getFrameIndex() ==  6 || 
-				playerOne.getFrameIndex() == 7 || playerOne.getFrameIndex() == 8) && (playerOne.getIsBasic())) {
-//			gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 168, 240);
+		
+		// model box
+		if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()<= 4)) {
+			gc.strokeRect(playerOne.getX()+152, playerOne.getY()+80, 136, 240); // player model;
+		}
+		else if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 5 && playerOne.getFrameIndex() <= 11)) {
+			gc.strokeRect(playerOne.getX()+256, playerOne.getY()+80, 192, 240);
+			if(playerOne.getFrameIndex() >= 5 && playerOne.getFrameIndex() <= 9) {
+				gc.setStroke(Color.CRIMSON);
+				gc.strokeRect(playerOne.getX()+440, playerOne.getY()+200, 72, 40); // attack hit box
+			}
+		}
+		else if (playerOne.getIsHeavy() && (playerOne.getFrameIndex() == 12 || playerOne.getFrameIndex() == 13)) {
+			gc.strokeRect(playerOne.getX()+256, playerOne.getY()+80, 88, 240);
+		}
+		else if(playerOne.getIsHeavy() && (playerOne.getFrameIndex() >= 14)){
+			gc.strokeRect(playerOne.getX()+152, playerOne.getY()+80, 112, 240);
 		}
 		// ------------------
 		
@@ -222,6 +222,28 @@ public class GameTimer extends AnimationTimer{
 			}
 			else System.out.println("PARRY");
 		}
+	}
+	
+	
+	private void updatePlayers() {
+		// CHECK FOR MOVE LEFT AND RIGHT
+		this.updateWalk();
+	    
+	    // CHECK FOR BASIC ATTACK AND HEAVY ATTACK
+	    this.updateBasicAttk();
+	    this.updateHeavyAttk();
+
+    	playerOne.updatePlayer();
+	    playerTwo.updatePlayer();
+	    
+//	    playerOne.updateHitBox();
+//	    playerTwo.updateHitBox();
+	    
+//	    playerOne.updateAttackBox();
+//	    playerTwo.updateAttackBox();
+	    
+
+	    
 	}
 	
 	@Override
