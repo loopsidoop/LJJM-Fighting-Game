@@ -66,13 +66,16 @@ public class Player  implements Runnable {
     private final int PLAYER_Y_SIZE = 240;
     
 	private String character;
+	
+	private Boolean whichPlayer;
 
 
-    public Player(double x, double y, String character, boolean isPlayer2) {
+    public Player(double x, double y, String character, boolean isPlayer1) {
         this.x = x;
         this.y = y;
         this.character = character;
-        this.isFlipped = isPlayer2; // means you're player two, flip the sprite
+        this.whichPlayer = isPlayer1; // true for player one, false for player 2
+        this.isFlipped = !isPlayer1; // means you're player two, flip the sprite
         
         // character select
         if(character == "boxer") {
@@ -122,7 +125,7 @@ public class Player  implements Runnable {
     
     public void updateAttackBox() {
     	if(this.character == "boxer") {
-    		if((frameIndex == 2 || frameIndex == 3) && (isBasic)) {
+    		if((frameIndex == 3 || frameIndex == 4 || frameIndex == 5) && (isBasic)) {
     			this.basicAttkXFrameDistRight = 304;
             	this.basicAttkXFrameDistLeft = 24;
             	this.basicAttkYFrameDist = 168;
@@ -182,8 +185,19 @@ public class Player  implements Runnable {
 	
 	// change states
 	public void idle() {
-		if(!this.isBasic) { // can't idle during an attaack animation
+		if(!this.isBasic) { // can't idle during an attack animation
 			state = State.IDLE;
+			if(whichPlayer) { // player 1
+				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
+					canBasic = true; // you can do another basic attack
+				}
+			}
+			else { // player 2
+				if(!GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
+					canBasic = true; // you can do another basic attack
+				}
+			}
+			
 		}
     }
 	
@@ -205,13 +219,34 @@ public class Player  implements Runnable {
     
     public void basicAttk() {
     	if(!this.isBasic) {
-    		this.isBasic = true;
-        	this.canBasic = false;
-        	frameIndex = 0;
+    		isBasic = true; // we set to indicate you're attacking
+    		canBasic = false; // you can't cut your basic attack by another basic attack
+        	frameIndex = 0; // set to 0 to start the animation
             state = State.BASIC;
     	}
     }
     
+    public void basicAttackAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+    	} 
+		else { // basic animation is finished
+    		isBasic = false; 
+    		if(whichPlayer == true) { // player one
+        		if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
+        			canBasic = false;
+        		}
+        		else canBasic = true;
+    		}
+    		if(whichPlayer == false) { // player 2
+    			if(GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
+        			canBasic = false;
+        		}
+        		else canBasic = true;
+    		}
+
+    	}
+    }
 	
 	public void updatePlayer() {
         long now = System.currentTimeMillis();
@@ -219,14 +254,7 @@ public class Player  implements Runnable {
         	SpriteSheet sheet = getCurrentSheet();
         	// check if doing basic or special attack
         	if(this.isBasic) { // in the middle of a basic attack
-        		if (frameIndex+1 < sheet.getFrameCount()) {
-            		frameIndex++;
-            	} 
-        		else { // basic animation is finished
-            		isBasic = false; 
-            		canBasic= true;
-//            		frameIndex = 0; // reset frameIndex so other animations can use it
-            	}
+        		basicAttackAnimation(sheet);
         	}
         	else {
         		frameIndex = (frameIndex + 1) % sheet.getFrameCount();  

@@ -50,8 +50,8 @@ public class GameTimer extends AnimationTimer{
     	this.scene = scene;
     
     	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", false);
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "boxer", true);
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", true);
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "boxer", false);
     
     	
     	this.playerOneThread = new Thread(playerOne);
@@ -150,7 +150,8 @@ public class GameTimer extends AnimationTimer{
 		gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240);	// looking left
 		
 		gc.setStroke(Color.BLACK);
-		if((playerOne.getFrameIndex() == 2 || playerOne.getFrameIndex() == 3) && (playerOne.getIsBasic())) {
+		if((playerOne.getFrameIndex() == 3 || playerOne.getFrameIndex() == 4 || 
+				playerOne.getFrameIndex() == 5) && (playerOne.getIsBasic())) {
 			gc.strokeRect(playerOne.getX()+304, playerOne.getY()+168, 56, 32);	
 		}
 
@@ -189,6 +190,7 @@ public class GameTimer extends AnimationTimer{
 			this.checkWalkCollision(); // for walking collisions
 			this.checkAttackCollision();
 			
+			System.out.println(activeKeys);
 			this.handleKeyPressEvent();
 			updatePlayers();
 			render();
