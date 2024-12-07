@@ -18,7 +18,7 @@ public class Player  implements Runnable {
     
     private static final long FRAME_DURATION = 1000 / 24; 
     
-    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK}
+    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT}
     private State state = State.IDLE;
     
     private SpriteSheet idleSheet;
@@ -29,6 +29,7 @@ public class Player  implements Runnable {
     private SpriteSheet heavyAttkSheetSecond;
     private SpriteSheet hurtSheet;
     private SpriteSheet blockSheet;
+    private SpriteSheet dashSheetRight;
     
     
     public Rectangle2D playerHitBox;
@@ -51,6 +52,9 @@ public class Player  implements Runnable {
     
     private boolean canBlock = true;
     private boolean isBlock = false;
+    
+    private boolean isDash = false;
+    private Boolean canDash = true;
     
     private boolean HeavyState = false;
     
@@ -77,6 +81,7 @@ public class Player  implements Runnable {
         	this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/player/BoxerHeavySecond.png", 9, 512, 384);
         	this.hurtSheet = new SpriteSheet(this.x, this.y, "/player/BoxerHurt.png", 10, 384, 384);
         	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 10, 384, 384);
+        	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 8, 384, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -135,6 +140,14 @@ public class Player  implements Runnable {
     
     public boolean getCanBlock() {
     	return this.canBlock;
+    }
+    
+    public boolean getIsDash() {
+    	return this.isDash;
+    }
+    
+    public boolean getCanDash() {
+    	return this.canDash;
     }
     
     public long getStartAttackTime() {
@@ -261,7 +274,7 @@ public class Player  implements Runnable {
 	
 	// change states
 	public void idle() {
-		if(!isBasic && !isHeavy && !isHurt && !isBlock) { // can't idle during an attack animation
+		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = false;
 			if(whichPlayer == 1) { // player 1
@@ -298,7 +311,7 @@ public class Player  implements Runnable {
     }
 
     public void moveRight() {
-    	if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
     		if(whichPlayer == 2) {
     			canBlock = true;
     		}
@@ -309,6 +322,13 @@ public class Player  implements Runnable {
             x += GameTimer.player_move_spd;
     	}
 
+    }
+    
+    public void dashRight() {
+    	isDash = true;
+    	frameIndex = 0;
+    	state = State.DASH_RIGHT;
+    	x += GameTimer.player_move_spd+200;
     }
     
     public void basicAttk() {
@@ -428,16 +448,19 @@ public class Player  implements Runnable {
     public void blockAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
     		frameIndex++;
-//    		if(whichPlayer == 1 && (frameIndex%2==0)) {
-//    			this.x -= 3;
-//    		}
-//    		else {
-//    			this.x += 3;
-//    		}
     	} 
 		else { // heavy animation is finished
     		isBlock = false; 
     		
+    	}
+    }
+    
+    public void dashAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+    	} 
+		else { // heavy animation is finished
+    		isDash = false; 
     	}
     }
 	
@@ -450,6 +473,10 @@ public class Player  implements Runnable {
         	}
         	else if(isBlock) {
         		blockAnimation(sheet);
+        	}
+        	
+        	else if(isDash) {
+        		dashAnimation(sheet);
         	}
         	
         	// check if doing basic or special attack
@@ -535,6 +562,7 @@ public class Player  implements Runnable {
         	}
         case BLOCK: return this.blockSheet;
         case HURT: return this.hurtSheet;
+        case DASH_RIGHT: return this.dashSheetRight;
         default: return this.idleSheet;
         }
 	}

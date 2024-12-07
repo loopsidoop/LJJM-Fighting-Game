@@ -42,7 +42,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
 
-
+	private boolean isKeyReleased = true;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -69,6 +69,10 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyPressed(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
             	KeyCode code = e.getCode();
+            	if(code == KeyBinds.P1_MOVE_RIGHT) {
+            		handleDoubleTap(code);
+            	}
+            	
             	activeKeys.add(code);
 			}
 		}
@@ -78,6 +82,7 @@ public class GameTimer extends AnimationTimer{
 			public void handle(KeyEvent e){
 				KeyCode code = e.getCode();
 				activeKeys.remove(code);
+				isKeyReleased = true;
 			}
 		});
     }
@@ -194,15 +199,20 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
-	    	playerOne.heavyAttk();
-	    	playerOne.setStartAttackTime(currentTime);
-	    }
+		if(!playerOne.getIsDash()) {
+			if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
+		    	playerOne.heavyAttk();
+		    	playerOne.setStartAttackTime(currentTime);
+		    }
+		}
 		
-	    if(activeKeys.contains(KeyBinds.P2_HEAVY) && playerTwo.getCanHeavy()) {
-	    	playerTwo.heavyAttk();
-	    	playerTwo.setStartAttackTime(currentTime);
-	    }   
+		if(!playerTwo.getIsDash()) {
+		    if(activeKeys.contains(KeyBinds.P2_HEAVY) && playerTwo.getCanHeavy()) {
+		    	playerTwo.heavyAttk();
+		    	playerTwo.setStartAttackTime(currentTime);
+		    }   
+		}
+
 	    
 	    
 	}
@@ -231,6 +241,7 @@ public class GameTimer extends AnimationTimer{
 			player_move_spd = set_spd;
 			if(playerTwo.getCanBlock() && !playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
 				playerTwo.block();
+				playerTwo.setX(10);
 			}
 			else {
 				playerTwo.hurt();
@@ -241,6 +252,7 @@ public class GameTimer extends AnimationTimer{
 			player_move_spd = set_spd;
 			if(playerOne.getCanBlock() && !playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
 				playerOne.block();
+				playerOne.setX(-10);
 			}
 			else {
 				playerOne.hurt();
@@ -248,7 +260,31 @@ public class GameTimer extends AnimationTimer{
 			
 		}
 	}
+	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
+	private static final long DASH_COOLDOWN = 500;   
+    private long lastKeyPressTime = 0;
+    private long lastDashTime = 0;
 	
+	 private void handleDoubleTap(KeyCode code) {
+		 	if(isKeyReleased) {
+		 		long currentTime = System.currentTimeMillis();
+		 		
+		 		if (currentTime - lastDashTime < DASH_COOLDOWN) {
+		            return; // Ignore inputs during cooldown
+		        }
+		 		
+		        if (currentTime - lastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+		        	if(code == KeyBinds.P1_MOVE_RIGHT) {
+		        		playerOne.dashRight();
+		        	}
+		            System.out.println("Dash!");
+		            lastDashTime = currentTime; // Update the last dash time
+		            
+		        }
+		        lastKeyPressTime = currentTime;
+		        isKeyReleased = false;
+		 	}
+	    }
 	
 	private void updatePlayers() {
 		this.checkWalkCollision(); // for walking collisions
@@ -273,9 +309,11 @@ public class GameTimer extends AnimationTimer{
 	
 	@Override
 	public void handle(long now) {   
+		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.handleKeyPressEvent();
 //			System.out.println(activeKeys);
+//			System.out.println(currentMilliseconds);
 			updatePlayers();
 			render();
 			lastFrameTime = now;			
