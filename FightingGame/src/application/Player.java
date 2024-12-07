@@ -18,7 +18,7 @@ public class Player  implements Runnable {
     
     private static final long FRAME_DURATION = 1000 / 24; 
     
-    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC,HEAVY, HEAVY_1, HEAVY_2}
+    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK}
     private State state = State.IDLE;
     
     private SpriteSheet idleSheet;
@@ -27,6 +27,8 @@ public class Player  implements Runnable {
     private SpriteSheet basicAttkSheet;
     private SpriteSheet heavyAttkSheetFirst;
     private SpriteSheet heavyAttkSheetSecond;
+    private SpriteSheet hurtSheet;
+    private SpriteSheet blockSheet;
     
     
     public Rectangle2D playerHitBox;
@@ -35,15 +37,6 @@ public class Player  implements Runnable {
     public Rectangle2D player2ndHitBox;
     public Rectangle2D playerKnightAttackBox;
     
-    private int basicAttkXSize;
-    private int basicAttkYSize;
-    private int basicAttkXFrameDistRight;
-    private int basicAttkXFrameDistLeft;
-    private int basicAttkYFrameDist;
-    
-    
-    
-    private boolean isFlipped;
 
 	private String charImageFilePath;
 	
@@ -54,39 +47,36 @@ public class Player  implements Runnable {
     private boolean isHeavy = false;
     private boolean canHeavy = true;
     
+    private boolean isHurt = false;
+    
+    private boolean canBlock = true;
+    private boolean isBlock = false;
+    
     private boolean HeavyState = false;
-    
-    // for the player hitbox
-    private final int PLAYER_X_FRAME_DIST_LEFT = 144; // looking to the left
-    private final int PLAYER_X_FRAME_DIST_RIGHT = 104; // looking to the right
-    private final int PLAYER_Y_FRAME_DIST = 80;
-    
-    
-    private final int PLAYER_X_SIZE = 136;
-    private final int PLAYER_Y_SIZE = 240;
     
 	private String character;
 	
-	private Boolean whichPlayer;
+	private int whichPlayer;
 	
 	private long startAttackTime = 0;
 
 
-    public Player(double x, double y, String character, boolean isPlayer1) {
+    public Player(double x, double y, String character, int isPlayer1) {
         this.x = x;
         this.y = y;
         this.character = character;
-        this.whichPlayer = isPlayer1; // true for player one, false for player 2
-        this.isFlipped = !isPlayer1; // means you're player two, flip the sprite
+        this.whichPlayer = isPlayer1; // 1 for player one, 2 for player 2
         
         // character select
         if(character == "boxer") {
         	this.idleSheet = new SpriteSheet(this.x, this.y,"/player/BoxerIdle.png", 14, 384, 384);
-        	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/walkleft.png", 8, 384, 384);
-        	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/walkright.png", 8, 384, 384);
+        	this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/player/BoxerWalkLeft.png", 14, 384, 384);
+        	this.walkRightSheet = new SpriteSheet(this.x, this.y, "/player/BoxerWalkRight.png", 14, 384, 384);
         	this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBasic.png", 10, 384, 384);
         	this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/player/BoxerHeavyFirst.png", 9, 512, 384);
         	this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/player/BoxerHeavySecond.png", 9, 512, 384);
+        	this.hurtSheet = new SpriteSheet(this.x, this.y, "/player/BoxerHurt.png", 10, 384, 384);
+        	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 10, 384, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -96,14 +86,18 @@ public class Player  implements Runnable {
         }
         
 //        updateCurrentFrame(); // get the overall frame image (why not)
-//        updateHitBox(); // get (initialize in this case) hitbox
+        updateHitBox(); // get (initialize in this case) hitbox
         
-//        updateAttackBox(); // initialize the attackBox
+        updateAttackBox(); // initialize the attackBox
         
         
     }
     
     // SETTERS AND GETTERS
+    public void setX(int dist) {
+    	this.x += dist;
+    }
+    
     public double getX() {
     	return this.x;
     }
@@ -113,10 +107,6 @@ public class Player  implements Runnable {
     
     public int getFrameIndex() {
     	return this.frameIndex;
-    }
-    
-    public boolean getFlipped() {
-    	return this.isFlipped;
     }
     
     public boolean getIsBasic() {
@@ -135,6 +125,18 @@ public class Player  implements Runnable {
     	return this.canHeavy;
     }
     
+    public boolean getIsHurt() {
+    	return this.isHurt;
+    }
+    
+    public boolean getIsBlock() {
+    	return this.isBlock;
+    }
+    
+    public boolean getCanBlock() {
+    	return this.canBlock;
+    }
+    
     public long getStartAttackTime() {
     	return this.startAttackTime;
     }
@@ -143,49 +145,103 @@ public class Player  implements Runnable {
     	this.startAttackTime = b;
     }
     
-    // UPDATING HIT AND ATTACK BOX
+    // UPDATING HIT BOX
 	public void updateHitBox() {
-		if(isFlipped) { // looking to the left
-			this.playerHitBox = new Rectangle2D(this.x+PLAYER_X_FRAME_DIST_LEFT, this.y+PLAYER_Y_FRAME_DIST, PLAYER_X_SIZE, PLAYER_Y_SIZE);
-		}else this.playerHitBox = new Rectangle2D(this.x+PLAYER_X_FRAME_DIST_RIGHT, this.y+PLAYER_Y_FRAME_DIST, PLAYER_X_SIZE, PLAYER_Y_SIZE);
+		 // default character hitbox, regardless if boxer or knight
+	    // the distance of the hitbox from the actual frame
+	    int player_x_frame_dist_left = (int) this.x + 144; // looking to the left
+	    int player_x_frame_dist_right = (int) this.x + 104; // looking to the right
+	    int player_y_frame_dist = (int) this.y + 80;
+	    
+	    // the size of the hitbox
+	    int player_x_hitbox_size = 136;
+	    int player_y_hitbox_size = 240;
+		
+		
+		if(whichPlayer == 1) { // player One (looking right)
+			if(isHeavy) {
+				if(frameIndex >=7 && frameIndex <= 11) {
+					player_x_frame_dist_right += 104;
+					player_x_hitbox_size = 176;
+				}
+				else if(frameIndex >=12 && frameIndex <= 15) {
+					player_x_frame_dist_right += 104;
+					player_x_hitbox_size = 88;
+				}
+			}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
+		}
+		else if(whichPlayer == 2) { // player Two (looking left)
+			if(isHeavy) {
+				if(frameIndex >=7 && frameIndex <= 11) {
+					player_x_frame_dist_left -= 144;
+					player_x_hitbox_size = 184;
+				}
+				else if(frameIndex >=12 && frameIndex <= 15) {
+					player_x_hitbox_size = 88;
+				}
+			}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_left, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
+		}
+		
+
 	}
     
     public void updateAttackBox() {
+        int basicAttkXFrameDistRight = (int) this.x;
+    	int basicAttkXFrameDistLeft = (int) this.x;
+    	int basicAttkYFrameDist = (int) this.y;
+    	
+    	int basicAttkXSize = 0;
+    	int basicAttkYSize = 0;
+    	
+    	this.playerAttackBox = new Rectangle2D(0,0,0,0); // initialize it at nothing
     	if(this.character == "boxer") {
-    		if((frameIndex == 3 || frameIndex == 4 || frameIndex == 5) && (isBasic)) {
-    			this.basicAttkXFrameDistRight = 304;
-            	this.basicAttkXFrameDistLeft = 24;
-            	this.basicAttkYFrameDist = 168;
-            	
-            	this.basicAttkXSize = 56;
-            	this.basicAttkYSize = 32;
-          
-            	
-            	if(isFlipped) { // looking to the left
-            		this.playerAttackBox = new Rectangle2D(
-            				this.x + basicAttkXFrameDistLeft, 
-            				this.y+basicAttkYFrameDist,
-            				basicAttkXSize,
-            				basicAttkYSize);
-            	}
-            	else { // looking to the right
-            		this.playerAttackBox = new Rectangle2D(
-            				this.x + basicAttkXFrameDistRight, 
-            				this.y+basicAttkYFrameDist,
-            				basicAttkXSize,
-            				basicAttkYSize);
-            	}
+    		if (whichPlayer == 1 && !isHurt && !isBlock) { // looking right
+    			if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
+    				basicAttkXFrameDistRight += 240;
+    				basicAttkYFrameDist += 168;
+    				basicAttkXSize = 104;
+    				basicAttkYSize = 40;
+    			}
+    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 11)) {
+    				basicAttkXFrameDistRight += 208;
+    				basicAttkYFrameDist += 184;
+    				basicAttkXSize = 232;
+    				basicAttkYSize = 40;
+    				
+    				
+    			}
+    			this.playerAttackBox = new Rectangle2D(
+        				basicAttkXFrameDistRight, 
+        				basicAttkYFrameDist,
+        				basicAttkXSize,
+        				basicAttkYSize);
     		}
-    		else {
-    			this.playerAttackBox = new Rectangle2D(0,0,0,0);
-    		}
-    		
-        	
+    		else if (whichPlayer == 2  && !isHurt && !isBlock) { // looking left
+    			if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
+    				basicAttkXFrameDistLeft += 40;
+    				basicAttkYFrameDist += 168;
+    				basicAttkXSize = 104;
+    				basicAttkYSize = 40;
+    			}
+    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 11)) {
+    				basicAttkXFrameDistLeft -= 56;
+    				basicAttkYFrameDist += 184;
+    				basicAttkXSize = 232;
+    				basicAttkYSize = 40;
+    			}
+    			
+    			this.playerAttackBox = new Rectangle2D(
+        				basicAttkXFrameDistLeft, 
+        				basicAttkYFrameDist,
+        				basicAttkXSize,
+        				basicAttkYSize);
+    		}        	
     	}
   
     }
     
-   
     public void updateCurrentFrame() {
     	SpriteSheet sheet = getCurrentSheet();
 		WritableImage frame = new WritableImage(
@@ -195,7 +251,7 @@ public class Player  implements Runnable {
 		        (int) sheet.getFrameWidth(),                 // Width of the frame
 		        (int) sheet.getFrameHeight()                 // Height of the frame
 		    ); 
-		this.currentFrame = frame;
+		currentFrame = frame;
     }
     
 	@Override
@@ -205,9 +261,10 @@ public class Player  implements Runnable {
 	
 	// change states
 	public void idle() {
-		if(!isBasic && !isHeavy) { // can't idle during an attack animation
+		if(!isBasic && !isHeavy && !isHurt && !isBlock) { // can't idle during an attack animation
 			state = State.IDLE;
-			if(whichPlayer) { // player 1
+			canBlock = false;
+			if(whichPlayer == 1) { // player 1
 				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = true; // you can do another basic attack
 				}
@@ -215,7 +272,7 @@ public class Player  implements Runnable {
 					canHeavy = true; // you can do another heavy attack
 				}
 			}
-			else { // player 2
+			else if(whichPlayer == 2){ // player 2
 				if(!GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
 					canBasic = true; // you can do another basic attack
 				}
@@ -227,7 +284,13 @@ public class Player  implements Runnable {
     }
 	
 	public void moveLeft() {
-		if(!isBasic && !isHeavy) {
+		if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+			if(whichPlayer == 1) {
+    			canBlock = true;
+    		}
+    		else {
+    			canBlock = false;
+    		}
 			state = State.WALK_LEFT;
 	        x -= GameTimer.player_move_spd;
 		}
@@ -235,7 +298,13 @@ public class Player  implements Runnable {
     }
 
     public void moveRight() {
-    	if(!isBasic && !isHeavy) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+    		if(whichPlayer == 2) {
+    			canBlock = true;
+    		}
+    		else {
+    			canBlock = false;
+    		}
             state = State.WALK_RIGHT;
             x += GameTimer.player_move_spd;
     	}
@@ -243,7 +312,8 @@ public class Player  implements Runnable {
     }
     
     public void basicAttk() {
-    	if(!isBasic && !isHeavy) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+    		canBlock = false; // you cant block while attacking
     		isBasic = true; // we set to indicate you're attacking
     		canBasic = false; // you can't cut your basic attack by another basic attack
         	frameIndex = 0; // set to 0 to start the animation
@@ -252,14 +322,50 @@ public class Player  implements Runnable {
     }
     
     public void heavyAttk() {
-		if(!isHeavy && !isBasic) {
+		if(!isHeavy && !isBasic && !isHurt && !isBlock) {
+			canBlock = false; // you cant block while attacking
     		isHeavy = true; // we set to indicate you're attacking
     		canHeavy = false; // you can't cut your basic attack by another basic attack
         	frameIndex = 0; // set to 0 to start the animation
         	state = State.HEAVY;
 		}
+    }
+    
+    public void hurt() {
+    	if(!isHurt) { // you cant be chain hurt yeah gets
+    		// dont forget minus something sa lives
+    		
+    		// we reset the basic and heavy conditions
+        	isBasic = false;
+            canBasic = true;
+            isHeavy = false;
+            canHeavy = true;
+        	
+            frameIndex = 0;
+        	isHurt = true;
+        	state = State.HURT;
+    	}
+    }
+    
+    public void block() {
+    	if(canBlock) {
+          	isBlock = true;
+          	
+          	isHurt = false;
+          	
+          	isBasic = false;
+            canBasic = true;
+            isHeavy = false;
+            canHeavy = true;
+          	
+    		frameIndex = 0;
+        	state = State.BLOCK;
+    	}
     	
     }
+    
+    
+    
     // =========================================
     public void basicAttackAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
@@ -267,13 +373,13 @@ public class Player  implements Runnable {
     	} 
 		else { // basic animation is finished
     		isBasic = false; 
-    		if(whichPlayer == true) { // player one
+    		if(whichPlayer == 1) { // player one
         		if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
         			canBasic = false;
         		}
         		else canBasic = true;
     		}
-    		if(whichPlayer == false) { // player 2
+    		if(whichPlayer == 2) { // player 2
     			if(GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
         			canBasic = false;
         		}
@@ -288,13 +394,13 @@ public class Player  implements Runnable {
     	} 
 		else { // heavy animation is finished
     		isHeavy = false; 
-    		if(whichPlayer == true) { // player 1
+    		if(whichPlayer == 1) { // player 1
         		if(GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
         			canHeavy = false;
         		}
         		else canHeavy = true;
     		}
-    		if(whichPlayer == false) { // player 2
+    		if(whichPlayer == 2) { // player 2
     			if(GameTimer.activeKeys.contains(KeyBinds.P2_HEAVY)) {
         			canHeavy = false;
         		}
@@ -302,21 +408,61 @@ public class Player  implements Runnable {
     		}
     	}
     }
+    
+    public void hurtAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+    		if(whichPlayer == 1) {
+    			this.x -= 10;
+    		}
+    		else {
+    			this.x += 10;
+    		}
+    		
+    	} 
+		else { // heavy animation is finished
+    		isHurt = false; 
+    	}
+    }
+    
+    public void blockAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+//    		if(whichPlayer == 1 && (frameIndex%2==0)) {
+//    			this.x -= 3;
+//    		}
+//    		else {
+//    			this.x += 3;
+//    		}
+    	} 
+		else { // heavy animation is finished
+    		isBlock = false; 
+    		
+    	}
+    }
 	
 	public void updatePlayer() {
         long now = System.currentTimeMillis();
 		if (now - lastUpdateTime > FRAME_DURATION) {
         	SpriteSheet sheet = getCurrentSheet();
+        	if(isHurt) {
+        		hurtAnimation(sheet);
+        	}
+        	else if(isBlock) {
+        		blockAnimation(sheet);
+        	}
+        	
         	// check if doing basic or special attack
-        	if(isBasic && !isHeavy) { // do the basic attack animation
+        	else if(isBasic && !isHeavy &&!isHurt) { // do the basic attack animation
         		basicAttackAnimation(sheet);
         	}
-        	else if (isHeavy && !isBasic) { // do the heavy attack animation
+        	else if (isHeavy && !isBasic &&!isHurt) { // do the heavy attack animation
         		heavyAttackAnimation(sheet);
         	}
         	else {
         		frameIndex = (frameIndex + 1) % sheet.getFrameCount();  
         	}    	
+        	
             lastUpdateTime = now;
         }
     }
@@ -329,15 +475,34 @@ public class Player  implements Runnable {
         double drawX = x; 
         double scaleX = 1;
         
-        // we flip the image if you're player two
-        if (isFlipped == true && state != State.WALK_LEFT && state != State.WALK_RIGHT) { // player 2
-        	scaleX = -1; 
-        	drawX = x + frameWidth;
+        if(this.character == "boxer") {
+        	// adjust the heavy animation
+        	if(whichPlayer == 1 && state == State.HEAVY) {
+            	drawX = x - 48;
+            }
+            
+            // we flip the image if you're player two
+            if (whichPlayer == 2 && state != State.WALK_LEFT && state != State.WALK_RIGHT) { // player 2
+            	// adjust heavy animation
+            	if(state == State.HEAVY) {
+            		scaleX = -1; 
+                	drawX = x + frameWidth - 80;
+            	}
+            	else {
+            		scaleX = -1; 
+                	drawX = x + frameWidth;
+            	}
+            	
+            }
         }
+        else {
+        	
+        }
+        
 
         gc.save(); 
         gc.scale(scaleX, 1); 
-        if(state == State.HEAVY) { // this is for the animation for the heavy attack, since it is split into two
+        if(state == State.HEAVY && !isHurt) { // this is for the animation for the heavy attack, since it is split into two
         	gc.drawImage(sheet.getImage(),
                     (frameIndex/2) * frameWidth, 0,
                     frameWidth, frameHeight,
@@ -351,12 +516,7 @@ public class Player  implements Runnable {
                     drawX * scaleX, y, 
                     frameWidth, frameHeight);
         }
-  
 
-        // update current frame and hitbox
-//        updateCurrentFrame();
-//        updateHitBox();
-        
         gc.restore();
     }
 
@@ -373,7 +533,8 @@ public class Player  implements Runnable {
         	}else {
         		return this.heavyAttkSheetSecond;
         	}
-        	
+        case BLOCK: return this.blockSheet;
+        case HURT: return this.hurtSheet;
         default: return this.idleSheet;
         }
 	}
