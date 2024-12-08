@@ -122,13 +122,14 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
-		int starting_x  = 80; // starting x position relative to the small car image
+		int p1_starting_x  = 80;
+		int p2_starting_x  = 800;
 		int space = 40; // distance of every health to each other
 		for(int i=0; i<playerOne.getLives(); i++) {
-			gc.drawImage(health, starting_x+(space*i), 65);
+			gc.drawImage(health, p1_starting_x+(space*i), 65);
 		}
 		for(int i=0; i<playerTwo.getLives(); i++) {
-			gc.drawImage(health, starting_x+(space*i), 100);
+			gc.drawImage(health, p2_starting_x+(space*i), 65);
 		}
 //		showHitBox();
 	
