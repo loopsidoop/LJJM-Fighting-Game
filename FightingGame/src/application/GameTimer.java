@@ -197,13 +197,15 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
-	private static final long DASH_COOLDOWN = 200;   
+	private static final long DASH_COOLDOWN = 200;  
 //    private long lastKeyPressTime = 0;
 	private long lastKeyPressTimeP1 = 0;
 	private long lastKeyPressTimeP2 = 0;
 //    private long lastDashTime = 0;
-	private long lastDashTimeP1 = 0;
-	private long lastDashTimeP2 = 0;
+	private long lastLeftDashTimeP1 = 0;
+	private long lastRightDashTimeP1 = 0;
+	private long lastLeftDashTimeP2 = 0;
+	private long lastRightDashTimeP2 = 0;
     
     private KeyCode prevCodeP1 = null;
     private KeyCode prevCodeP2 = null;
@@ -214,54 +216,60 @@ public class GameTimer extends AnimationTimer{
     private void handleDoubleTap(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
-        // Handle Player 1
+        // Player 1 handling
         if (KeyBindsP1.contains(code)) {
-        	
-            if (currentTime - lastDashTimeP1 < DASH_COOLDOWN) return;
-            if (currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP1) {
-                if (code == KeyBinds.P1_MOVE_RIGHT && code == prevCodeP1) {
+            if (code == KeyCode.D) { // Dash Right
+                if (currentTime - lastRightDashTimeP1 >= DASH_COOLDOWN && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
+                    // Check if dash collides with playerTwo
                     if (playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
                     playerOne.dashRight();
-                } 
-                else if (code == KeyBinds.P1_MOVE_LEFT && code == prevCodeP1) {
-                	if(playerOne.playerHitBox.getMinX() - dash_dist < 0) {  // screen border
-                		System.out.println("here");
-                		dash_dist = (int) playerOne.playerHitBox.getMinX();
-                	}
-                    playerOne.dashLeft();
+                    lastRightDashTimeP1 = currentTime;
                 }
-                dash_dist = set_dash_dist; // Reset dash speed
-                player_move_spd = set_spd; // Reset movement speed
-                lastDashTimeP1 = currentTime;
+            } else if (code == KeyCode.A) { // Dash Left
+                if (currentTime - lastLeftDashTimeP1 >= DASH_COOLDOWN && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
+                    // Check if dash collides with screen boundary
+                    if (playerOne.playerHitBox.getMinX() - dash_dist < 0) {
+                        dash_dist = (int) playerOne.playerHitBox.getMinX();
+                    }
+                    playerOne.dashLeft();
+                    lastLeftDashTimeP1 = currentTime;
+                }
             }
+            // Reset state after dash
+            dash_dist = set_dash_dist;
+            player_move_spd = set_spd;
             lastKeyPressTimeP1 = currentTime;
-            isKeyReleasedP1 = false; // Dash in progress
+            prevCodeP1 = code;
         }
 
-        // Handle Player 2
+        // Player 2 handling
         if (KeyBindsP2.contains(code)) {
-            if (currentTime - lastDashTimeP2 < DASH_COOLDOWN) return;
-            if (currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP2) {
-                if (code == KeyBinds.P2_MOVE_RIGHT && code == prevCodeP2) {
-                	if(playerTwo.playerHitBox.getMaxX() + dash_dist  > Menu.WINDOW_WIDTH) {
-                		dash_dist = (int) (Menu.WINDOW_WIDTH - playerTwo.playerHitBox.getMaxX());
-                	}
+            if (code == KeyCode.RIGHT) { // Dash Right
+                if (currentTime - lastRightDashTimeP2 >= DASH_COOLDOWN && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
+                    // Check if dash collides with screen boundary
+                    if (playerTwo.playerHitBox.getMaxX() + dash_dist > Menu.WINDOW_WIDTH) {
+                        dash_dist = (int) (Menu.WINDOW_WIDTH - playerTwo.playerHitBox.getMaxX());
+                    }
                     playerTwo.dashRight();
-                } 
-                else if (code == KeyBinds.P2_MOVE_LEFT && code == prevCodeP2) {
+                    lastRightDashTimeP2 = currentTime;
+                }
+            } else if (code == KeyCode.LEFT) { // Dash Left
+                if (currentTime - lastLeftDashTimeP2 >= DASH_COOLDOWN && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
+                    // Check if dash collides with playerOne
                     if (playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
                     playerTwo.dashLeft();
+                    lastLeftDashTimeP2 = currentTime;
                 }
-                dash_dist = set_dash_dist; // Reset dash speed
-                player_move_spd = set_spd; // Reset movement speed
-                lastDashTimeP2 = currentTime;
             }
+            // Reset state after dash
+            dash_dist = set_dash_dist;
+            player_move_spd = set_spd;
             lastKeyPressTimeP2 = currentTime;
-            isKeyReleasedP2 = false; // Dash in progress
+            prevCodeP2 = code;
         }
     }
 
