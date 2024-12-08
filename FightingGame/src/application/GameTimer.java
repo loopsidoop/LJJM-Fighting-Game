@@ -27,6 +27,9 @@ public class GameTimer extends AnimationTimer{
 	public static int set_spd = 10;
 	public static int player_move_spd = set_spd;
 	
+	public static int set_dash_dist = 200;
+	public static int dash_dist = set_dash_dist;
+	
 
     private long lastFrameTime = 0;
 	
@@ -69,10 +72,11 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyPressed(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
             	KeyCode code = e.getCode();
-            	if(code == KeyBinds.P1_MOVE_RIGHT) {
+            	if(code == KeyBinds.P1_MOVE_RIGHT || code == KeyBinds.P1_MOVE_LEFT || 
+            			code == KeyBinds.P2_MOVE_LEFT || code == KeyBinds.P2_MOVE_RIGHT) {
             		handleDoubleTap(code);
             	}
-            	
+            	prevCode = code;
             	activeKeys.add(code);
 			}
 		}
@@ -93,7 +97,7 @@ public class GameTimer extends AnimationTimer{
 		playerOne.render(gc);
 		playerTwo.render(gc);
 		
-//		showHitBox();
+		showHitBox();
 	
 	}
 	
@@ -119,12 +123,12 @@ public class GameTimer extends AnimationTimer{
 		if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()<= 6) || playerOne.getFrameIndex() >= 16) {
 			gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
 		}
-		else if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 7 && playerOne.getFrameIndex() <= 11)) {
+		else if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 7 && playerOne.getFrameIndex() <= 9)) {
 			gc.strokeRect(playerOne.getX()+208, playerOne.getY()+80, 176, 240); // player model
 			gc.strokeRect(playerOne.getX()+208, playerOne.getY()+184, 232, 40); // attack hit box
 			
 		}
-		else if (playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 12 && playerOne.getFrameIndex() <= 15)) {
+		else if (playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 10 && playerOne.getFrameIndex() <= 15)) {
 			gc.strokeRect(playerOne.getX()+208, playerOne.getY()+80, 88, 240); // player model
 		}
 		// ------------------
@@ -148,12 +152,12 @@ public class GameTimer extends AnimationTimer{
 		if(playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()<= 6 || playerTwo.getFrameIndex() >= 16)) {
 			gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240); // player model
 		}
-		else if(playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 7 && playerTwo.getFrameIndex() <= 11)) {
+		else if(playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 7 && playerTwo.getFrameIndex() <= 9)) {
 			gc.strokeRect(playerTwo.getX(), playerTwo.getY()+80, 184, 240); // player model
 			gc.strokeRect(playerTwo.getX()-56, playerTwo.getY()+184, 232, 40); // attack hit box
 			
 		}
-		else if (playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 12 && playerTwo.getFrameIndex() <= 15)) {
+		else if (playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 10 && playerTwo.getFrameIndex() <= 15)) {
 			gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 88, 240); // player model
 		}
 	}
@@ -221,6 +225,7 @@ public class GameTimer extends AnimationTimer{
 	public void checkWalkCollision() {
 		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy()) {
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
+//				System.out.println("here");
 				player_move_spd = 0;
 				if(activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
 					player_move_spd = set_spd;
@@ -233,6 +238,8 @@ public class GameTimer extends AnimationTimer{
 				}
 			}
 		}
+		
+		
 		
 	}
 	
@@ -248,7 +255,7 @@ public class GameTimer extends AnimationTimer{
 			}
 			
 		}
-		else if(playerTwo.playerAttackBox.intersects(playerOne.playerHitBox)) {
+		if(playerTwo.playerAttackBox.intersects(playerOne.playerHitBox)) {
 			player_move_spd = set_spd;
 			if(playerOne.getCanBlock() && !playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
 				playerOne.block();
@@ -260,10 +267,13 @@ public class GameTimer extends AnimationTimer{
 			
 		}
 	}
+	
 	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
-	private static final long DASH_COOLDOWN = 500;   
+	private static final long DASH_COOLDOWN = 200;   
     private long lastKeyPressTime = 0;
     private long lastDashTime = 0;
+    
+    private KeyCode prevCode = null;
 	
 	 private void handleDoubleTap(KeyCode code) {
 		 	if(isKeyReleased) {
@@ -274,10 +284,29 @@ public class GameTimer extends AnimationTimer{
 		        }
 		 		
 		        if (currentTime - lastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
-		        	if(code == KeyBinds.P1_MOVE_RIGHT) {
+		        	if(code == KeyBinds.P1_MOVE_RIGHT && code == prevCode) {
+		        		if(playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
+		        			dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX())+6; 
+		        		}
 		        		playerOne.dashRight();
+		        		
 		        	}
-		            System.out.println("Dash!");
+		        	if(code == KeyBinds.P1_MOVE_LEFT && code == prevCode) {
+		        		playerOne.dashLeft();
+		        	}
+		        	if(code == KeyBinds.P2_MOVE_LEFT && code == prevCode) {
+		        		if(playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
+		        			dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX())+6; 
+		        		}
+		        		playerTwo.dashLeft();
+		        		
+		        	}
+		        	if(code == KeyBinds.P2_MOVE_RIGHT && code == prevCode) {
+		        		playerTwo.dashRight();
+		        	}
+		        	
+		        	dash_dist = set_dash_dist; // reset dash speed
+		        	player_move_spd = set_spd; // reset movement speed
 		            lastDashTime = currentTime; // Update the last dash time
 		            
 		        }
@@ -287,8 +316,8 @@ public class GameTimer extends AnimationTimer{
 	    }
 	
 	private void updatePlayers() {
-		this.checkWalkCollision(); // for walking collisions
-		this.checkAttackCollision();
+		checkWalkCollision(); // for walking collisions
+		checkAttackCollision();
 		
 		// CHECK FOR MOVE LEFT AND RIGHT
 		this.updateWalk();
@@ -312,8 +341,12 @@ public class GameTimer extends AnimationTimer{
 		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.handleKeyPressEvent();
-//			System.out.println(activeKeys);
+			System.out.println(activeKeys);
 //			System.out.println(currentMilliseconds);
+			
+//			System.out.println("p2 min: "+playerTwo.playerHitBox.getMinX());
+//			System.out.println("p1 max: "+playerOne.playerHitBox.getMaxX());
+			
 			updatePlayers();
 			render();
 			lastFrameTime = now;			

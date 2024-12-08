@@ -30,6 +30,7 @@ public class Player  implements Runnable {
     private SpriteSheet hurtSheet;
     private SpriteSheet blockSheet;
     private SpriteSheet dashSheetRight;
+    private SpriteSheet dashSheetLeft;
     
     
     public Rectangle2D playerHitBox;
@@ -81,7 +82,8 @@ public class Player  implements Runnable {
         	this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/player/BoxerHeavySecond.png", 9, 512, 384);
         	this.hurtSheet = new SpriteSheet(this.x, this.y, "/player/BoxerHurt.png", 10, 384, 384);
         	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 10, 384, 384);
-        	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 8, 384, 384);
+        	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 5, 384, 384);
+        	this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/player/BoxerDashLeft.png", 5, 384, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -101,6 +103,10 @@ public class Player  implements Runnable {
     // SETTERS AND GETTERS
     public void setX(int dist) {
     	this.x += dist;
+    }
+    
+    public void createNewX(int dist) {
+    	this.x = dist;
     }
     
     public double getX() {
@@ -173,11 +179,11 @@ public class Player  implements Runnable {
 		
 		if(whichPlayer == 1) { // player One (looking right)
 			if(isHeavy) {
-				if(frameIndex >=7 && frameIndex <= 11) {
+				if(frameIndex >=7 && frameIndex <= 10) {
 					player_x_frame_dist_right += 104;
 					player_x_hitbox_size = 176;
 				}
-				else if(frameIndex >=12 && frameIndex <= 15) {
+				else if(frameIndex >=11 && frameIndex <= 15) {
 					player_x_frame_dist_right += 104;
 					player_x_hitbox_size = 88;
 				}
@@ -217,7 +223,7 @@ public class Player  implements Runnable {
     				basicAttkXSize = 104;
     				basicAttkYSize = 40;
     			}
-    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 11)) {
+    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
     				basicAttkXFrameDistRight += 208;
     				basicAttkYFrameDist += 184;
     				basicAttkXSize = 232;
@@ -238,7 +244,7 @@ public class Player  implements Runnable {
     				basicAttkXSize = 104;
     				basicAttkYSize = 40;
     			}
-    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 11)) {
+    			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
     				basicAttkXFrameDistLeft -= 56;
     				basicAttkYFrameDist += 184;
     				basicAttkXSize = 232;
@@ -297,7 +303,7 @@ public class Player  implements Runnable {
     }
 	
 	public void moveLeft() {
-		if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
 			if(whichPlayer == 1) {
     			canBlock = true;
     		}
@@ -325,14 +331,27 @@ public class Player  implements Runnable {
     }
     
     public void dashRight() {
-    	isDash = true;
-    	frameIndex = 0;
-    	state = State.DASH_RIGHT;
-    	x += GameTimer.player_move_spd+200;
+    	if(!isBlock && !isBasic && !isHeavy) {
+    		isDash = true;
+        	frameIndex = 0;
+        	state = State.DASH_RIGHT;
+        	x += GameTimer.dash_dist;
+    	}
+    	
+    }
+    
+    public void dashLeft() {
+    	if(!isBlock  && !isBasic && !isHeavy) {
+    		isDash = true;
+        	frameIndex = 0;
+        	state = State.DASH_LEFT;
+        	x -= GameTimer.dash_dist;
+    	}
+    	
     }
     
     public void basicAttk() {
-    	if(!isBasic && !isHeavy && !isHurt && !isBlock) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
     		canBlock = false; // you cant block while attacking
     		isBasic = true; // we set to indicate you're attacking
     		canBasic = false; // you can't cut your basic attack by another basic attack
@@ -342,7 +361,7 @@ public class Player  implements Runnable {
     }
     
     public void heavyAttk() {
-		if(!isHeavy && !isBasic && !isHurt && !isBlock) {
+		if(!isHeavy && !isBasic && !isHurt && !isBlock && !isDash) {
 			canBlock = false; // you cant block while attacking
     		isHeavy = true; // we set to indicate you're attacking
     		canHeavy = false; // you can't cut your basic attack by another basic attack
@@ -509,7 +528,8 @@ public class Player  implements Runnable {
             }
             
             // we flip the image if you're player two
-            if (whichPlayer == 2 && state != State.WALK_LEFT && state != State.WALK_RIGHT) { // player 2
+            if (whichPlayer == 2 && state != State.WALK_LEFT && state != State.WALK_RIGHT
+            		&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2
             	// adjust heavy animation
             	if(state == State.HEAVY) {
             		scaleX = -1; 
@@ -562,6 +582,7 @@ public class Player  implements Runnable {
         	}
         case BLOCK: return this.blockSheet;
         case HURT: return this.hurtSheet;
+        case DASH_LEFT: return this.dashSheetLeft;
         case DASH_RIGHT: return this.dashSheetRight;
         default: return this.idleSheet;
         }
