@@ -1,7 +1,9 @@
 package application;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javafx.animation.AnimationTimer;
@@ -45,7 +47,9 @@ public class GameTimer extends AnimationTimer{
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
 
-	private boolean isKeyReleased = true;
+	private boolean isKeyReleasedP1 = true;
+	private boolean isKeyReleasedP2 = true;
+	
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -72,11 +76,21 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyPressed(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
             	KeyCode code = e.getCode();
+//            	System.out.println(code);
             	if(code == KeyBinds.P1_MOVE_RIGHT || code == KeyBinds.P1_MOVE_LEFT || 
             			code == KeyBinds.P2_MOVE_LEFT || code == KeyBinds.P2_MOVE_RIGHT) {
             		handleDoubleTap(code);
             	}
-            	prevCode = code;
+
+            	if(KeyBindsP1.contains(code)) {
+//            		System.out.println("p1");
+//            		System.out.println("p1");
+            		prevCodeP1 = code;
+            	}
+            	else {
+//            		System.out.println("p2");
+            		prevCodeP2 = code;
+            	}
             	activeKeys.add(code);
 			}
 		}
@@ -86,7 +100,18 @@ public class GameTimer extends AnimationTimer{
 			public void handle(KeyEvent e){
 				KeyCode code = e.getCode();
 				activeKeys.remove(code);
-				isKeyReleased = true;
+				
+            	if(KeyBindsP1.contains(code)) {
+//            		System.out.println("p1");
+//            		System.out.println("p1");
+            		isKeyReleasedP1 = true;
+            	}
+            	else {
+//            		System.out.println("p2");
+            		isKeyReleasedP2 = true;
+            	}
+				
+				
 			}
 		});
     }
@@ -162,7 +187,74 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
+	private static final long DASH_COOLDOWN = 200;   
+//    private long lastKeyPressTime = 0;
+	private long lastKeyPressTimeP1 = 0;
+	private long lastKeyPressTimeP2 = 0;
+//    private long lastDashTime = 0;
+	private long lastDashTimeP1 = 0;
+	private long lastDashTimeP2 = 0;
+    
+    private KeyCode prevCodeP1 = null;
+    private KeyCode prevCodeP2 = null;
 	
+    ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G));
+    ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
+    
+    private void handleDoubleTap(KeyCode code) {
+        long currentTime = System.currentTimeMillis();
+
+        // Handle Player 1
+        if (KeyBindsP1.contains(code)) {
+            if (currentTime - lastDashTimeP1 < DASH_COOLDOWN) return;
+            if (currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP1) {
+                if (code == KeyBinds.P1_MOVE_RIGHT && code == prevCodeP1) {
+                    if (playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
+                        dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
+                    }
+//                    if(playerTwo.getIsDash()) {
+//                    	dash_dist = 0;
+//                    }
+                    playerOne.dashRight();
+                } 
+                else if (code == KeyBinds.P1_MOVE_LEFT && code == prevCodeP1) {
+                    playerOne.dashLeft();
+                }
+                dash_dist = set_dash_dist; // Reset dash speed
+                player_move_spd = set_spd; // Reset movement speed
+                lastDashTimeP1 = currentTime;
+            }
+            lastKeyPressTimeP1 = currentTime;
+            isKeyReleasedP1 = false; // Dash in progress
+        }
+
+        // Handle Player 2
+        if (KeyBindsP2.contains(code)) {
+            if (currentTime - lastDashTimeP2 < DASH_COOLDOWN) return;
+            if (currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP2) {
+                if (code == KeyBinds.P2_MOVE_RIGHT && code == prevCodeP2) {
+                    playerTwo.dashRight();
+                } 
+                else if (code == KeyBinds.P2_MOVE_LEFT && code == prevCodeP2) {
+                    if (playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
+                        dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
+                    }
+//                    if(playerOne.getIsDash()) {
+//                    	dash_dist = 0;
+//                    }
+                    playerTwo.dashLeft();
+                }
+                dash_dist = set_dash_dist; // Reset dash speed
+                player_move_spd = set_spd; // Reset movement speed
+                lastDashTimeP2 = currentTime;
+            }
+            lastKeyPressTimeP2 = currentTime;
+            isKeyReleasedP2 = false; // Dash in progress
+        }
+    }
+
+  
 
 	private void updateWalk() {
 		// playerOne Move sets
@@ -268,56 +360,21 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
-	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
-	private static final long DASH_COOLDOWN = 200;   
-    private long lastKeyPressTime = 0;
-    private long lastDashTime = 0;
-    
-    private KeyCode prevCode = null;
-	
-	 private void handleDoubleTap(KeyCode code) {
-		 	if(isKeyReleased) {
-		 		long currentTime = System.currentTimeMillis();
-		 		
-		 		if (currentTime - lastDashTime < DASH_COOLDOWN) {
-		            return; // Ignore inputs during cooldown
-		        }
-		 		
-		        if (currentTime - lastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
-		        	if(code == KeyBinds.P1_MOVE_RIGHT && code == prevCode) {
-		        		if(playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
-		        			dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX())+6; 
-		        		}
-		        		playerOne.dashRight();
-		        		
-		        	}
-		        	if(code == KeyBinds.P1_MOVE_LEFT && code == prevCode) {
-		        		playerOne.dashLeft();
-		        	}
-		        	if(code == KeyBinds.P2_MOVE_LEFT && code == prevCode) {
-		        		if(playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
-		        			dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX())+6; 
-		        		}
-		        		playerTwo.dashLeft();
-		        		
-		        	}
-		        	if(code == KeyBinds.P2_MOVE_RIGHT && code == prevCode) {
-		        		playerTwo.dashRight();
-		        	}
-		        	
-		        	dash_dist = set_dash_dist; // reset dash speed
-		        	player_move_spd = set_spd; // reset movement speed
-		            lastDashTime = currentTime; // Update the last dash time
-		            
-		        }
-		        lastKeyPressTime = currentTime;
-		        isKeyReleased = false;
-		 	}
-	    }
+
 	
 	private void updatePlayers() {
+		
+
+		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
+		
+		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
+			System.out.println("intersectin");
+			playerOne.setX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			playerTwo.setX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			player_move_spd = set_spd;
+		}
 		
 		// CHECK FOR MOVE LEFT AND RIGHT
 		this.updateWalk();
@@ -341,7 +398,7 @@ public class GameTimer extends AnimationTimer{
 		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.handleKeyPressEvent();
-			System.out.println(activeKeys);
+//			System.out.println(activeKeys);
 //			System.out.println(currentMilliseconds);
 			
 //			System.out.println("p2 min: "+playerTwo.playerHitBox.getMinX());
