@@ -64,6 +64,8 @@ public class Player  implements Runnable {
 	private int whichPlayer;
 	
 	private long startAttackTime = 0;
+	
+	private int lives = 10;
 
 
     public Player(double x, double y, String character, int isPlayer1) {
@@ -155,6 +157,15 @@ public class Player  implements Runnable {
     public boolean getCanDash() {
     	return this.canDash;
     }
+    
+    public int getLives() {
+    	return this.lives;
+    }
+    
+    public void setLives(int d) {
+    	this.lives += d; 
+    }
+
     
     public long getStartAttackTime() {
     	return this.startAttackTime;
@@ -331,7 +342,7 @@ public class Player  implements Runnable {
     }
     
     public void dashRight() {
-    	if(!isBlock && !isBasic && !isHeavy) {
+    	if(!isBlock && !isBasic && !isHeavy && !isHurt) {
     		isDash = true;
         	frameIndex = 0;
         	state = State.DASH_RIGHT;
@@ -341,7 +352,7 @@ public class Player  implements Runnable {
     }
     
     public void dashLeft() {
-    	if(!isBlock  && !isBasic && !isHeavy) {
+    	if(!isBlock  && !isBasic && !isHeavy && !isHurt) {
     		isDash = true;
         	frameIndex = 0;
         	state = State.DASH_LEFT;
@@ -370,7 +381,7 @@ public class Player  implements Runnable {
 		}
     }
     
-    public void hurt() {
+    public void hurt(int damageType) {
     	if(!isHurt) { // you cant be chain hurt yeah gets
     		// dont forget minus something sa lives
     		
@@ -383,6 +394,8 @@ public class Player  implements Runnable {
             frameIndex = 0;
         	isHurt = true;
         	state = State.HURT;
+        	
+        	this.lives -= damageType;
     	}
     }
     
@@ -542,7 +555,7 @@ public class Player  implements Runnable {
             	
             }
         }
-        else {
+        else { // knight animation
         	
         }
         
@@ -565,6 +578,9 @@ public class Player  implements Runnable {
         }
 
         gc.restore();
+        
+        // let's render the healthbars
+        
     }
 
 	private SpriteSheet getCurrentSheet() {

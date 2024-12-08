@@ -46,7 +46,8 @@ public class GameTimer extends AnimationTimer{
 	public final static int P2_START_Y = 300;
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
-
+	private final static Image health = new Image(Player.class.getResource("/player/health.png").toExternalForm(), 45, 35, false ,false);
+	
 	private boolean isKeyReleasedP1 = true;
 	private boolean isKeyReleasedP2 = true;
 	
@@ -121,8 +122,15 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
-		
-		showHitBox();
+		int starting_x  = 80; // starting x position relative to the small car image
+		int space = 40; // distance of every health to each other
+		for(int i=0; i<playerOne.getLives(); i++) {
+			gc.drawImage(health, starting_x+(space*i), 65);
+		}
+		for(int i=0; i<playerTwo.getLives(); i++) {
+			gc.drawImage(health, starting_x+(space*i), 100);
+		}
+//		showHitBox();
 	
 	}
 	
@@ -343,7 +351,10 @@ public class GameTimer extends AnimationTimer{
 				playerTwo.setX(10);
 			}
 			else {
-				playerTwo.hurt();
+				if(playerOne.getIsBasic()) {
+					playerTwo.hurt(1);
+				}
+				else playerTwo.hurt(2);
 			}
 			
 		}
@@ -354,7 +365,10 @@ public class GameTimer extends AnimationTimer{
 				playerOne.setX(-10);
 			}
 			else {
-				playerOne.hurt();
+				if(playerTwo.getIsBasic()) {
+					playerOne.hurt(1);
+				}
+				else playerOne.hurt(2);
 			}
 			
 		}
@@ -363,13 +377,13 @@ public class GameTimer extends AnimationTimer{
 
 	
 	private void updatePlayers() {
-		
-
-		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
 		
-		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
+		// dash collisions
+		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
+				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
+				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy()){
 			System.out.println("intersectin");
 			playerOne.setX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 			playerTwo.setX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
@@ -383,7 +397,7 @@ public class GameTimer extends AnimationTimer{
 	    this.updateBasicAttk();
 	    this.updateHeavyAttk();
 
-    	playerOne.updatePlayer();
+    	playerOne.updatePlayer(); // for animation
 	    playerTwo.updatePlayer();
 	    
 	    playerOne.updateHitBox();
@@ -391,6 +405,9 @@ public class GameTimer extends AnimationTimer{
 	    
 	    playerOne.updateAttackBox();
 	    playerTwo.updateAttackBox();	
+	    
+	    // update lives
+	    
 	}
 	
 	@Override
