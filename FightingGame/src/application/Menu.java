@@ -149,7 +149,8 @@ public class Menu {
 		} 
 		else if(btnName.contentEquals("guide")) {
 			// change to guide scene
-			
+			Guide guide = new Guide(this.stage);
+			this.stage.setScene(guide.getScene());
 		}
 		else if(btnName.contentEquals("about")){
 			// change to about scene
