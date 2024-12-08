@@ -29,7 +29,7 @@ public class GameTimer extends AnimationTimer{
 	public static int set_spd = 10;
 	public static int player_move_spd = set_spd;
 	
-	public static int set_dash_dist = 200;
+	public static int set_dash_dist = 100;
 	public static int dash_dist = set_dash_dist;
 	
 
@@ -197,7 +197,7 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
-	private static final long DASH_COOLDOWN = 200;  
+	private static final long DASH_COOLDOWN = 300;  
 //    private long lastKeyPressTime = 0;
 	private long lastKeyPressTimeP1 = 0;
 	private long lastKeyPressTimeP2 = 0;
@@ -212,15 +212,15 @@ public class GameTimer extends AnimationTimer{
 	
     ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G));
     ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
-    
     private void handleDoubleTap(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
         // Player 1 handling
         if (KeyBindsP1.contains(code)) {
             if (code == KeyCode.D) { // Dash Right
-                if (currentTime - lastRightDashTimeP1 >= DASH_COOLDOWN && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
-                    // Check if dash collides with playerTwo
+                if (isKeyReleasedP1 && currentTime - lastRightDashTimeP1 >= DASH_COOLDOWN 
+                        && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
+                    // Handle collision with playerTwo
                     if (playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
@@ -228,8 +228,9 @@ public class GameTimer extends AnimationTimer{
                     lastRightDashTimeP1 = currentTime;
                 }
             } else if (code == KeyCode.A) { // Dash Left
-                if (currentTime - lastLeftDashTimeP1 >= DASH_COOLDOWN && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
-                    // Check if dash collides with screen boundary
+                if (isKeyReleasedP1 && currentTime - lastLeftDashTimeP1 >= DASH_COOLDOWN 
+                        && code == prevCodeP1 && currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD) {
+                    // Handle collision with screen boundary
                     if (playerOne.playerHitBox.getMinX() - dash_dist < 0) {
                         dash_dist = (int) playerOne.playerHitBox.getMinX();
                     }
@@ -242,13 +243,15 @@ public class GameTimer extends AnimationTimer{
             player_move_spd = set_spd;
             lastKeyPressTimeP1 = currentTime;
             prevCodeP1 = code;
+            isKeyReleasedP1 = false; // Set key as pressed
         }
 
         // Player 2 handling
         if (KeyBindsP2.contains(code)) {
             if (code == KeyCode.RIGHT) { // Dash Right
-                if (currentTime - lastRightDashTimeP2 >= DASH_COOLDOWN && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
-                    // Check if dash collides with screen boundary
+                if (isKeyReleasedP2 && currentTime - lastRightDashTimeP2 >= DASH_COOLDOWN 
+                        && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
+                    // Handle collision with screen boundary
                     if (playerTwo.playerHitBox.getMaxX() + dash_dist > Menu.WINDOW_WIDTH) {
                         dash_dist = (int) (Menu.WINDOW_WIDTH - playerTwo.playerHitBox.getMaxX());
                     }
@@ -256,8 +259,9 @@ public class GameTimer extends AnimationTimer{
                     lastRightDashTimeP2 = currentTime;
                 }
             } else if (code == KeyCode.LEFT) { // Dash Left
-                if (currentTime - lastLeftDashTimeP2 >= DASH_COOLDOWN && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
-                    // Check if dash collides with playerOne
+                if (isKeyReleasedP2 && currentTime - lastLeftDashTimeP2 >= DASH_COOLDOWN 
+                        && code == prevCodeP2 && currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD) {
+                    // Handle collision with playerOne
                     if (playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
@@ -270,9 +274,9 @@ public class GameTimer extends AnimationTimer{
             player_move_spd = set_spd;
             lastKeyPressTimeP2 = currentTime;
             prevCodeP2 = code;
+            isKeyReleasedP2 = false; // Set key as pressed
         }
     }
-
   
 
 	private void updateWalk() {
