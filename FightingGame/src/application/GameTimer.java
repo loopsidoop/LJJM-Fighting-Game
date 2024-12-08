@@ -42,7 +42,7 @@ public class GameTimer extends AnimationTimer{
 	
 	public final static int P1_START_X = 100;
 	public final static int P1_START_Y = 300;
-	public final static int P2_START_X = 400;
+	public final static int P2_START_X = 820;
 	public final static int P2_START_Y = 300;
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
@@ -216,18 +216,20 @@ public class GameTimer extends AnimationTimer{
 
         // Handle Player 1
         if (KeyBindsP1.contains(code)) {
+        	
             if (currentTime - lastDashTimeP1 < DASH_COOLDOWN) return;
             if (currentTime - lastKeyPressTimeP1 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP1) {
                 if (code == KeyBinds.P1_MOVE_RIGHT && code == prevCodeP1) {
                     if (playerOne.playerHitBox.getMaxX() + dash_dist > playerTwo.playerHitBox.getMinX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
-//                    if(playerTwo.getIsDash()) {
-//                    	dash_dist = 0;
-//                    }
                     playerOne.dashRight();
                 } 
                 else if (code == KeyBinds.P1_MOVE_LEFT && code == prevCodeP1) {
+                	if(playerOne.playerHitBox.getMinX() - dash_dist < 0) {  // screen border
+                		System.out.println("here");
+                		dash_dist = (int) playerOne.playerHitBox.getMinX();
+                	}
                     playerOne.dashLeft();
                 }
                 dash_dist = set_dash_dist; // Reset dash speed
@@ -243,15 +245,15 @@ public class GameTimer extends AnimationTimer{
             if (currentTime - lastDashTimeP2 < DASH_COOLDOWN) return;
             if (currentTime - lastKeyPressTimeP2 <= DOUBLE_TAP_THRESHOLD && isKeyReleasedP2) {
                 if (code == KeyBinds.P2_MOVE_RIGHT && code == prevCodeP2) {
+                	if(playerTwo.playerHitBox.getMaxX() + dash_dist  > Menu.WINDOW_WIDTH) {
+                		dash_dist = (int) (Menu.WINDOW_WIDTH - playerTwo.playerHitBox.getMaxX());
+                	}
                     playerTwo.dashRight();
                 } 
                 else if (code == KeyBinds.P2_MOVE_LEFT && code == prevCodeP2) {
                     if (playerTwo.playerHitBox.getMinX() - dash_dist < playerOne.playerHitBox.getMaxX()) {
                         dash_dist = (int) (playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6;
                     }
-//                    if(playerOne.getIsDash()) {
-//                    	dash_dist = 0;
-//                    }
                     playerTwo.dashLeft();
                 }
                 dash_dist = set_dash_dist; // Reset dash speed
@@ -269,19 +271,32 @@ public class GameTimer extends AnimationTimer{
 		// playerOne Move sets
 		// LEFT AND RIGHT
 		if (activeKeys.contains(KeyCode.D) && !activeKeys.contains(KeyCode.A)) {
-			playerOne.moveRight(); // ensures moving right without moving left
+			playerOne.moveRight(player_move_spd); // ensures moving right without moving left
 	    } 
 		else if (activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
-			playerOne.moveLeft(); // ensures moving left without moving right
+			if(playerOne.playerHitBox.getMinX() < 0 && activeKeys.contains(KeyBinds.P1_MOVE_LEFT)) { // border 
+				System.out.println("here");
+				playerOne.moveLeft(0);
+			}else {
+				playerOne.moveLeft(player_move_spd); // ensures moving left without moving right
+			}
+			
 	    } else playerOne.idle(); // it means neither or both keys are pressed, so stop moving
 		
 		// BLUE CAR MOVE SETS
 	    // LEFT AND RIGHT
 	    if (activeKeys.contains(KeyCode.RIGHT) && !activeKeys.contains(KeyCode.LEFT)) {
-	    	playerTwo.moveRight(); // ensures moving right without moving left
+	    	if(playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(KeyBinds.P2_MOVE_RIGHT)) { // border
+//				player_move_spd = 0;
+				playerTwo.moveRight(0);
+			}
+	    	else {
+	    		playerTwo.moveRight(player_move_spd); // ensures moving right without moving left
+	    	}
+	    	
 	    } 
 	    else if (activeKeys.contains(KeyCode.LEFT) && !activeKeys.contains(KeyCode.RIGHT)) {
-	    	playerTwo.moveLeft(); // ensures moving left without moving right
+	    	playerTwo.moveLeft(player_move_spd); // ensures moving left without moving right
 	    } else playerTwo.idle(); // it means neither or both keys are pressed, so stop moving
 	    
 
@@ -340,7 +355,7 @@ public class GameTimer extends AnimationTimer{
 			}
 		}
 		
-		
+
 		
 	}
 	
@@ -349,7 +364,6 @@ public class GameTimer extends AnimationTimer{
 			player_move_spd = set_spd;
 			if(playerTwo.getCanBlock() && !playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
 				playerTwo.block();
-				playerTwo.setX(10);
 			}
 			else {
 				if(playerOne.getIsBasic()) {
@@ -363,7 +377,6 @@ public class GameTimer extends AnimationTimer{
 			player_move_spd = set_spd;
 			if(playerOne.getCanBlock() && !playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
 				playerOne.block();
-				playerOne.setX(-10);
 			}
 			else {
 				if(playerTwo.getIsBasic()) {
@@ -377,14 +390,18 @@ public class GameTimer extends AnimationTimer{
 	
 
 	
-	private void updatePlayers() {
+	private void updatePlayers() {		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
+		
+		
+		
 		
 		// dash collisions
 		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
 				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
-				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy()){
+				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
+				playerOne.getIsDash() && playerTwo.getIsDash()){
 			System.out.println("intersectin");
 			playerOne.setX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 			playerTwo.setX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
@@ -416,6 +433,9 @@ public class GameTimer extends AnimationTimer{
 		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.handleKeyPressEvent();
+			
+//			System.out.println(playerOne.playerHitBox.getMinX());
+			System.out.println(playerTwo.playerHitBox.getMaxX());
 //			System.out.println(activeKeys);
 //			System.out.println(currentMilliseconds);
 			

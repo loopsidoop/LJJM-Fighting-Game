@@ -44,6 +44,8 @@ public class Player  implements Runnable {
 	
 	public Image currentFrame;
 
+	private Boolean isWalk = false;
+	
 	private boolean isBasic = false;
     private boolean canBasic = true;
     private boolean isHeavy = false;
@@ -156,6 +158,10 @@ public class Player  implements Runnable {
     
     public boolean getCanDash() {
     	return this.canDash;
+    }
+    
+    public boolean getIsWalk() {
+    	return this.isWalk;
     }
     
     public int getLives() {
@@ -294,6 +300,7 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = false;
+			isWalk = false;
 			if(whichPlayer == 1) { // player 1
 				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = true; // you can do another basic attack
@@ -313,8 +320,9 @@ public class Player  implements Runnable {
 		}
     }
 	
-	public void moveLeft() {
+	public void moveLeft(int dist) {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
+			isWalk = true;
 			if(whichPlayer == 1) {
     			canBlock = true;
     		}
@@ -322,13 +330,14 @@ public class Player  implements Runnable {
     			canBlock = false;
     		}
 			state = State.WALK_LEFT;
-	        x -= GameTimer.player_move_spd;
+	        x -= dist;
 		}
         
     }
 
-    public void moveRight() {
+    public void moveRight(int dist) {
     	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
+    		isWalk = true;
     		if(whichPlayer == 2) {
     			canBlock = true;
     		}
@@ -336,7 +345,7 @@ public class Player  implements Runnable {
     			canBlock = false;
     		}
             state = State.WALK_RIGHT;
-            x += GameTimer.player_move_spd;
+            x += dist;
     	}
 
     }
@@ -465,10 +474,22 @@ public class Player  implements Runnable {
     	if (frameIndex+1 < sheet.getFrameCount()) {
     		frameIndex++;
     		if(whichPlayer == 1) {
-    			this.x -= 10;
+    			if(playerHitBox.getMinX() < 0) {
+    				this.x -= 0;
+    			}
+    			else {
+    				this.x -= 10;
+    			}
+    			
     		}
     		else {
-    			this.x += 10;
+    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+    				this.x += 0;
+    			}
+    			else {
+    				this.x += 10;
+    			}
+    			
     		}
     		
     	} 
@@ -480,6 +501,24 @@ public class Player  implements Runnable {
     public void blockAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
     		frameIndex++;
+    		if(whichPlayer == 1) {
+    			if(playerHitBox.getMinX() < 0) {
+    				this.x -= 0;
+    			}
+    			else {
+    				this.x -= 3;
+    			}
+    			
+    		}
+    		else {
+    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+    				this.x += 0;
+    			}
+    			else {
+    				this.x += 3;
+    			}
+    			
+    		}
     	} 
 		else { // heavy animation is finished
     		isBlock = false; 
