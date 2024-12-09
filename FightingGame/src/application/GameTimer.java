@@ -63,7 +63,7 @@ public class GameTimer extends AnimationTimer{
     
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", 1); // 1 for player 1
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "boxer", 2); // 2 for player 2
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "knight", 2); // 2 for player 2
     
     	
     	this.playerOneThread = new Thread(playerOne);
@@ -146,16 +146,19 @@ public class GameTimer extends AnimationTimer{
 			}
 			
 			// HEAVY ATTACK
-			if(playerOne.getFrameIndex() >= 10 && playerTwo.getFrameIndex() <= 15 && playerOne.getIsHeavy()) {
-				if(playerOne.getFrameIndex() <= 13) {
+			if(playerOne.getFrameIndex() >= 10 && playerOne.getFrameIndex() <= 15 && playerOne.getIsHeavy()) {
+				if(playerOne.getFrameIndex() <= 12) {
 					gc.strokeRect(playerOne.getX()+232, playerOne.getY()+192, 280, 40); // attack hit box
 				}
 				gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 240, 240); // player model
 			}
+			if(playerOne.getFrameIndex() >= 16 && playerOne.getFrameIndex() <= 19 && playerOne.getIsHeavy()) {
+				gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 168, 240); // player model
+			}
 			
 			
 		}
-		else {
+		else { // boxer
 			if(!playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
 				gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
 			}
@@ -185,7 +188,7 @@ public class GameTimer extends AnimationTimer{
 		// ------------------
 		
 		// PLAYER TWO---------
-		// BOXER
+		// knight
 		if(playerTwo.getCharacter() == "knight") {
 			if(!playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
 				gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240); // player model
@@ -204,9 +207,15 @@ public class GameTimer extends AnimationTimer{
 				gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240); // player model	
 			}
 			
-			// HEAVY ATTACK
-			if(playerTwo.getFrameIndex() >= 10 && playerTwo.getFrameIndex() <= 15) {
-				
+			// HEAVY ATTACK			
+			if(playerTwo.getFrameIndex() >= 10 && playerTwo.getFrameIndex() <= 15 && playerTwo.getIsHeavy()) {
+				if(playerTwo.getFrameIndex() <= 12) {
+					gc.strokeRect(playerTwo.getX()-144, playerTwo.getY()+192, 280, 40); // attack hit box
+				}
+				gc.strokeRect(playerTwo.getX()+32, playerTwo.getY()+80, 240, 240); // player model
+			}
+			if(playerTwo.getFrameIndex() >= 16 && playerTwo.getFrameIndex() <= 19 && playerTwo.getIsHeavy()) {
+				gc.strokeRect(playerTwo.getX()+104, playerTwo.getY()+80, 176, 240); // player model
 			}
 		}
 		else { // boxer
