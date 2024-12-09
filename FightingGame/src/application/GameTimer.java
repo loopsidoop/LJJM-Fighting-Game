@@ -53,6 +53,8 @@ public class GameTimer extends AnimationTimer{
 	
 	private boolean disableKeys = false;
 
+	private int curRound = 0;
+	private final int MAX_ROUNDS = 3;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -118,25 +120,7 @@ public class GameTimer extends AnimationTimer{
 			}
 		});
     }
-	
-	private void render() {
-		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		playerOne.render(gc);
-		playerTwo.render(gc);
-		int p1_starting_x  = 80;
-		int p2_starting_x  = 800;
-		int space = 40; // distance of every health to each other
-		for(int i=0; i<playerOne.getLives(); i++) {
-			gc.drawImage(health, p1_starting_x+(space*i), 65);
-		}
-		for(int i=0; i<playerTwo.getLives(); i++) {
-			gc.drawImage(health, p2_starting_x+(space*i), 65);
-		}
-		showHitBox();
-	
-	}
-	
+
 	private void showHitBox() {
 		gc.setLineWidth(5);
 		gc.setStroke(Color.RED);
@@ -404,47 +388,108 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	
+	
 	private void checkLives() {
 //		System.out.println("p1: "+playerOne.getLives());
 //		System.out.println("p2: "+playerTwo.getLives());
 		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0) { // tie
 			disableKeys = true;
-			if(!playerOne.getIsHurt() && !playerTwo.getIsHurt()) {
-				playerOne.death();
-				playerTwo.death();
+			if(playerOne.getFinishedDeath() && playerTwo.getFinishedDeath()) {
+				playerOne.setFinishedWin(false);
+				playerTwo.setFinishedDeath(false);
+				nextRound();
 			}
-	
+			else {
+				if(!playerOne.getIsHurt() && !playerTwo.getIsHurt()) {
+					playerOne.death();
+					playerTwo.death();
+				}
+			}
+			
+			
 		}
 		else if(playerOne.getLives() <= 0) {
 			disableKeys = true;
-			if(!playerOne.getIsHurt()) {
-				playerOne.death();
-				playerTwo.win();
+			
+			if(playerOne.getFinishedDeath() && playerTwo.getFinishedWin()) {
+				playerOne.setFinishedDeath(false);
+				playerTwo.setFinishedWin(false);
+				nextRound();
 			}
+			else {
+				if(!playerOne.getIsHurt()) {
+					playerOne.death();
+					playerTwo.win();
+				}
+			}
+			
+
 			
 		}
 		else if(playerTwo.getLives() <= 0) {
 			disableKeys = true;
-			if(!playerTwo.getIsHurt()) {
-				playerOne.win();
-				playerTwo.death();
+			if(playerOne.getFinishedWin() && playerTwo.getFinishedDeath()) {
+				System.out.println(playerOne.getLives());
+				System.out.println(playerTwo.getLives());
+				playerOne.setFinishedWin(false);
+				playerTwo.setFinishedDeath(false);
+				nextRound();
 			}
-
+			else {
+				if(!playerTwo.getIsHurt()) {
+					playerOne.win();
+					playerTwo.death();
+				}
+			}
+			
+			
+			
 		}
+	}
+	
+	private void nextRound(){
+		// reset everything to its original state
+		disableKeys = false;
+		curRound ++;
+		if(curRound == 3) {
+			// end game, switch scene to game over screen
+		}
+		else {
+			playerOne.setX(P1_START_X);
+			playerTwo.setX(P2_START_X);
+			
+			if(playerOne.getLives() == playerTwo.getLives()) {
+				playerOne.setWinRounds(1);
+				playerTwo.setWinRounds(1);
+			}
+			else if(playerOne.getLives() > playerTwo.getLives()) {
+				playerOne.setWinRounds(1);
+			}
+			else {
+				playerTwo.setWinRounds(1);
+			}
+			
+			playerOne.initialLives();
+			playerTwo.initialLives();
+			
+		}
+		
+
 	}
 		
 	private void updatePlayers() {		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
-		checkLives();
+		checkLives();  // repeat the round
 		
 		// dash collisions
 		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
 				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
 				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
 				playerOne.getIsDash() && playerTwo.getIsDash()){
-			playerOne.setX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
-			playerTwo.setX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			playerOne.addX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			playerTwo.addX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 			player_move_spd = set_spd;
 		}
 		
@@ -470,7 +515,39 @@ public class GameTimer extends AnimationTimer{
 	    
 	}
 	
-
+	
+	private void render() {
+		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		playerOne.render(gc);
+		playerTwo.render(gc);
+		
+		// healthbar
+		int p1_starting_x  = 80;
+		int p2_starting_x  = 800;
+		int space = 40; // distance of every health to each other
+		for(int i=0; i<playerOne.getLives(); i++) {
+			gc.drawImage(health, p1_starting_x+(space*i), 65);
+		}
+		for(int i=0; i<playerTwo.getLives(); i++) {
+			gc.drawImage(health, p2_starting_x+(space*i), 65);
+		}
+		
+		// rounds
+		p1_starting_x  = 80;
+		p2_starting_x  = 800;
+		space = 40; // distance of every health to each other
+		for(int i=0; i<playerOne.getWinRounds(); i++) {
+			gc.drawImage(health, p1_starting_x+(space*i), 100);
+		}
+		for(int i=0; i<playerTwo.getWinRounds(); i++) {
+			gc.drawImage(health, p2_starting_x+(space*i), 100);
+		}
+		
+//		showHitBox();
+	
+	}
+	
 
 	@Override
 	public void handle(long now) {   

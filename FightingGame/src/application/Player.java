@@ -16,6 +16,9 @@ public class Player  implements Runnable {
     private int frameIndex = 0;
     private long lastUpdateTime = 0;
     
+    private int winFrames = 0;
+    private int deathFrames = 0;
+    
     private static final long FRAME_DURATION = 1000 / 24; 
     
     private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
@@ -64,6 +67,9 @@ public class Player  implements Runnable {
     private boolean isWin = false;
     private boolean isDeath = false;
     
+    private boolean finishedWin = false;
+    private boolean finishedDeath = false;
+    
     private boolean HeavyState = false;
     
 	private String character;
@@ -73,6 +79,8 @@ public class Player  implements Runnable {
 	private long startAttackTime = 0;
 	
 	private int lives = 1;
+	
+	private int winRounds = 0;
 
 
     public Player(double x, double y, String character, int isPlayer1) {
@@ -112,8 +120,12 @@ public class Player  implements Runnable {
     }
     
     // SETTERS AND GETTERS
-    public void setX(int dist) {
+    public void addX(int dist) {
     	this.x += dist;
+    }
+    
+    public void setX(int dist) {
+    	this.x = dist;
     }
     
     public void createNewX(int dist) {
@@ -184,12 +196,40 @@ public class Player  implements Runnable {
     	return this.isDeath;
     }
     
+    public boolean getFinishedWin() {
+    	return this.finishedWin;
+    }
+    
+    public void setFinishedWin(boolean b) {
+    	this.finishedWin = b;
+    }
+    
+    public boolean getFinishedDeath() {
+    	return this.finishedDeath;
+    }
+    
+    public void setFinishedDeath(boolean b) {
+    	this.finishedDeath = b;
+    }
+    
     public int getLives() {
     	return this.lives;
     }
     
+    public void initialLives() {
+    	this.lives = 1;
+    }
+    
     public void setLives(int d) {
     	this.lives += d; 
+    }
+    
+    public int getWinRounds() {
+    	return this.winRounds;
+    }
+    
+    public void setWinRounds(int d) {
+    	this.winRounds += d; 
     }
 
     
@@ -313,6 +353,10 @@ public class Player  implements Runnable {
 	@Override
 	public void run() {
 		this.updatePlayer();
+	}
+	
+	public void fight() {
+		// mamaya pa, rounds muna
 	}
 	
 	// change states
@@ -452,6 +496,7 @@ public class Player  implements Runnable {
     
     public void win() {
     	if(!isWin) {
+//    		this.lives = 1;
     		isWin = true;
     		isHeavy = false;
     		isBasic = false;
@@ -463,6 +508,9 @@ public class Player  implements Runnable {
     
     public void death() {
     	if(!isDeath) {
+    		
+//    		this.lives = 1;
+    		
     		isHurt = false;
     		isDeath = true;
     		
@@ -586,20 +634,36 @@ public class Player  implements Runnable {
     }
     
     public void winAnimation(SpriteSheet sheet) {
-    	if (frameIndex+1 < sheet.getFrameCount()) {
-    		frameIndex++;
+    	if (winFrames+1 < sheet.getFrameCount()+10) {
+    		if(winFrames < 9) {
+    			winFrames ++;
+    			frameIndex++;
+    		}
+    		else {
+    			winFrames ++;
+    		}
     	} 
 		else { // heavy animation is finished
     		isWin = false; 
+    		finishedWin = true;
+    		System.out.println("win finish");
     	}
     }
     
     public void deathAnimation(SpriteSheet sheet) {
-    	if (frameIndex+1 < sheet.getFrameCount()) {
-    		frameIndex++;
+    	if (deathFrames+1 < sheet.getFrameCount()+10) {
+    		if(deathFrames < 9) {
+    			deathFrames ++;
+    			frameIndex ++;
+    		}
+    		else {
+    			deathFrames ++;
+    		}
     	} 
 		else { // heavy animation is finished
-    		isDeath = false; 
+    		isDeath = false;
+    		finishedDeath = true;
+    		System.out.println("death finish");
     	}
     }
 	
@@ -684,6 +748,7 @@ public class Player  implements Runnable {
                     drawX * scaleX, y, 
                     frameWidth, frameHeight);
         }
+
         else {
             gc.drawImage(sheet.getImage(),
                     (frameIndex) * frameWidth, 0,
