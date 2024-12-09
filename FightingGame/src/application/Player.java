@@ -31,7 +31,8 @@ public class Player  implements Runnable {
     private SpriteSheet blockSheet;
     private SpriteSheet dashSheetRight;
     private SpriteSheet dashSheetLeft;
-    
+    private SpriteSheet winSheet;
+    private SpriteSheet deathSheet;
     
     public Rectangle2D playerHitBox;
     public Rectangle2D playerAttackBox;
@@ -52,12 +53,16 @@ public class Player  implements Runnable {
     private boolean canHeavy = true;
     
     private boolean isHurt = false;
+    private boolean canHurt = true;
     
     private boolean canBlock = true;
     private boolean isBlock = false;
     
     private boolean isDash = false;
-    private Boolean canDash = true;
+    private boolean canDash = true;
+
+    private boolean isWin = true;
+    private boolean isDeath = true;
     
     private boolean HeavyState = false;
     
@@ -85,9 +90,11 @@ public class Player  implements Runnable {
         	this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/player/BoxerHeavyFirst.png", 9, 512, 384);
         	this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/player/BoxerHeavySecond.png", 9, 512, 384);
         	this.hurtSheet = new SpriteSheet(this.x, this.y, "/player/BoxerHurt.png", 10, 384, 384);
-        	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 10, 384, 384);
+        	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 5, 384, 384);
         	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 5, 384, 384);
         	this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/player/BoxerDashLeft.png", 5, 384, 384);
+           	this.winSheet = new SpriteSheet(this.x, this.y, "/player/BoxerWin.png", 10, 384, 384);
+        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/BoxerDeath.png", 10, 384, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -144,6 +151,11 @@ public class Player  implements Runnable {
     	return this.isHurt;
     }
     
+    public boolean getCanHurt() {
+    	return this.canHurt;
+    }
+    
+    
     public boolean getIsBlock() {
     	return this.isBlock;
     }
@@ -162,6 +174,14 @@ public class Player  implements Runnable {
     
     public boolean getIsWalk() {
     	return this.isWalk;
+    }
+    
+    public boolean getIsWin() {
+    	return this.isWin;
+    }
+    
+    public boolean getIsDeath() {
+    	return this.isDeath;
     }
     
     public int getLives() {
@@ -323,6 +343,8 @@ public class Player  implements Runnable {
 	public void moveLeft(int dist) {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
 			isWalk = true;
+    		canBasic = true;
+    		canHeavy = true;
 			if(whichPlayer == 1) {
     			canBlock = true;
     		}
@@ -338,6 +360,8 @@ public class Player  implements Runnable {
     public void moveRight(int dist) {
     	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
     		isWalk = true;
+    		canBasic = true;
+    		canHeavy = true;
     		if(whichPlayer == 2) {
     			canBlock = true;
     		}
@@ -391,6 +415,7 @@ public class Player  implements Runnable {
     }
     
     public void hurt(int damageType) {
+    	System.out.println("is hurt: "+isHurt);
     	if(!isHurt) { // you cant be chain hurt yeah gets
     		// dont forget minus something sa lives
     		
@@ -402,6 +427,8 @@ public class Player  implements Runnable {
         	
             frameIndex = 0;
         	isHurt = true;
+//        	canHurt = false;
+        	
         	state = State.HURT;
         	
         	this.lives -= damageType;
@@ -473,28 +500,29 @@ public class Player  implements Runnable {
     public void hurtAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
     		frameIndex++;
-    		if(whichPlayer == 1) {
-    			if(playerHitBox.getMinX() < 0) {
-    				this.x -= 0;
-    			}
-    			else {
-    				this.x -= 10;
-    			}
-    			
-    		}
-    		else {
-    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
-    				this.x += 0;
-    			}
-    			else {
-    				this.x += 10;
-    			}
-    			
-    		}
+//    		if(whichPlayer == 1) {
+//    			if(playerHitBox.getMinX() < 0) {
+//    				this.x -= 0;
+//    			}
+//    			else {
+//    				this.x -= 10;
+//    			}
+//    			
+//    		}
+//    		else {
+//    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+//    				this.x += 0;
+//    			}
+//    			else {
+//    				this.x += 10;
+//    			}
+//    			
+//    		}
     		
     	} 
 		else { // heavy animation is finished
     		isHurt = false; 
+//    		canHurt = true;
     	}
     }
     

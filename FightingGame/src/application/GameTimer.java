@@ -331,19 +331,17 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		if(!playerOne.getIsDash()) {
-			if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
-		    	playerOne.heavyAttk();
-		    	playerOne.setStartAttackTime(currentTime);
-		    }
-		}
+		if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
+	    	playerOne.heavyAttk();
+	    	playerOne.setStartAttackTime(currentTime);
+	    }
 		
-		if(!playerTwo.getIsDash()) {
-		    if(activeKeys.contains(KeyBinds.P2_HEAVY) && playerTwo.getCanHeavy()) {
-		    	playerTwo.heavyAttk();
-		    	playerTwo.setStartAttackTime(currentTime);
-		    }   
-		}
+	
+	    if(activeKeys.contains(KeyBinds.P2_HEAVY) && playerTwo.getCanHeavy()) {
+	    	playerTwo.heavyAttk();
+	    	playerTwo.setStartAttackTime(currentTime);
+	    }   
+	
 
 	    
 	    
@@ -399,15 +397,10 @@ public class GameTimer extends AnimationTimer{
 			
 		}
 	}
-	
-
-	
+		
 	private void updatePlayers() {		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
-		
-		
-		
 		
 		// dash collisions
 		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
@@ -447,7 +440,7 @@ public class GameTimer extends AnimationTimer{
 			this.handleKeyPressEvent();
 			
 //			System.out.println(playerOne.playerHitBox.getMinX());
-			System.out.println(playerTwo.playerHitBox.getMaxX());
+//			System.out.println(playerTwo.playerHitBox.getMaxX());
 //			System.out.println(activeKeys);
 //			System.out.println(currentMilliseconds);
 			
