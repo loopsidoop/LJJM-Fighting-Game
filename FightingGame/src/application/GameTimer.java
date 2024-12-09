@@ -397,8 +397,25 @@ public class GameTimer extends AnimationTimer{
 			
 		}
 	}
+	
+	private void checkLives() {
+		if(playerOne.getLives() == 0 && playerTwo.getLives() == 0) { // tie
+			playerOne.death();
+			playerTwo.death();
+		}
+		else if(playerOne.getLives() == 0) {
+			playerOne.death();
+			playerTwo.win();
+		}
+		else if(playerTwo.getLives() == 0) {
+			playerOne.win();
+			playerTwo.death();
+		}
+	}
 		
 	private void updatePlayers() {		
+		
+		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
 		
@@ -420,6 +437,8 @@ public class GameTimer extends AnimationTimer{
 	    this.updateBasicAttk();
 	    this.updateHeavyAttk();
 
+	    checkLives();
+	    
     	playerOne.updatePlayer(); // for animation
 	    playerTwo.updatePlayer();
 	    
@@ -433,6 +452,8 @@ public class GameTimer extends AnimationTimer{
 	    
 	}
 	
+
+
 	@Override
 	public void handle(long now) {   
 		long currentMilliseconds = System.currentTimeMillis();

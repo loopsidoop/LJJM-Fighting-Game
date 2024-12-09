@@ -18,7 +18,7 @@ public class Player  implements Runnable {
     
     private static final long FRAME_DURATION = 1000 / 24; 
     
-    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT}
+    private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
     private State state = State.IDLE;
     
     private SpriteSheet idleSheet;
@@ -61,8 +61,8 @@ public class Player  implements Runnable {
     private boolean isDash = false;
     private boolean canDash = true;
 
-    private boolean isWin = true;
-    private boolean isDeath = true;
+    private boolean isWin = false;
+    private boolean isDeath = false;
     
     private boolean HeavyState = false;
     
@@ -94,7 +94,7 @@ public class Player  implements Runnable {
         	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 5, 384, 384);
         	this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/player/BoxerDashLeft.png", 5, 384, 384);
            	this.winSheet = new SpriteSheet(this.x, this.y, "/player/BoxerWin.png", 10, 384, 384);
-        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/BoxerDeath.png", 10, 384, 384);
+        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/BoxerDeath.png", 10, 512, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y, "/player/KnightIdle.png", 14, 384, 384);
@@ -317,7 +317,7 @@ public class Player  implements Runnable {
 	
 	// change states
 	public void idle() {
-		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) { // can't idle during an attack animation
+		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = false;
 			isWalk = false;
@@ -341,7 +341,7 @@ public class Player  implements Runnable {
     }
 	
 	public void moveLeft(int dist) {
-		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
+		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			isWalk = true;
     		canBasic = true;
     		canHeavy = true;
@@ -358,7 +358,7 @@ public class Player  implements Runnable {
     }
 
     public void moveRight(int dist) {
-    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
     		isWalk = true;
     		canBasic = true;
     		canHeavy = true;
@@ -375,7 +375,7 @@ public class Player  implements Runnable {
     }
     
     public void dashRight() {
-    	if(!isBlock && !isBasic && !isHeavy && !isHurt) {
+    	if(!isBlock && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
     		isDash = true;
         	frameIndex = 0;
         	state = State.DASH_RIGHT;
@@ -385,7 +385,7 @@ public class Player  implements Runnable {
     }
     
     public void dashLeft() {
-    	if(!isBlock  && !isBasic && !isHeavy && !isHurt) {
+    	if(!isBlock  && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
     		isDash = true;
         	frameIndex = 0;
         	state = State.DASH_LEFT;
@@ -395,7 +395,7 @@ public class Player  implements Runnable {
     }
     
     public void basicAttk() {
-    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash) {
+    	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
     		canBlock = false; // you cant block while attacking
     		isBasic = true; // we set to indicate you're attacking
     		canBasic = false; // you can't cut your basic attack by another basic attack
@@ -405,7 +405,7 @@ public class Player  implements Runnable {
     }
     
     public void heavyAttk() {
-		if(!isHeavy && !isBasic && !isHurt && !isBlock && !isDash) {
+		if(!isHeavy && !isBasic && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			canBlock = false; // you cant block while attacking
     		isHeavy = true; // we set to indicate you're attacking
     		canHeavy = false; // you can't cut your basic attack by another basic attack
@@ -416,7 +416,7 @@ public class Player  implements Runnable {
     
     public void hurt(int damageType) {
     	System.out.println("is hurt: "+isHurt);
-    	if(!isHurt) { // you cant be chain hurt yeah gets
+    	if(!isHurt && !isDeath) { // you cant be chain hurt yeah gets
     		// dont forget minus something sa lives
     		
     		// we reset the basic and heavy conditions
@@ -450,6 +450,23 @@ public class Player  implements Runnable {
         	state = State.BLOCK;
     	}
     	
+    }
+    
+    public void win() {
+    	if(!isWin) {
+    		isWin = true;
+    		frameIndex = 0;
+    		state = State.WIN;
+    	}
+    }
+    
+    public void death() {
+    	if(!isDeath) {
+    		isHurt = false;
+    		isDeath = true;
+    		frameIndex = 0;
+    		state = State.DEATH;
+    	}
     }
     
     
@@ -500,24 +517,24 @@ public class Player  implements Runnable {
     public void hurtAnimation(SpriteSheet sheet) {
     	if (frameIndex+1 < sheet.getFrameCount()) {
     		frameIndex++;
-//    		if(whichPlayer == 1) {
-//    			if(playerHitBox.getMinX() < 0) {
-//    				this.x -= 0;
-//    			}
-//    			else {
-//    				this.x -= 10;
-//    			}
-//    			
-//    		}
-//    		else {
-//    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
-//    				this.x += 0;
-//    			}
-//    			else {
-//    				this.x += 10;
-//    			}
-//    			
-//    		}
+    		if(whichPlayer == 1) {
+    			if(playerHitBox.getMinX() < 0) {
+    				this.x -= 0;
+    			}
+    			else {
+    				this.x -= 10;
+    			}
+    			
+    		}
+    		else {
+    			if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+    				this.x += 0;
+    			}
+    			else {
+    				this.x += 10;
+    			}
+    			
+    		}
     		
     	} 
 		else { // heavy animation is finished
@@ -562,6 +579,24 @@ public class Player  implements Runnable {
     		isDash = false; 
     	}
     }
+    
+    public void winAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+    	} 
+		else { // heavy animation is finished
+    		isWin = false; 
+    	}
+    }
+    
+    public void deathAnimation(SpriteSheet sheet) {
+    	if (frameIndex+1 < sheet.getFrameCount()) {
+    		frameIndex++;
+    	} 
+		else { // heavy animation is finished
+    		isDeath = false; 
+    	}
+    }
 	
 	public void updatePlayer() {
         long now = System.currentTimeMillis();
@@ -576,6 +611,14 @@ public class Player  implements Runnable {
         	
         	else if(isDash) {
         		dashAnimation(sheet);
+        	}
+        	
+        	else if(isWin) {
+        		winAnimation(sheet);
+        	}
+        	
+        	else if(isDeath) {
+        		deathAnimation(sheet);
         	}
         	
         	// check if doing basic or special attack
@@ -667,6 +710,8 @@ public class Player  implements Runnable {
         case HURT: return this.hurtSheet;
         case DASH_LEFT: return this.dashSheetLeft;
         case DASH_RIGHT: return this.dashSheetRight;
+        case WIN: return this.winSheet;
+        case DEATH: return this.deathSheet;
         default: return this.idleSheet;
         }
 	}
