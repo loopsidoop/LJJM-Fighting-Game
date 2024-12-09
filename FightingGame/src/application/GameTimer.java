@@ -51,6 +51,8 @@ public class GameTimer extends AnimationTimer{
 	private boolean isKeyReleasedP1 = true;
 	private boolean isKeyReleasedP2 = true;
 	
+	private boolean disableKeys = false;
+
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -131,7 +133,7 @@ public class GameTimer extends AnimationTimer{
 		for(int i=0; i<playerTwo.getLives(); i++) {
 			gc.drawImage(health, p2_starting_x+(space*i), 65);
 		}
-//		showHitBox();
+		showHitBox();
 	
 	}
 	
@@ -351,7 +353,6 @@ public class GameTimer extends AnimationTimer{
 	public void checkWalkCollision() {
 		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy()) {
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
-//				System.out.println("here");
 				player_move_spd = 0;
 				if(activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
 					player_move_spd = set_spd;
@@ -371,6 +372,7 @@ public class GameTimer extends AnimationTimer{
 	
 	public void checkAttackCollision() {
 		if(playerOne.playerAttackBox.intersects(playerTwo.playerHitBox)) {
+			System.out.println("collide");
 			player_move_spd = set_spd;
 			if(playerTwo.getCanBlock() && !playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
 				playerTwo.block();
@@ -379,7 +381,9 @@ public class GameTimer extends AnimationTimer{
 				if(playerOne.getIsBasic()) {
 					playerTwo.hurt(1);
 				}
-				else playerTwo.hurt(2);
+				else {
+					playerTwo.hurt(2);
+				}
 			}
 			
 		}
@@ -392,39 +396,53 @@ public class GameTimer extends AnimationTimer{
 				if(playerTwo.getIsBasic()) {
 					playerOne.hurt(1);
 				}
-				else playerOne.hurt(2);
+				else  {
+					playerOne.hurt(2);
+				}
 			}
 			
 		}
 	}
 	
 	private void checkLives() {
-		if(playerOne.getLives() == 0 && playerTwo.getLives() == 0) { // tie
-			playerOne.death();
-			playerTwo.death();
+//		System.out.println("p1: "+playerOne.getLives());
+//		System.out.println("p2: "+playerTwo.getLives());
+		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0) { // tie
+			disableKeys = true;
+			if(!playerOne.getIsHurt() && !playerTwo.getIsHurt()) {
+				playerOne.death();
+				playerTwo.death();
+			}
+	
 		}
-		else if(playerOne.getLives() == 0) {
-			playerOne.death();
-			playerTwo.win();
+		else if(playerOne.getLives() <= 0) {
+			disableKeys = true;
+			if(!playerOne.getIsHurt()) {
+				playerOne.death();
+				playerTwo.win();
+			}
+			
 		}
-		else if(playerTwo.getLives() == 0) {
-			playerOne.win();
-			playerTwo.death();
+		else if(playerTwo.getLives() <= 0) {
+			disableKeys = true;
+			if(!playerTwo.getIsHurt()) {
+				playerOne.win();
+				playerTwo.death();
+			}
+
 		}
 	}
 		
 	private void updatePlayers() {		
-		
-		
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision();
+		checkLives();
 		
 		// dash collisions
 		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
 				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
 				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
 				playerOne.getIsDash() && playerTwo.getIsDash()){
-			System.out.println("intersectin");
 			playerOne.setX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 			playerTwo.setX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 			player_move_spd = set_spd;
@@ -437,7 +455,7 @@ public class GameTimer extends AnimationTimer{
 	    this.updateBasicAttk();
 	    this.updateHeavyAttk();
 
-	    checkLives();
+	    
 	    
     	playerOne.updatePlayer(); // for animation
 	    playerTwo.updatePlayer();
@@ -458,7 +476,9 @@ public class GameTimer extends AnimationTimer{
 	public void handle(long now) {   
 		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
-			this.handleKeyPressEvent();
+			if(!disableKeys) {
+				this.handleKeyPressEvent();
+			}
 			
 //			System.out.println(playerOne.playerHitBox.getMinX());
 //			System.out.println(playerTwo.playerHitBox.getMaxX());

@@ -72,7 +72,7 @@ public class Player  implements Runnable {
 	
 	private long startAttackTime = 0;
 	
-	private int lives = 10;
+	private int lives = 1;
 
 
     public Player(double x, double y, String character, int isPlayer1) {
@@ -415,7 +415,6 @@ public class Player  implements Runnable {
     }
     
     public void hurt(int damageType) {
-    	System.out.println("is hurt: "+isHurt);
     	if(!isHurt && !isDeath) { // you cant be chain hurt yeah gets
     		// dont forget minus something sa lives
     		
@@ -427,7 +426,6 @@ public class Player  implements Runnable {
         	
             frameIndex = 0;
         	isHurt = true;
-//        	canHurt = false;
         	
         	state = State.HURT;
         	
@@ -455,6 +453,9 @@ public class Player  implements Runnable {
     public void win() {
     	if(!isWin) {
     		isWin = true;
+    		isHeavy = false;
+    		isBasic = false;
+    		
     		frameIndex = 0;
     		state = State.WIN;
     	}
@@ -464,6 +465,10 @@ public class Player  implements Runnable {
     	if(!isDeath) {
     		isHurt = false;
     		isDeath = true;
+    		
+    		isHeavy = false;
+    		isBasic = false;
+    		
     		frameIndex = 0;
     		state = State.DEATH;
     	}
@@ -522,7 +527,7 @@ public class Player  implements Runnable {
     				this.x -= 0;
     			}
     			else {
-    				this.x -= 10;
+    				this.x -= 15;
     			}
     			
     		}
@@ -531,7 +536,7 @@ public class Player  implements Runnable {
     				this.x += 0;
     			}
     			else {
-    				this.x += 10;
+    				this.x += 15;
     			}
     			
     		}
