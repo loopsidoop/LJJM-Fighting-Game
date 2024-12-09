@@ -596,7 +596,7 @@ public class Player  implements Runnable {
     		isHurt = false;
     		
     		winFrames = 0;
-    		frameIndex = 0;
+    		frameIndex = 1;
     		state = State.WIN;
     	}
     }
@@ -614,7 +614,7 @@ public class Player  implements Runnable {
     		isBasic = false;
     		
     		deathFrames = 0;
-    		frameIndex = 0;
+    		frameIndex = 1;
     		state = State.DEATH;
     	}
     }
@@ -731,8 +731,8 @@ public class Player  implements Runnable {
     }
     
     public void winAnimation(SpriteSheet sheet) {
-    	if (winFrames+1 < sheet.getFrameCount()+10) {
-    		if(winFrames < 9) {
+    	if (winFrames+1 < sheet.getFrameCount()+25) {
+    		if(winFrames >= 7 && winFrames < 15) {
     			winFrames ++;
     			frameIndex++;
     		}
@@ -748,8 +748,8 @@ public class Player  implements Runnable {
     }
     
     public void deathAnimation(SpriteSheet sheet) {
-    	if (deathFrames+1 < sheet.getFrameCount()+10) {
-    		if(deathFrames < 9) {
+    	if (deathFrames+1 < sheet.getFrameCount()+25) {
+    		if(deathFrames >=7 && deathFrames < 15) {
     			deathFrames ++;
     			frameIndex ++;
     		}
