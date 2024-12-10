@@ -742,7 +742,7 @@ public class GameTimer extends AnimationTimer{
 		}
 
 		if(timeLeft == -1) {
-			endGame();
+			nextRound();
 		}
 	}
 	
