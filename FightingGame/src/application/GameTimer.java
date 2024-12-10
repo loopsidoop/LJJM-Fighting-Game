@@ -14,6 +14,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -67,15 +69,11 @@ public class GameTimer extends AnimationTimer{
 	// this is used for checking the current rounds
 	public static volatile int curRound = 0; 
 	
-	private final int MAX_ROUNDS = 3;
-	
 	
 	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
 	private static final long DASH_COOLDOWN = 300;  
-//    private long lastKeyPressTime = 0;
 	private long lastKeyPressTimeP1 = 0;
 	private long lastKeyPressTimeP2 = 0;
-//    private long lastDashTime = 0;
 	private long lastLeftDashTimeP1 = 0;
 	private long lastRightDashTimeP1 = 0;
 	private long lastLeftDashTimeP2 = 0;
@@ -100,6 +98,11 @@ public class GameTimer extends AnimationTimer{
     
     private String bg;
 	private boolean startGame;
+	
+	// gametimer music
+	private Media music;
+	private MediaPlayer mediaPlayer;
+	private final String gamePlaySong = "/sound/kickback.mp3";
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg, boolean startGame) {
 		this.gc = gc;
@@ -118,6 +121,8 @@ public class GameTimer extends AnimationTimer{
         this.playerTwoThread = new Thread(playerTwo);
         
         this.startTime = System.nanoTime(); 
+        
+        playMusic(gamePlaySong);
 	}
 	// START PLAYER THREADS
 	public void startPlayerThreads() {
@@ -144,6 +149,14 @@ public class GameTimer extends AnimationTimer{
 			break;
 		}
 	}
+	
+	// PLAY MUSIC
+	private void playMusic(String chooseMusic) {
+		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
+		this.mediaPlayer = new MediaPlayer(music);
+    	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+    	mediaPlayer.play();    	
+    }
 	
 	// LISTENS AND HANDLES THE KEY PRESS EVENTS
 	private void handleKeyPressEvent() {
@@ -383,23 +396,21 @@ public class GameTimer extends AnimationTimer{
 	private void updateWalk() {
 		// playerOne Move sets
 		// LEFT AND RIGHT
-		if (activeKeys.contains(KeyCode.D) && !activeKeys.contains(KeyCode.A)) {
+		if (activeKeys.contains(KeyBinds.P1_MOVE_RIGHT) && !activeKeys.contains(KeyBinds.P1_MOVE_LEFT)) {
 			playerOne.moveRight(player_move_spd); // ensures moving right without moving left
 	    } 
-		else if (activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
+		else if (activeKeys.contains(KeyBinds.P1_MOVE_LEFT) && !activeKeys.contains(KeyBinds.P1_MOVE_RIGHT)) {
 			if(playerOne.playerHitBox.getMinX() < 0 && activeKeys.contains(KeyBinds.P1_MOVE_LEFT)) { // border 
 				playerOne.moveLeft(0);
 			}else {
 				playerOne.moveLeft(player_move_spd); // ensures moving left without moving right
 			}
-			
 	    } else playerOne.idle(); // it means neither or both keys are pressed, so stop moving
 		
-		// BLUE CAR MOVE SETS
+		// playerTwo
 	    // LEFT AND RIGHT
-	    if (activeKeys.contains(KeyCode.RIGHT) && !activeKeys.contains(KeyCode.LEFT)) {
+	    if (activeKeys.contains(KeyBinds.P2_MOVE_RIGHT) && !activeKeys.contains(KeyBinds.P2_MOVE_LEFT)) {
 	    	if(playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(KeyBinds.P2_MOVE_RIGHT)) { // border
-//				player_move_spd = 0;
 				playerTwo.moveRight(0);
 			}
 	    	else {
@@ -407,7 +418,7 @@ public class GameTimer extends AnimationTimer{
 	    	}
 	    	
 	    } 
-	    else if (activeKeys.contains(KeyCode.LEFT) && !activeKeys.contains(KeyCode.RIGHT)) {
+	    else if (activeKeys.contains(KeyBinds.P2_MOVE_LEFT) && !activeKeys.contains(KeyBinds.P2_MOVE_RIGHT)) {
 	    	playerTwo.moveLeft(player_move_spd); // ensures moving left without moving right
 	    } else playerTwo.idle(); // it means neither or both keys are pressed, so stop moving
 	    
@@ -585,7 +596,9 @@ public class GameTimer extends AnimationTimer{
 		
 		// get winner
 		winner = getWinner(playerOne, playerTwo);
+		
 		// switch screen
+		this.mediaPlayer.stop(); // stop the music
 		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
 
