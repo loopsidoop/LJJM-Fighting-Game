@@ -609,7 +609,7 @@ public class GameTimer extends AnimationTimer{
 			gc.drawImage(health, p2_starting_x+(space*i), 100);
 		}
 		
-		showHitBox();
+//		showHitBox();
 	
 	}
 	
