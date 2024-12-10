@@ -464,7 +464,7 @@ public class Player  implements Runnable {
 				}
 				try {
 //					System.out.println("sleep");
-					Thread.sleep(0);
+//					Thread.sleep(0);
 				} catch (Exception e){}
 			}
 			lastFrameTime = now;

@@ -629,19 +629,17 @@ public class GameTimer extends AnimationTimer{
 	    
 	}
 	
-	private void renderHealth() {
-		
-		final int P1_HP_X  = -200;
-		final int P2_HP_X  = 600;
-		final int HP_Y = -104;
-		
-		final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
-		final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
-		final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
-		
+	final int P1_HP_X  = -200;
+	final int P2_HP_X  = 600;
+	final int HP_Y = -104;
+	final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
+	final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
+	final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
+	final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
+	final SpriteSheet healthBarP2 = new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
+	
+	private void renderHealth() {		
 		// PLAYER ONE
-		final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
-		
         double frameWidth = healthBarP1.getFrameWidth();
         double frameHeight = healthBarP1.getFrameHeight();
 	
@@ -663,7 +661,6 @@ public class GameTimer extends AnimationTimer{
 		else gc.drawImage(round2, -24, -100);
 		
 		// PLAYER TWO
-		final SpriteSheet healthBarP2 =  new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
 		
 		gc.save(); 
 		gc.scale(-1, 1); 
@@ -717,14 +714,9 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
-		
+//		
 		renderHealth();
 		renderTime();
-		
-
-		
-
-//		
 		
 		
 //		showHitBox();
