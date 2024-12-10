@@ -159,12 +159,13 @@ public class Menu {
 		} 
 		else if(btnName.contentEquals("guide")) {
 			// change to guide scene
-			Select guide = new Select(this.stage);
+			Guide guide = new Guide(this.stage);
 			this.stage.setScene(guide.getScene());
 		}
 		else if(btnName.contentEquals("about")){
 			// change to about scene
-
+			Select select = new Select(this.stage);
+			this.stage.setScene(select.getScene());
 		}
 		else if(btnName.contentEquals("exit")){
 			// exit the program! bye!
