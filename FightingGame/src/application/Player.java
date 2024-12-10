@@ -765,6 +765,7 @@ public class Player  implements Runnable {
     }
     
     public void deathAnimation(SpriteSheet sheet) {
+    	System.out.println(deathFrames);
     	if (deathFrames+1 < sheet.getFrameCount()+27) {
     		if(deathFrames >=7 && deathFrames < 17) {
     			deathFrames ++;

@@ -523,9 +523,11 @@ public class GameTimer extends AnimationTimer{
 		
 	
 	// CHECK CURRENT LIVES AND DO THE APPROPRIATE ANIMATIONS
-	private void checkLives() {
-		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0) { // tie
+	private void checkLives(long time) {
+		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0 ||
+				(playerOne.getLives() == playerTwo.getLives() && time == -1)) { // tie
 			disableKeys = true;
+			activeKeys.clear();
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedDeath()) {
 				playerOne.setFinishedDeath(false);
 				playerTwo.setFinishedDeath(false);
@@ -540,9 +542,12 @@ public class GameTimer extends AnimationTimer{
 			
 			
 		}
-		else if(playerOne.getLives() <= 0) { // player one win round
+		else if(playerOne.getLives() <= 0 || 
+				(time == -1 && playerOne.getLives() < playerTwo.getLives())) { // player two wins
 			disableKeys = true;
+			activeKeys.clear();
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedWin()) {
+				System.out.println("here");
 				playerOne.setFinishedDeath(false);
 				playerTwo.setFinishedWin(false);
 				nextRound();
@@ -554,9 +559,12 @@ public class GameTimer extends AnimationTimer{
 				}
 			}
 		}
-		else if(playerTwo.getLives() <= 0) { // player two win round
+		else if(playerTwo.getLives() <= 0 ||
+				(time == -1 && playerTwo.getLives() < playerOne.getLives())) { // player one wins
 			disableKeys = true;
+			activeKeys.clear();
 			if(playerOne.getFinishedWin() && playerTwo.getFinishedDeath()) {
+				System.out.println("getround");
 				playerOne.setFinishedWin(false);
 				playerTwo.setFinishedDeath(false);
 				nextRound();
@@ -573,10 +581,10 @@ public class GameTimer extends AnimationTimer{
 	
 	// returns the player who won the game
 	private Player getWinner(Player playerOne, Player playerTwo) {
-		if(playerOne.getWinRounds() == 2) {
+		if(playerOne.getWinRounds() > playerTwo.getWinRounds()) {
 			return playerOne;
 		}
-		else if (playerTwo.getWinRounds() == 2) {
+		else if (playerTwo.getWinRounds() > playerOne.getWinRounds()) {
 			return playerTwo;
 		}
 		else {
@@ -642,7 +650,6 @@ public class GameTimer extends AnimationTimer{
 
 	// update the hitboxes, collisions, and everything related to the players
 	private void updatePlayers() {		
-		checkLives();  // repeat the round
 		checkWalkCollision(); // for walking collisions
 		checkAttackCollision(); // check for attack collisions
 		dashCollisions(); // check for dash collisions
@@ -656,6 +663,7 @@ public class GameTimer extends AnimationTimer{
 	    this.updateHeavyAttk();
 
 	    
+	    checkLives(1);  // check for winner
 	    
     	playerOne.updatePlayer(); // for animation
 	    playerTwo.updatePlayer();
@@ -692,7 +700,7 @@ public class GameTimer extends AnimationTimer{
 		}
 		else gc.drawImage(round2, -24, -100);
 		
-		// PLAYER TWO
+		// PLAYER TW
 		
 		gc.save(); 
 		gc.scale(-1, 1); 
@@ -727,8 +735,8 @@ public class GameTimer extends AnimationTimer{
 	// RENDER GAME TIME
 	private void renderTime() {
 		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
+		
 		long timeLeft = countDownTime(twoMinutesInSec); // time left
-
 		gc.setFont(pixelFont);  
 		gc.setFill(Color.WHITE);  
 		if(timeLeft >= 100) {
@@ -737,12 +745,12 @@ public class GameTimer extends AnimationTimer{
 		else if(timeLeft <= 99 && timeLeft >= 10) {
 			gc.fillText(""+timeLeft, 600, 104); // Draw the time at the coordinates 
 		}
-		else {
+		else if(timeLeft >= 0){
 			gc.fillText(""+timeLeft, 624, 104); // Draw the time at the coordinates
 		}
-
-		if(timeLeft == -1) {
-			nextRound();
+//		System.out.println("timeleft: "+ timeLeft);
+		if(timeLeft <= -1) {
+			checkLives(-1);
 		}
 	}
 	
@@ -766,7 +774,7 @@ public class GameTimer extends AnimationTimer{
 		long countDown = 4;
 		
 		long timeLeft = countDownTime(countDown); // time left
-		System.out.println(timeLeft);
+//		System.out.println(timeLeft);
 		
 		Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
 		gc.setFont(newPixelFont);   
@@ -783,6 +791,7 @@ public class GameTimer extends AnimationTimer{
 		
 		else if(timeLeft >= -2) {
 			disableKeys = false;
+			this.startTime = System.nanoTime();
 			this.startGame = false;
 		}
 	}
