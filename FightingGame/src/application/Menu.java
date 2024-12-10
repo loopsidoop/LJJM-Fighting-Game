@@ -164,6 +164,8 @@ public class Menu {
 		}
 		else if(btnName.contentEquals("about")){
 			// change to about scene
+			About about = new About(this.stage);
+			this.stage.setScene(about.getScene());
 		}
 		else if(btnName.contentEquals("exit")){
 			// exit the program! bye!

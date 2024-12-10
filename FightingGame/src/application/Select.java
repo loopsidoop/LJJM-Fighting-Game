@@ -1,10 +1,15 @@
 package application;
 
 import javafx.animation.AnimationTimer;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.text.Font;
@@ -34,10 +39,12 @@ public class Select extends AnimationTimer{
 	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirtyBgSelection.png").toExternalForm()); 
 	private Image cityClean = new Image(getClass().getResource("/bgImage/cityCleanBgSelection.png").toExternalForm()); 
 	
+	private boolean isBgButtonAdded = false;
+	
 	private Image bgImg = charSelectBgImg;	// the actual background being shown
 
-	private int p1SelectionX = 125; 
-	private int p2SelectionX = 775; 
+	private int p1SelectionX = 150; 
+	private int p2SelectionX = 750; 
 	private int selectionY = 300;
 	private String p1Character = "boxer"; // default character
 	private String p2Character = "boxer"; 
@@ -60,6 +67,11 @@ public class Select extends AnimationTimer{
 	
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 30);
 	
+	// btn images
+	private Image leftImg = new Image(getClass().getResource("/bgImage/backBtn.png").toExternalForm());
+	private Image rightImg = new Image(getClass().getResource("/bgImage/rightBtn.png").toExternalForm());
+	private Image startImg = new Image(getClass().getResource("/bgImage/startBtn.png").toExternalForm());
+	
 	private boolean havePlayersSelected = false;
 	private boolean hasSelectedBg = false;
 	private boolean doneWithCharSelect = false;
@@ -75,10 +87,10 @@ public class Select extends AnimationTimer{
 		this.canvas = new Canvas(Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		this.gc = this.canvas.getGraphicsContext2D();
 
-		scene.setOnKeyPressed(e -> handleKeyPress(e.getCode()));
+		scene.setOnKeyPressed(e -> handleKeyPress(e.getCode()));		
 
 		this.root.getChildren().add(this.canvas);
-
+		
 		this.setStage();
 		this.start();
 	}
@@ -92,6 +104,25 @@ public class Select extends AnimationTimer{
 		return scene;
 	}
 
+	// animate button
+	private static void animateBtn(Button btnBack) {
+		// button animation
+		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
+			@Override
+			public void handle(javafx.scene.input.MouseEvent e) {
+				btnBack.setScaleX(1.2); 
+				btnBack.setScaleY(1.2); 
+			}
+		});
+		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
+			@Override
+			public void handle(javafx.scene.input.MouseEvent e) {
+				btnBack.setScaleX(1.0);
+				btnBack.setScaleY(1.0);
+			}
+		});
+	}
+	
 	// handle key presses
 	private void handleKeyPress(KeyCode key) {
 		if (!havePlayersSelected) {			
@@ -118,18 +149,7 @@ public class Select extends AnimationTimer{
 				p2HasSelected = true;
 				frameIndexp2 = 0;
 			}
-		} else {
-			if ((key == KeyCode.A || key == KeyCode.LEFT) && !hasSelectedBg) {
-				cycleBGLeft();
-			} else if ((key == KeyCode.D || key == KeyCode.RIGHT) && !hasSelectedBg) {
-				cycleBGRight();
-			} else if (key == KeyCode.F) {		
-				System.out.println("Background has selected: " + background);
-				hasSelectedBg = true;
-				Game game = new Game(this.stage, p1Character, p2Character);
-				this.stage.setScene(game.getScene());
-			}
-		}
+		} 
 	}
 	
 	// when pressed A, cycle thru characters to the left
@@ -162,7 +182,7 @@ public class Select extends AnimationTimer{
         }
     }
 	
-	// when pressed A, cycle thru characters to the left
+	// when pressed left, cycle thru characters to the left
 	private void cycleCharacterLeftP2() {
 		switch (p2Character) {
 		case "boxer":
@@ -177,7 +197,7 @@ public class Select extends AnimationTimer{
 		}
 	}
 
-	// when pressed D, cycle thru characters to the right
+	// when pressed right, cycle thru characters to the right
 	private void cycleCharacterRightP2() {
 		switch (p2Character) {
 		case "boxer":
@@ -295,12 +315,73 @@ public class Select extends AnimationTimer{
 		
 
 	    if (p1HasSelected) {
-	        gc.fillText("Player 1: " + p1Character + "!", p1SelectionX + 50, selectionY + p1Sheet.getFrameHeight() + 10);
+	        gc.fillText("Player 1: " + p1Character + "!", p1SelectionX + 50, selectionY + 50);
 	    }
 
 	    if (p2HasSelected) {
-	        gc.fillText("Player 2: " + p2Character + "!", p2SelectionX + 50, selectionY + p2Sheet.getFrameHeight() + 10);
+	        gc.fillText("Player 2: " + p2Character + "!", p2SelectionX + 50, selectionY + 50);
 	    }
+	    
+	    if (p1HasSelected && p2HasSelected && !isBgButtonAdded) {
+	        havePlayersSelected = true;
+	        addBgBtns();
+	        isBgButtonAdded = true; // so btns are only added once
+	    }
+	}
+	
+	// only render buttons after choosing char
+	private void addBgBtns() {
+		// left button
+        Button btnLeft = new Button();
+        ImageView btnLeftImg = new ImageView(leftImg);
+        btnLeft.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+        btnLeft.setGraphic(btnLeftImg);
+		StackPane.setAlignment(btnLeft, Pos.CENTER_LEFT);  
+		btnLeft.setTranslateX(50);  
+		
+		// right
+		Button btnRight = new Button();
+        ImageView btnRightImg = new ImageView(rightImg);
+        btnRight.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+        btnRight.setGraphic(btnRightImg);
+		StackPane.setAlignment(btnRight, Pos.CENTER_RIGHT);  
+		btnRight.setTranslateX(-50);  
+		
+		// start
+		Button btnStart = new Button();
+        ImageView btnStartImg = new ImageView(startImg);
+        btnStart.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+        btnStart.setGraphic(btnStartImg);
+		StackPane.setAlignment(btnStart, Pos.CENTER);  		
+
+		// animate buttons
+		animateBtn(btnLeft);
+		animateBtn(btnRight);
+		animateBtn(btnStart);
+
+		// set action to buttons when clicked
+		btnLeft.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				cycleBGLeft();
+			}
+		});
+		btnRight.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				cycleBGRight();
+			}
+		});
+		btnStart.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				System.out.println("Background has selected: " + background);
+				hasSelectedBg = true;
+				Game game = new Game(stage, p1Character, p2Character, background);
+				stage.setScene(game.getScene());
+			}
+		});
+
+		this.root.getChildren().add(btnLeft);
+		this.root.getChildren().add(btnRight);
+		this.root.getChildren().add(btnStart);
 	}
 
 	// gets the the sprite sheet of the character being shown

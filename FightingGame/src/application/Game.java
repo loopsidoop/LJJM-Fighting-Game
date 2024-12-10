@@ -14,11 +14,12 @@ public class Game {
 	private VBox vbox;
 	private Canvas canvas;
 	private Group root;
-	private String p1, p2;
+	private String p1, p2, bg;
 	
-	public Game(Stage stage, String p1, String p2) {
+	public Game(Stage stage, String p1, String p2, String bg) {
 		this.p1 = p1;
 		this.p2 = p2;
+		this.bg = bg;
 		this.stage = stage;
 		this.root = new Group();
 		this.scene = new Scene(root);
@@ -30,9 +31,10 @@ public class Game {
 	private void setStage() {
 		// TODO Auto-generated method stub
 		GraphicsContext gc = this.canvas.getGraphicsContext2D();
-        
+
+		
         // set the gameTimer stage
-        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2);
+        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg);
         gameTimer.start();		// This starts the gameTimer. Once started, handle() is called in every frame.
     
         // start the car and pedestrian threads

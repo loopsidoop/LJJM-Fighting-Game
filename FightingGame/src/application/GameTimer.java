@@ -50,7 +50,12 @@ public class GameTimer extends AnimationTimer{
 	public final static int P2_START_Y = 300;
 
 	
-	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
+	private Image backgroundImage;
+	private Image jungle = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm());
+	private Image desert = new Image(getClass().getResource("/bgImage/desert.png").toExternalForm());
+	private Image mountain = new Image(getClass().getResource("/bgImage/mountain.png").toExternalForm());
+	private Image cityClean = new Image(getClass().getResource("/bgImage/cityClean.png").toExternalForm());
+	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirty.png").toExternalForm());
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
 	
 	
@@ -85,11 +90,11 @@ public class GameTimer extends AnimationTimer{
     private long startTime;
     private long currentTime;
 
-	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2) {
+	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
-    
+    	setBg(bg);
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, p1, 1); // 1 for player 1
     	this.playerTwo = new Player(P2_START_X, P2_START_Y, p2, 2); // 2 for player 2
@@ -104,6 +109,26 @@ public class GameTimer extends AnimationTimer{
 	public void startPlayerThreads() {
 		playerOneThread.start();
         playerTwoThread.start();
+	}
+	
+	private void setBg(String bg) {
+		switch (bg) {
+		case "mountain":
+			backgroundImage = mountain;
+			break;
+		case "cityDirty":
+			backgroundImage = cityDirty;
+			break;
+		case "desert":
+			backgroundImage = desert;
+			break;
+		case "cityClean":
+			backgroundImage = cityClean;
+			break;
+		case "jungle":
+			backgroundImage = jungle;
+			break;
+		}
 	}
 	
 	// LISTENS AND HANDLES THE KEY PRESS EVENTS
