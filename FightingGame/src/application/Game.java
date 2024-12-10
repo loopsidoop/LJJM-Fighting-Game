@@ -34,7 +34,7 @@ public class Game {
 
 		
         // set the gameTimer stage
-        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg);
+        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg, true);
         gameTimer.start();		// This starts the gameTimer. Once started, handle() is called in every frame.
     
         // start the car and pedestrian threads

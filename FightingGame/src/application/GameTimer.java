@@ -91,13 +91,16 @@ public class GameTimer extends AnimationTimer{
     private long currentTime;
     
     private String bg;
+	private boolean startGame;
 
-	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg) {
+	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg, boolean startGame) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
     	this.bg = bg;
     	setBg(bg);
+    	
+    	this.startGame = startGame;
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, p1, 1); // 1 for player 1
     	this.playerTwo = new Player(P2_START_X, P2_START_Y, p2, 2); // 2 for player 2
@@ -571,12 +574,15 @@ public class GameTimer extends AnimationTimer{
 		
 		// get winner
 		winner = getWinner(playerOne, playerTwo);
-		
-//		System.out.println("game over");
 		// switch screen
 		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
-//		System.out.println("done");
+
+		// reset everything to its initial game state
+		
+		this.playerOne.setWinRounds(0);
+		this.playerOne.setWinRounds(0);
+		curRound = 0;
 		
 		// reset player flag
 		Player.runningStatus(true);
@@ -592,17 +598,6 @@ public class GameTimer extends AnimationTimer{
 
 		playerOne.setX(P1_START_X);
 		playerTwo.setX(P2_START_X);
-		
-//		if(playerOne.getLives() == playerTwo.getLives()) {
-//			playerOne.setWinRounds(1);
-//			playerTwo.setWinRounds(1);
-//		}
-//		else if(playerOne.getLives() > playerTwo.getLives()) {
-//			playerOne.setWinRounds(1);
-//		}
-//		else {
-//			playerTwo.setWinRounds(1);
-//		}
 		
 		playerOne.initialLives();
 		playerTwo.initialLives();
@@ -711,15 +706,19 @@ public class GameTimer extends AnimationTimer{
 	
 	}
 	
-	private void renderTime() {
+	private long countDownTime(long target) {
 		long now = System.nanoTime();
 		long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
 		long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
 		long elapsedTime = currentSec - startSec;
-		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
-
 		
-		long timeLeft = twoMinutesInSec-elapsedTime; // time left
+		return (target-elapsedTime);
+	}
+	
+	private void renderTime() {
+		
+		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
+		long timeLeft = countDownTime(twoMinutesInSec); // time left
 //		System.out.println(timeLeft);
 		gc.setFont(pixelFont);  
 		gc.setFill(Color.WHITE);  
@@ -745,7 +744,7 @@ public class GameTimer extends AnimationTimer{
 		playerTwo.render(gc);
 //		
 		renderHealth();
-		renderTime();
+
 		
 		
 //		showHitBox();
@@ -756,12 +755,45 @@ public class GameTimer extends AnimationTimer{
 	@Override
 	public void handle(long now) {   
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
-			if(!disableKeys) {
-				this.handleKeyPressEvent();
+			if(this.startGame) {
+				render();
+				long currentNanoTime = System.nanoTime();
+				long currentSec = TimeUnit.NANOSECONDS.toSeconds(currentNanoTime); // current time
+				long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
+				long elapsedTime = currentSec - startSec;
+				long countDown = 4;
+				
+				long timeLeft = countDown-elapsedTime; // time left
+				System.out.println(timeLeft);
+				
+				Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
+				gc.setFont(newPixelFont);   
+				gc.setFill(Color.WHITE);  
+				if(timeLeft == 4) {
+					
+				}
+				else if(timeLeft >= 1) {
+					gc.fillText(""+timeLeft, 584, 450); // Draw the time at the coordinates 
+				}
+				else if(timeLeft >= 0) {
+					gc.fillText("FIGHT", 350, 450);
+				}
+				
+				else if(timeLeft >= -2) {
+					disableKeys = false;
+					this.startGame = false;
+				}
 			}
-			updatePlayers();
-			render();
-			lastFrameTime = now;			
+			else {
+				if(!disableKeys) {
+					this.handleKeyPressEvent();
+				}
+				updatePlayers();
+				render();
+				renderTime();
+				lastFrameTime = now;	
+			}
+					
 		}
 	
 	}

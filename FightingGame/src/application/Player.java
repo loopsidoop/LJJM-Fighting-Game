@@ -251,7 +251,7 @@ public class Player  implements Runnable {
     }
     
     public void setWinRounds(int d) {
-    	this.winRounds += d; 
+    	this.winRounds = d; 
     }
 
     
