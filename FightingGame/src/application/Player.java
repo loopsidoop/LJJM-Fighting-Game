@@ -70,18 +70,20 @@ public class Player  implements Runnable {
     private boolean finishedWin = false;
     private boolean finishedDeath = false;
     
-    private boolean HeavyState = false;
-    
 	private String character;
 	
 	private int whichPlayer;
 	
 	private long startAttackTime = 0;
 	
-	private int lives = 1;
+	private int lives = 10;
 	
 	private int winRounds = 0;
 
+	private long lastFrameTime;
+	
+	// for the run thread, we stop the thread is this is false
+	private static volatile boolean running = true; 
 
     public Player(double x, double y, String character, int isPlayer1) {
         this.x = x;
@@ -128,6 +130,10 @@ public class Player  implements Runnable {
     }
     
     // SETTERS AND GETTERS
+    public static void runningStatus(boolean b) {
+		running = b;
+	}
+    
     public String getCharacter() {
     	return this.character;
     }
@@ -229,7 +235,7 @@ public class Player  implements Runnable {
     }
     
     public void initialLives() {
-    	this.lives = 1;
+    	this.lives = 10;
     }
     
     public void setLives(int d) {
@@ -442,11 +448,28 @@ public class Player  implements Runnable {
     
 	@Override
 	public void run() {
-		this.updatePlayer();
+//		this.updatePlayer();
+		fight();
 	}
 	
 	public void fight() {
-		// mamaya pa, rounds muna
+		long now = System.nanoTime();
+		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
+			this.updatePlayer();
+			while(running) {
+				System.out.println("skibid");
+				if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
+					running = false;
+					break;
+				}
+				try {
+//					System.out.println("sleep");
+					Thread.sleep(0);
+				} catch (Exception e){}
+			}
+			lastFrameTime = now;
+		}
+		
 	}
 	
 	// change states

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import javafx.animation.AnimationTimer;
 import javafx.event.EventHandler;
@@ -40,6 +41,8 @@ public class GameTimer extends AnimationTimer{
 	private Thread playerOneThread;
 	private Thread playerTwoThread;
 	
+	private Player winner;
+	
 	public final static int P1_START_X = 100;
 	public final static int P1_START_Y = 300;
 	public final static int P2_START_X = 820;
@@ -47,14 +50,38 @@ public class GameTimer extends AnimationTimer{
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
 	private final static Image health = new Image(Player.class.getResource("/player/health.png").toExternalForm(), 45, 35, false ,false);
+	private final static Image healthBar = new Image(Player.class.getResource("/player/EverythingAllTogether.png").toExternalForm(), 768, 384, false ,false);
+	private final static Image healthBarMirror = new Image(Player.class.getResource("/player/EverythingAllTogetherMirror.png").toExternalForm(), 768, 384, false ,false);
 	
 	private boolean isKeyReleasedP1 = true;
 	private boolean isKeyReleasedP2 = true;
 	
 	private boolean disableKeys = false;
 
-	private int curRound = 0;
+	// this is used for checking the current rounds
+	public static volatile int curRound = 0; 
+	
 	private final int MAX_ROUNDS = 3;
+	
+	
+	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
+	private static final long DASH_COOLDOWN = 300;  
+//    private long lastKeyPressTime = 0;
+	private long lastKeyPressTimeP1 = 0;
+	private long lastKeyPressTimeP2 = 0;
+//    private long lastDashTime = 0;
+	private long lastLeftDashTimeP1 = 0;
+	private long lastRightDashTimeP1 = 0;
+	private long lastLeftDashTimeP2 = 0;
+	private long lastRightDashTimeP2 = 0;
+    
+    private KeyCode prevCodeP1 = null;
+    private KeyCode prevCodeP2 = null;
+	
+    ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G));
+    ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
+	
+    private long startTime;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -68,6 +95,8 @@ public class GameTimer extends AnimationTimer{
     	
     	this.playerOneThread = new Thread(playerOne);
         this.playerTwoThread = new Thread(playerTwo);
+        
+        this.startTime = System.nanoTime(); 
 	}
 
 	public void startPlayerThreads() {
@@ -246,23 +275,7 @@ public class GameTimer extends AnimationTimer{
 		}
 
 	}
-	
-	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
-	private static final long DASH_COOLDOWN = 300;  
-//    private long lastKeyPressTime = 0;
-	private long lastKeyPressTimeP1 = 0;
-	private long lastKeyPressTimeP2 = 0;
-//    private long lastDashTime = 0;
-	private long lastLeftDashTimeP1 = 0;
-	private long lastRightDashTimeP1 = 0;
-	private long lastLeftDashTimeP2 = 0;
-	private long lastRightDashTimeP2 = 0;
-    
-    private KeyCode prevCodeP1 = null;
-    private KeyCode prevCodeP2 = null;
-	
-    ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G));
-    ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
+
     private void handleDoubleTap(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
@@ -501,7 +514,7 @@ public class GameTimer extends AnimationTimer{
 //				System.out.println("p2 hurt: "+playerTwo.getIsHurt());
 //				System.out.println("p1 win: "+playerOne.getIsWin());
 				if(!playerTwo.getIsHurt()) {
-//					System.out.println("do this");
+					System.out.println("do this");
 					playerOne.win();
 					playerTwo.death();
 				}
@@ -512,32 +525,77 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	private Player getWinner(Player playerOne, Player playerTwo) {
+		
+		if(playerOne.getWinRounds() == 2) {
+			return playerOne;
+		}
+		else if (playerTwo.getWinRounds() == 2) {
+			return playerTwo;
+		}
+		else {
+			return null; // if tie
+		}
+	}
+	
+	private void endGame() {
+		this.stop(); // stop animation timer
+		Player.runningStatus(false);
+		
+		try {
+			this.playerOneThread.join();
+			this.playerTwoThread.join();
+		} catch(Exception e) {};
+		
+		// get winner
+		winner = getWinner(playerOne, playerTwo);
+		
+		System.out.println("game over");
+		// switch screen
+		GameOver gameOver = new GameOver(winner, this.stage);
+		this.stage.setScene(gameOver.getScene());
+		System.out.println("done");
+		
+		// reset player flag
+		Player.runningStatus(true);
+		
+		// reset/clear the activeKeys
+		GameTimer.activeKeys.clear();
+	}
+	
 	private void nextRound(){
 		// reset everything to its original state
 		curRound ++;
-//		if(curRound == 3) {
-//			// end game, switch scene to game over screen
-//		}
-//		else {
-			playerOne.setX(P1_START_X);
-			playerTwo.setX(P2_START_X);
-			
-			if(playerOne.getLives() == playerTwo.getLives()) {
-				playerOne.setWinRounds(1);
-				playerTwo.setWinRounds(1);
-			}
-			else if(playerOne.getLives() > playerTwo.getLives()) {
-				playerOne.setWinRounds(1);
-			}
-			else {
-				playerTwo.setWinRounds(1);
-			}
-			
-			playerOne.initialLives();
-			playerTwo.initialLives();
-			
-			disableKeys = false;
-//		}
+		System.out.println("curROund: "+curRound);
+		System.out.println("p1: "+playerOne.getWinRounds());
+		System.out.println("p2: "+playerTwo.getWinRounds());
+
+		playerOne.setX(P1_START_X);
+		playerTwo.setX(P2_START_X);
+		
+		if(playerOne.getLives() == playerTwo.getLives()) {
+			playerOne.setWinRounds(1);
+			playerTwo.setWinRounds(1);
+		}
+		else if(playerOne.getLives() > playerTwo.getLives()) {
+			playerOne.setWinRounds(1);
+		}
+		else {
+			playerTwo.setWinRounds(1);
+		}
+		
+		playerOne.initialLives();
+		playerTwo.initialLives();
+		
+		disableKeys = false;
+		
+		
+		if(curRound == 3 || playerOne.getWinRounds() == 2 || playerTwo.getWinRounds() == 2
+				|| !this.playerOneThread.isAlive() || !this.playerTwoThread.isAlive()) {
+			System.out.println("got here");
+//			 end game, switch scene to game over screen
+			endGame();
+		}
 		
 
 	}
@@ -588,26 +646,29 @@ public class GameTimer extends AnimationTimer{
 		playerTwo.render(gc);
 		
 		// healthbar
-		int p1_starting_x  = 80;
-		int p2_starting_x  = 800;
+		int p1_starting_x  = -112;
+		int p2_starting_x  = 600;
 		int space = 40; // distance of every health to each other
-		for(int i=0; i<playerOne.getLives(); i++) {
-			gc.drawImage(health, p1_starting_x+(space*i), 65);
-		}
-		for(int i=0; i<playerTwo.getLives(); i++) {
-			gc.drawImage(health, p2_starting_x+(space*i), 65);
-		}
+//		for(int i=0; i<playerOne.getLives(); i++) {
+//			gc.drawImage(health, p1_starting_x+(space*i), 65);
+//		}
+//		for(int i=0; i<playerTwo.getLives(); i++) {
+//			gc.drawImage(health, p2_starting_x+(space*i), 65);
+//		}
 		
-		// rounds
-		p1_starting_x  = 80;
-		p2_starting_x  = 800;
 		space = 40; // distance of every health to each other
-		for(int i=0; i<playerOne.getWinRounds(); i++) {
-			gc.drawImage(health, p1_starting_x+(space*i), 100);
-		}
-		for(int i=0; i<playerTwo.getWinRounds(); i++) {
-			gc.drawImage(health, p2_starting_x+(space*i), 100);
-		}
+		gc.drawImage(healthBar, p1_starting_x, -104);
+		
+		gc.drawImage(healthBarMirror, p2_starting_x, -104);
+		
+//		for(int i=0; i<playerOne.getWinRounds(); i++) {
+//			gc.drawImage(health, p1_starting_x+(space*i), 100);
+//		}
+//		for(int i=0; i<playerTwo.getWinRounds(); i++) {
+//			gc.drawImage(health, p2_starting_x+(space*i), 100);
+//		}
+//		
+		
 		
 //		showHitBox();
 	
@@ -622,13 +683,13 @@ public class GameTimer extends AnimationTimer{
 				this.handleKeyPressEvent();
 			}
 			
-//			System.out.println(playerOne.playerHitBox.getMinX());
-//			System.out.println(playerTwo.playerHitBox.getMaxX());
-//			System.out.println(activeKeys);
-//			System.out.println(currentMilliseconds);
+			// get time
+	        long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
+			long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
+			long elapsedTime = currentSec - startSec;
+			long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
 			
-//			System.out.println("p2 min: "+playerTwo.playerHitBox.getMinX());
-//			System.out.println("p1 max: "+playerOne.playerHitBox.getMaxX());
+			long timeLeft = twoMinutesInSec-elapsedTime; // time left
 			
 			updatePlayers();
 			render();
