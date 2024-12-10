@@ -133,7 +133,7 @@ public class Select extends AnimationTimer{
 				cycleCharacterRightP1();
 			} else if (key == KeyCode.F && p1Character.equals("ninja")) {
 				// *WRONG BUZZER* sfx (to be implemented)
-			} else if (key == KeyCode.F) {		
+			} else if (key == KeyCode.F && !p1HasSelected) {		
 				System.out.println("P1 has selected: " + p1Character);
 				p1HasSelected = true;
 				frameIndex = 0;
@@ -144,7 +144,7 @@ public class Select extends AnimationTimer{
 				cycleCharacterLeftP2();
 			} else if (key == KeyCode.RIGHT && !p2HasSelected) {
 				cycleCharacterRightP2();
-			} else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja")) {
+			} else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja") && !p2HasSelected) {
 				System.out.println("P2 has selected: " + p2Character);
 				p2HasSelected = true;
 				frameIndexp2 = 0;

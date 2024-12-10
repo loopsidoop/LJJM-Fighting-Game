@@ -138,6 +138,10 @@ public class Player  implements Runnable {
     	return this.character;
     }
     
+    public int getWhichPlayer() {
+    	return this.whichPlayer;
+    }
+    
     public void addX(int dist) {
     	this.x += dist;
     }

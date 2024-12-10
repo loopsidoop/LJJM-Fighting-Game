@@ -89,11 +89,14 @@ public class GameTimer extends AnimationTimer{
 	
     private long startTime;
     private long currentTime;
+    
+    private String bg;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
+    	this.bg = bg;
     	setBg(bg);
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, p1, 1); // 1 for player 1
@@ -571,7 +574,7 @@ public class GameTimer extends AnimationTimer{
 		
 //		System.out.println("game over");
 		// switch screen
-		GameOver gameOver = new GameOver(winner, this.stage);
+		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
 //		System.out.println("done");
 		
