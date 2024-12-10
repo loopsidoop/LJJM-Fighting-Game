@@ -9,7 +9,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-public class Guide extends AnimationTimer{
+public class Select extends AnimationTimer{
 	private Stage stage;
 	private Scene scene;
 	private StackPane root;
@@ -33,7 +33,7 @@ public class Guide extends AnimationTimer{
 	private SpriteSheet ninjaIdle = new SpriteSheet(this.p1SelectionX, this.p1SelectionY,"/player/NinjaIdle.png", 14, 384, 384);
 
 	// CONSTRUCTOR
-	public Guide(Stage stage) {
+	public Select(Stage stage) {
 		this.stage = stage;
 
 		this.root = new StackPane();

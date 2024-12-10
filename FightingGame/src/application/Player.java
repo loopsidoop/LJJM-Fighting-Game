@@ -457,7 +457,7 @@ public class Player  implements Runnable {
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			this.updatePlayer();
 			while(running) {
-				System.out.println("skibid");
+//				System.out.println("skibid");
 				if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
 					running = false;
 					break;

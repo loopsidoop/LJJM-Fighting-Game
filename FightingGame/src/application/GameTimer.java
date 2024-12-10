@@ -15,6 +15,7 @@ import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class GameTimer extends AnimationTimer{
@@ -47,11 +48,17 @@ public class GameTimer extends AnimationTimer{
 	public final static int P1_START_Y = 300;
 	public final static int P2_START_X = 820;
 	public final static int P2_START_Y = 300;
+
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
 	private final static Image health = new Image(Player.class.getResource("/player/health.png").toExternalForm(), 45, 35, false ,false);
-	private final static Image healthBar = new Image(Player.class.getResource("/player/EverythingAllTogether.png").toExternalForm(), 768, 384, false ,false);
+//	private final static Image healthBar = new Image(Player.class.getResource("/player/healthBar.png").toExternalForm(), 768, 384, false ,false);
+	
+//	private final static SpriteSheet healthBar = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
+	
 	private final static Image healthBarMirror = new Image(Player.class.getResource("/player/EverythingAllTogetherMirror.png").toExternalForm(), 768, 384, false ,false);
+	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
+	
 	
 	private boolean isKeyReleasedP1 = true;
 	private boolean isKeyReleasedP2 = true;
@@ -82,6 +89,7 @@ public class GameTimer extends AnimationTimer{
     ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
 	
     private long startTime;
+    private long currentTime;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
 		this.gc = gc;
@@ -565,6 +573,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private void nextRound(){
 		// reset everything to its original state
+		this.startTime = System.nanoTime();
 		curRound ++;
 		System.out.println("curROund: "+curRound);
 		System.out.println("p1: "+playerOne.getWinRounds());
@@ -638,28 +647,42 @@ public class GameTimer extends AnimationTimer{
 	    
 	}
 	
+	private void renderHealth() {
+		
+		final int P1_HP_X  = -200;
+		final int P2_HP_X  = 600;
+		final int HP_Y = -104;
+		
+		
+		final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
+		
+        double frameWidth = healthBarP1.getFrameWidth();
+        double frameHeight = healthBarP1.getFrameHeight();
 	
-	private void render() {
-		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		playerOne.render(gc);
-		playerTwo.render(gc);
+        gc.save(); 
+        gc.scale(1, 1); 
+		gc.drawImage(healthBarP1.getImage(),
+                 (10-(playerOne.getLives())) * frameWidth, 0,
+                 frameWidth, frameHeight,
+                 -96 * 1, HP_Y, 
+                 768, 384);
 		
-		// healthbar
-		int p1_starting_x  = -112;
-		int p2_starting_x  = 600;
-		int space = 40; // distance of every health to each other
-//		for(int i=0; i<playerOne.getLives(); i++) {
-//			gc.drawImage(health, p1_starting_x+(space*i), 65);
-//		}
-//		for(int i=0; i<playerTwo.getLives(); i++) {
-//			gc.drawImage(health, p2_starting_x+(space*i), 65);
-//		}
+		gc.restore();
 		
-		space = 40; // distance of every health to each other
-		gc.drawImage(healthBar, p1_starting_x, -104);
+		final SpriteSheet healthBarP2 =  new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
 		
-		gc.drawImage(healthBarMirror, p2_starting_x, -104);
+		gc.save(); 
+		gc.scale(-1, 1); 
+		gc.drawImage(healthBarP2.getImage(),
+				(10-(playerTwo.getLives())) * frameWidth, 0,
+				frameWidth, frameHeight,
+				(800+frameWidth) * -1, HP_Y, 
+				768, 384);	
+		gc.restore();
+		 
+		
+		
+//		gc.drawImage(healthBarMirror, p2_starting_x, -104);
 		
 //		for(int i=0; i<playerOne.getWinRounds(); i++) {
 //			gc.drawImage(health, p1_starting_x+(space*i), 100);
@@ -667,6 +690,43 @@ public class GameTimer extends AnimationTimer{
 //		for(int i=0; i<playerTwo.getWinRounds(); i++) {
 //			gc.drawImage(health, p2_starting_x+(space*i), 100);
 //		}
+	}
+	
+	
+	private void render() {
+		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		playerOne.render(gc);
+		playerTwo.render(gc);
+		
+		renderHealth();
+		
+		long now = System.nanoTime();
+		long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
+		long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
+		long elapsedTime = currentSec - startSec;
+		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
+//		long eme = 5;
+		
+		long timeLeft = twoMinutesInSec-elapsedTime; // time left
+//		System.out.println(timeLeft);
+		gc.setFont(pixelFont);  
+		gc.setFill(Color.WHITE);  
+		if(timeLeft >= 100) {
+			gc.fillText(""+timeLeft, 576, 104); // Draw the time at the coordinates 
+		}
+		else if(timeLeft <= 99 && timeLeft >= 10) {
+			gc.fillText(""+timeLeft, 600, 104); // Draw the time at the coordinates 
+		}
+		else {
+			gc.fillText(""+timeLeft, 624, 104); // Draw the time at the coordinates
+		}
+		
+		if(timeLeft == -1) {
+			endGame();
+		}
+		
+
 //		
 		
 		
@@ -684,12 +744,7 @@ public class GameTimer extends AnimationTimer{
 			}
 			
 			// get time
-	        long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
-			long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
-			long elapsedTime = currentSec - startSec;
-			long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
-			
-			long timeLeft = twoMinutesInSec-elapsedTime; // time left
+	        
 			
 			updatePlayers();
 			render();
