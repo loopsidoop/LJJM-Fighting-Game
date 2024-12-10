@@ -757,13 +757,9 @@ public class GameTimer extends AnimationTimer{
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			if(this.startGame) {
 				render();
-				long currentNanoTime = System.nanoTime();
-				long currentSec = TimeUnit.NANOSECONDS.toSeconds(currentNanoTime); // current time
-				long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
-				long elapsedTime = currentSec - startSec;
 				long countDown = 4;
 				
-				long timeLeft = countDown-elapsedTime; // time left
+				long timeLeft = countDownTime(countDown); // time left
 				System.out.println(timeLeft);
 				
 				Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
