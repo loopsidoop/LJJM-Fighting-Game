@@ -754,7 +754,7 @@ public class GameTimer extends AnimationTimer{
 		// show health
 		renderHealth();
 		// show hitbbox
-		showHitBox();
+//		showHitBox();
 	
 	}
 	
