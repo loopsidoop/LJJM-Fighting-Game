@@ -51,8 +51,8 @@ public class Menu extends AnimationTimer {
 	private Image bgImgGif = new Image(getClass().getResource("/bgImage/menu.gif").toExternalForm()); 
 	private ImageView imageView;
 
-	// logo
-
+	// logo / title
+	private Image titleImg = new Image(getClass().getResource("/bgImage/title.png").toExternalForm()); 
 
 	// buttons
 	private Image playImg = new Image(getClass().getResource("/bgImage/playBtn.png").toExternalForm()); 
@@ -70,7 +70,7 @@ public class Menu extends AnimationTimer {
 
 		this.canvas = new Canvas(WINDOW_WIDTH, WINDOW_HEIGHT);
 		this.gc = this.canvas.getGraphicsContext2D();
-
+		
 		// buttons
 
 		// play button
@@ -204,7 +204,10 @@ public class Menu extends AnimationTimer {
 
 	private void render() {
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		// title
+		gc.drawImage(titleImg, 400, 30);
 
+		// sprites
 		gc.drawImage(boxerRun.getImage(),
 				frameIndex * boxerRun.getFrameWidth(), 0,
 				boxerRun.getFrameWidth(), boxerRun.getFrameHeight(),
