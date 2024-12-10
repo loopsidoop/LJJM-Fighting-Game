@@ -103,8 +103,8 @@ public class Player  implements Runnable {
         	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/BoxerBlock.png", 5, 384, 384);
         	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/BoxerDashRight.png", 5, 384, 384);
         	this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/player/BoxerDashLeft.png", 5, 384, 384);
-           	this.winSheet = new SpriteSheet(this.x, this.y, "/player/BoxerWin.png", 10, 384, 384);
-        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/BoxerDeath.png", 10, 512, 384);
+           	this.winSheet = new SpriteSheet(this.x, this.y, "/player/BoxerWin.png", 12, 384, 384);
+        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/BoxerDeath.png", 12, 512, 384);
         }
         else {
         	this.idleSheet = new SpriteSheet(this.x, this.y,"/player/KnightIdle.png", 14, 384, 384);
@@ -117,8 +117,8 @@ public class Player  implements Runnable {
         	this.blockSheet = new SpriteSheet(this.x, this.y, "/player/KnightBlock.png", 5, 384, 384);
         	this.dashSheetRight = new SpriteSheet(this.x, this.y, "/player/KnightDashRight.png", 5, 384, 384);
         	this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/player/KnightDashLeft.png", 5, 384, 384);
-           	this.winSheet = new SpriteSheet(this.x, this.y, "/player/KnightWin.png", 10, 384, 384);
-        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/KnightDeath.png", 10, 512, 384);
+           	this.winSheet = new SpriteSheet(this.x, this.y, "/player/KnightWin.png", 12, 384, 384);
+        	this.deathSheet = new SpriteSheet(this.x, this.y, "/player/KnightDeath.png", 12, 512, 384);
         }
         
 //        updateCurrentFrame(); // get the overall frame image (why not)
@@ -621,6 +621,8 @@ public class Player  implements Runnable {
     		winFrames = 0;
     		frameIndex = 1;
     		state = State.WIN;
+    		
+    		winRounds += 1;
     	}
     }
     
@@ -754,8 +756,8 @@ public class Player  implements Runnable {
     }
     
     public void winAnimation(SpriteSheet sheet) {
-    	if (winFrames+1 < sheet.getFrameCount()+25) {
-    		if(winFrames >= 7 && winFrames < 15) {
+    	if (winFrames+1 < sheet.getFrameCount()+27) {
+    		if(winFrames >= 7 && winFrames < 17) {
     			winFrames ++;
     			frameIndex++;
     		}
@@ -771,8 +773,8 @@ public class Player  implements Runnable {
     }
     
     public void deathAnimation(SpriteSheet sheet) {
-    	if (deathFrames+1 < sheet.getFrameCount()+25) {
-    		if(deathFrames >=7 && deathFrames < 15) {
+    	if (deathFrames+1 < sheet.getFrameCount()+27) {
+    		if(deathFrames >=7 && deathFrames < 17) {
     			deathFrames ++;
     			frameIndex ++;
     		}
