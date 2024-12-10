@@ -85,14 +85,14 @@ public class GameTimer extends AnimationTimer{
     private long startTime;
     private long currentTime;
 
-	public GameTimer(GraphicsContext gc, Scene scene, Stage stage) {
+	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
     
     	
-    	this.playerOne = new Player(P1_START_X, P1_START_Y, "boxer", 1); // 1 for player 1
-    	this.playerTwo = new Player(P2_START_X, P2_START_Y, "knight", 2); // 2 for player 2
+    	this.playerOne = new Player(P1_START_X, P1_START_Y, p1, 1); // 1 for player 1
+    	this.playerTwo = new Player(P2_START_X, P2_START_Y, p2, 2); // 2 for player 2
     
     	
     	this.playerOneThread = new Thread(playerOne);

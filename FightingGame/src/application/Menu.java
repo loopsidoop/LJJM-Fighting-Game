@@ -154,8 +154,8 @@ public class Menu {
 	private void handleButtonClick(String btnName) {
 		if(btnName.contentEquals("play")) {
 			// change to game scene
-			Game game = new Game(this.stage);
-			this.stage.setScene(game.getScene());
+			Select select = new Select(this.stage);
+			this.stage.setScene(select.getScene());
 		} 
 		else if(btnName.contentEquals("guide")) {
 			// change to guide scene
@@ -164,8 +164,6 @@ public class Menu {
 		}
 		else if(btnName.contentEquals("about")){
 			// change to about scene
-			Select select = new Select(this.stage);
-			this.stage.setScene(select.getScene());
 		}
 		else if(btnName.contentEquals("exit")){
 			// exit the program! bye!

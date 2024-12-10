@@ -14,8 +14,11 @@ public class Game {
 	private VBox vbox;
 	private Canvas canvas;
 	private Group root;
+	private String p1, p2;
 	
-	public Game(Stage stage) {
+	public Game(Stage stage, String p1, String p2) {
+		this.p1 = p1;
+		this.p2 = p2;
 		this.stage = stage;
 		this.root = new Group();
 		this.scene = new Scene(root);
@@ -29,7 +32,7 @@ public class Game {
 		GraphicsContext gc = this.canvas.getGraphicsContext2D();
         
         // set the gameTimer stage
-        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage);
+        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2);
         gameTimer.start();		// This starts the gameTimer. Once started, handle() is called in every frame.
     
         // start the car and pedestrian threads
