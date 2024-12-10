@@ -56,7 +56,7 @@ public class GameTimer extends AnimationTimer{
 	private Image mountain = new Image(getClass().getResource("/bgImage/mountain.png").toExternalForm());
 	private Image cityClean = new Image(getClass().getResource("/bgImage/cityClean.png").toExternalForm());
 	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirty.png").toExternalForm());
-	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
+	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
 	
 	
 	private boolean isKeyReleasedP1 = true;
@@ -88,16 +88,27 @@ public class GameTimer extends AnimationTimer{
     ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
 	
     private long startTime;
-    private long currentTime;
+
+	final int P1_HP_X  = -200;
+	final int P2_HP_X  = 600;
+	final int HP_Y = -104;
+	final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
+	final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
+	final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
+	final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
+	final SpriteSheet healthBarP2 = new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
     
     private String bg;
+	private boolean startGame;
 
-	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg) {
+	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg, boolean startGame) {
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
     	this.bg = bg;
     	setBg(bg);
+    	
+    	this.startGame = startGame;
     	
     	this.playerOne = new Player(P1_START_X, P1_START_Y, p1, 1); // 1 for player 1
     	this.playerTwo = new Player(P2_START_X, P2_START_Y, p2, 2); // 2 for player 2
@@ -108,12 +119,12 @@ public class GameTimer extends AnimationTimer{
         
         this.startTime = System.nanoTime(); 
 	}
-
+	// START PLAYER THREADS
 	public void startPlayerThreads() {
 		playerOneThread.start();
         playerTwoThread.start();
 	}
-	
+	// SET BACKGROUND
 	private void setBg(String bg) {
 		switch (bg) {
 		case "mountain":
@@ -140,19 +151,17 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyPressed(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
             	KeyCode code = e.getCode();
-//            	System.out.println(code);
+            	
+            	// for the dash
             	if(code == KeyBinds.P1_MOVE_RIGHT || code == KeyBinds.P1_MOVE_LEFT || 
             			code == KeyBinds.P2_MOVE_LEFT || code == KeyBinds.P2_MOVE_RIGHT) {
-            		handleDoubleTap(code);
+            		doubleTapDash(code);
             	}
 
             	if(KeyBindsP1.contains(code)) {
-//            		System.out.println("p1");
-//            		System.out.println("p1");
             		prevCodeP1 = code;
             	}
             	else {
-//            		System.out.println("p2");
             		prevCodeP2 = code;
             	}
             	activeKeys.add(code);
@@ -166,12 +175,9 @@ public class GameTimer extends AnimationTimer{
 				activeKeys.remove(code);
 				
             	if(KeyBindsP1.contains(code)) {
-//            		System.out.println("p1");
-//            		System.out.println("p1");
             		isKeyReleasedP1 = true;
             	}
             	else {
-//            		System.out.println("p2");
             		isKeyReleasedP2 = true;
             	}
 				
@@ -179,7 +185,8 @@ public class GameTimer extends AnimationTimer{
 			}
 		});
     }
-
+	
+	// HITBOX FOR DEMONSTRATION PURPOSES ONLY
 	private void showHitBox() {
 		gc.setLineWidth(5);
 		gc.setStroke(Color.RED);
@@ -305,7 +312,8 @@ public class GameTimer extends AnimationTimer{
 
 	}
 
-    private void handleDoubleTap(KeyCode code) {
+	// FOR THE DASH
+    private void doubleTapDash(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
         // Player 1 handling
@@ -371,7 +379,7 @@ public class GameTimer extends AnimationTimer{
         }
     }
   
-
+    // UPDATES IF PLAYER IS WALKING
 	private void updateWalk() {
 		// playerOne Move sets
 		// LEFT AND RIGHT
@@ -405,7 +413,7 @@ public class GameTimer extends AnimationTimer{
 	    
 
 	}
-	
+	// UPDATES IF PLAYER IS DOING A BASIC ATTACK
 	private void updateBasicAttk() {
 		long currentTime = System.nanoTime();
 		if(activeKeys.contains(KeyBinds.P1_BASIC) && playerOne.getCanBasic()) {
@@ -421,6 +429,7 @@ public class GameTimer extends AnimationTimer{
 	    
 	}
 	
+	// UPDATES IF PLAYER IS DOING A BASIC ATTACK
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
 		if(activeKeys.contains(KeyBinds.P1_HEAVY) && playerOne.getCanHeavy()) { // to avoid spamming (holding the same button)
@@ -433,14 +442,10 @@ public class GameTimer extends AnimationTimer{
 	    	playerTwo.heavyAttk();
 	    	playerTwo.setStartAttackTime(currentTime);
 	    }   
-	
-
-	    
-	    
 	}
 
 
-	public void checkWalkCollision() {
+	private void checkWalkCollision() {
 		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy() && 
 				!playerOne.getIsBasic() && !playerTwo.getIsBasic()) {
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
@@ -460,7 +465,7 @@ public class GameTimer extends AnimationTimer{
 		
 	}
 	
-	public void checkAttackCollision() {
+	private void checkAttackCollision() {
 		if(playerOne.playerAttackBox.intersects(playerTwo.playerHitBox)) {
 			player_move_spd = set_spd;
 			if(playerTwo.getCanBlock() && !playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
@@ -493,8 +498,20 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	// DASH COLLISIONS
+	private void dashCollisions() {
+		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
+				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
+				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
+				playerOne.getIsDash() && playerTwo.getIsDash()){
+			playerOne.addX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			playerTwo.addX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+			player_move_spd = set_spd;
+		}
+	}
+		
 	
-	
+	// CHECK CURRENT LIVES AND DO THE APPROPRIATE ANIMATIONS
 	private void checkLives() {
 		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0) { // tie
 			disableKeys = true;
@@ -512,7 +529,7 @@ public class GameTimer extends AnimationTimer{
 			
 			
 		}
-		else if(playerOne.getLives() <= 0) {
+		else if(playerOne.getLives() <= 0) { // player one win round
 			disableKeys = true;
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedWin()) {
 				playerOne.setFinishedDeath(false);
@@ -526,8 +543,7 @@ public class GameTimer extends AnimationTimer{
 				}
 			}
 		}
-		else if(playerTwo.getLives() <= 0) {
-//			System.out.println("p1");
+		else if(playerTwo.getLives() <= 0) { // player two win round
 			disableKeys = true;
 			if(playerOne.getFinishedWin() && playerTwo.getFinishedDeath()) {
 				playerOne.setFinishedWin(false);
@@ -541,14 +557,11 @@ public class GameTimer extends AnimationTimer{
 				}
 				
 			}
-			
-			
-			
 		}
 	}
 	
+	// returns the player who won the game
 	private Player getWinner(Player playerOne, Player playerTwo) {
-		
 		if(playerOne.getWinRounds() == 2) {
 			return playerOne;
 		}
@@ -560,6 +573,7 @@ public class GameTimer extends AnimationTimer{
 		}
 	}
 	
+	// ends the game, stopping the player threads
 	private void endGame() {
 		this.stop(); // stop animation timer
 		Player.runningStatus(false);
@@ -571,12 +585,15 @@ public class GameTimer extends AnimationTimer{
 		
 		// get winner
 		winner = getWinner(playerOne, playerTwo);
-		
-//		System.out.println("game over");
 		// switch screen
 		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
-//		System.out.println("done");
+
+		// reset everything to its initial game state
+		
+		this.playerOne.setWinRounds(0);
+		this.playerOne.setWinRounds(0);
+		curRound = 0;
 		
 		// reset player flag
 		Player.runningStatus(true);
@@ -585,6 +602,7 @@ public class GameTimer extends AnimationTimer{
 		GameTimer.activeKeys.clear();
 	}
 	
+	// we move to the next round 
 	private void nextRound(){
 		// reset everything to its original state
 		this.startTime = System.nanoTime();
@@ -592,17 +610,6 @@ public class GameTimer extends AnimationTimer{
 
 		playerOne.setX(P1_START_X);
 		playerTwo.setX(P2_START_X);
-		
-//		if(playerOne.getLives() == playerTwo.getLives()) {
-//			playerOne.setWinRounds(1);
-//			playerTwo.setWinRounds(1);
-//		}
-//		else if(playerOne.getLives() > playerTwo.getLives()) {
-//			playerOne.setWinRounds(1);
-//		}
-//		else {
-//			playerTwo.setWinRounds(1);
-//		}
 		
 		playerOne.initialLives();
 		playerTwo.initialLives();
@@ -613,28 +620,20 @@ public class GameTimer extends AnimationTimer{
 		if(curRound == 3 || playerOne.getWinRounds() == 2 || playerTwo.getWinRounds() == 2
 				|| !this.playerOneThread.isAlive() || !this.playerTwoThread.isAlive()) {
 			System.out.println("got here");
-//			 end game, switch scene to game over screen
+			
+			//end game, switch scene to game over screen
 			endGame();
 		}
-		
-
 	}
-		
+	
+
+	// update the hitboxes, collisions, and everything related to the players
 	private void updatePlayers() {		
 		checkLives();  // repeat the round
 		checkWalkCollision(); // for walking collisions
-		checkAttackCollision();
+		checkAttackCollision(); // check for attack collisions
+		dashCollisions(); // check for dash collisions
 		
-		
-		// dash collisions
-		if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
-				!playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
-				!playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
-				playerOne.getIsDash() && playerTwo.getIsDash()){
-			playerOne.addX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
-			playerTwo.addX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
-			player_move_spd = set_spd;
-		}
 		
 		// CHECK FOR MOVE LEFT AND RIGHT
 		this.updateWalk();
@@ -657,15 +656,6 @@ public class GameTimer extends AnimationTimer{
 	    // update lives
 	    
 	}
-	
-	final int P1_HP_X  = -200;
-	final int P2_HP_X  = 600;
-	final int HP_Y = -104;
-	final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
-	final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
-	final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
-	final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
-	final SpriteSheet healthBarP2 = new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
 	
 	private void renderHealth() {		
 		// PLAYER ONE
@@ -711,16 +701,21 @@ public class GameTimer extends AnimationTimer{
 	
 	}
 	
-	private void renderTime() {
+	// COUNTDOWN
+	private long countDownTime(long target) {
 		long now = System.nanoTime();
 		long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
 		long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
 		long elapsedTime = currentSec - startSec;
-		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
-
 		
-		long timeLeft = twoMinutesInSec-elapsedTime; // time left
-//		System.out.println(timeLeft);
+		return (target-elapsedTime);
+	}
+	
+	// RENDER GAME TIME
+	private void renderTime() {
+		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
+		long timeLeft = countDownTime(twoMinutesInSec); // time left
+
 		gc.setFont(pixelFont);  
 		gc.setFill(Color.WHITE);  
 		if(timeLeft >= 100) {
@@ -732,7 +727,7 @@ public class GameTimer extends AnimationTimer{
 		else {
 			gc.fillText(""+timeLeft, 624, 104); // Draw the time at the coordinates
 		}
-//		
+
 		if(timeLeft == -1) {
 			endGame();
 		}
@@ -743,25 +738,58 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		playerOne.render(gc);
 		playerTwo.render(gc);
-//		
+
+		// show health
 		renderHealth();
-		renderTime();
-		
-		
-//		showHitBox();
+		// show hitbbox
+		showHitBox();
 	
 	}
 	
+	// RUN THIS IF THE GAME IS RAN FOR THE FIRST TIME
+	// TO DISPLAY THE STARTING COUNTDOWN
+	public void initialGameStart() {
+		render();
+		long countDown = 4;
+		
+		long timeLeft = countDownTime(countDown); // time left
+		System.out.println(timeLeft);
+		
+		Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
+		gc.setFont(newPixelFont);   
+		gc.setFill(Color.WHITE);  
+		if(timeLeft == 4) {
+			
+		}
+		else if(timeLeft >= 1) {
+			gc.fillText(""+timeLeft, 584, 450); // Draw the time at the coordinates 
+		}
+		else if(timeLeft >= 0) {
+			gc.fillText("FIGHT", 350, 450);
+		}
+		
+		else if(timeLeft >= -2) {
+			disableKeys = false;
+			this.startGame = false;
+		}
+	}
 
 	@Override
 	public void handle(long now) {   
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
-			if(!disableKeys) {
-				this.handleKeyPressEvent();
+			if(this.startGame) {
+				initialGameStart();
 			}
-			updatePlayers();
-			render();
-			lastFrameTime = now;			
+			else {
+				if(!disableKeys) {
+					this.handleKeyPressEvent();
+				}
+				updatePlayers();
+				render();
+				renderTime();
+				lastFrameTime = now;	
+			}
+					
 		}
 	
 	}
