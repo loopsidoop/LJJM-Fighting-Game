@@ -51,12 +51,6 @@ public class GameTimer extends AnimationTimer{
 
 	
 	private Image backgroundImage = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
-	private final static Image health = new Image(Player.class.getResource("/player/health.png").toExternalForm(), 45, 35, false ,false);
-//	private final static Image healthBar = new Image(Player.class.getResource("/player/healthBar.png").toExternalForm(), 768, 384, false ,false);
-	
-//	private final static SpriteSheet healthBar = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
-	
-	private final static Image healthBarMirror = new Image(Player.class.getResource("/player/EverythingAllTogetherMirror.png").toExternalForm(), 768, 384, false ,false);
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
 	
 	
@@ -163,7 +157,6 @@ public class GameTimer extends AnimationTimer{
 		gc.setStroke(Color.RED);
 		
 		// PLAYER ONE---------------
-		// BOXER
 		if(playerOne.getCharacter() == "knight") {
 			if(!playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
 				gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 136, 240); // player model
@@ -185,7 +178,7 @@ public class GameTimer extends AnimationTimer{
 			// HEAVY ATTACK
 			if(playerOne.getFrameIndex() >= 10 && playerOne.getFrameIndex() <= 15 && playerOne.getIsHeavy()) {
 				if(playerOne.getFrameIndex() <= 12) {
-					gc.strokeRect(playerOne.getX()+232, playerOne.getY()+192, 280, 40); // attack hit box
+					gc.strokeRect(playerOne.getX()+104, playerOne.getY()+192, 416, 40); // attack hit box
 				}
 				gc.strokeRect(playerOne.getX()+104, playerOne.getY()+80, 240, 240); // player model
 			}
@@ -247,7 +240,7 @@ public class GameTimer extends AnimationTimer{
 			// HEAVY ATTACK			
 			if(playerTwo.getFrameIndex() >= 10 && playerTwo.getFrameIndex() <= 15 && playerTwo.getIsHeavy()) {
 				if(playerTwo.getFrameIndex() <= 12) {
-					gc.strokeRect(playerTwo.getX()-144, playerTwo.getY()+192, 280, 40); // attack hit box
+					gc.strokeRect(playerTwo.getX()-144, playerTwo.getY()+192, 416, 40); // attack hit box
 				}
 				gc.strokeRect(playerTwo.getX()+32, playerTwo.getY()+80, 240, 240); // player model
 			}
@@ -420,7 +413,8 @@ public class GameTimer extends AnimationTimer{
 
 
 	public void checkWalkCollision() {
-		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy()) {
+		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy() && 
+				!playerOne.getIsBasic() && !playerTwo.getIsBasic()) {
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
 				player_move_spd = 0;
 				if(activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
@@ -434,14 +428,12 @@ public class GameTimer extends AnimationTimer{
 				}
 			}
 		}
-		
 
 		
 	}
 	
 	public void checkAttackCollision() {
 		if(playerOne.playerAttackBox.intersects(playerTwo.playerHitBox)) {
-//			System.out.println("collide");
 			player_move_spd = set_spd;
 			if(playerTwo.getCanBlock() && !playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
 				playerTwo.block();
@@ -476,10 +468,7 @@ public class GameTimer extends AnimationTimer{
 	
 	
 	private void checkLives() {
-//		System.out.println("p1: "+playerOne.getLives());
-//		System.out.println("p2: "+playerTwo.getLives());
 		if(playerOne.getLives() <= 0 && playerTwo.getLives() <= 0) { // tie
-//			System.out.println("tie");
 			disableKeys = true;
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedDeath()) {
 				playerOne.setFinishedDeath(false);
@@ -496,7 +485,6 @@ public class GameTimer extends AnimationTimer{
 			
 		}
 		else if(playerOne.getLives() <= 0) {
-//			System.out.println("p2");
 			disableKeys = true;
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedWin()) {
 				playerOne.setFinishedDeath(false);
@@ -519,10 +507,7 @@ public class GameTimer extends AnimationTimer{
 				nextRound();
 			}
 			else {
-//				System.out.println("p2 hurt: "+playerTwo.getIsHurt());
-//				System.out.println("p1 win: "+playerOne.getIsWin());
 				if(!playerTwo.getIsHurt()) {
-					System.out.println("do this");
 					playerOne.win();
 					playerTwo.death();
 				}
@@ -558,11 +543,11 @@ public class GameTimer extends AnimationTimer{
 		// get winner
 		winner = getWinner(playerOne, playerTwo);
 		
-		System.out.println("game over");
+//		System.out.println("game over");
 		// switch screen
 		GameOver gameOver = new GameOver(winner, this.stage);
 		this.stage.setScene(gameOver.getScene());
-		System.out.println("done");
+//		System.out.println("done");
 		
 		// reset player flag
 		Player.runningStatus(true);
@@ -575,9 +560,6 @@ public class GameTimer extends AnimationTimer{
 		// reset everything to its original state
 		this.startTime = System.nanoTime();
 		curRound ++;
-		System.out.println("curROund: "+curRound);
-		System.out.println("p1: "+playerOne.getWinRounds());
-		System.out.println("p2: "+playerTwo.getWinRounds());
 
 		playerOne.setX(P1_START_X);
 		playerTwo.setX(P2_START_X);
@@ -653,8 +635,12 @@ public class GameTimer extends AnimationTimer{
 		final int P2_HP_X  = 600;
 		final int HP_Y = -104;
 		
+		final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
+		final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
+		final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
 		
-		final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
+		// PLAYER ONE
+		final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
 		
         double frameWidth = healthBarP1.getFrameWidth();
         double frameHeight = healthBarP1.getFrameHeight();
@@ -666,10 +652,18 @@ public class GameTimer extends AnimationTimer{
                  frameWidth, frameHeight,
                  -96 * 1, HP_Y, 
                  768, 384);
-		
 		gc.restore();
 		
-		final SpriteSheet healthBarP2 =  new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 11, 576, 288);
+		if(playerOne.getWinRounds() == 0) {
+			gc.drawImage(round0, -24, -100);
+		}
+		else if(playerOne.getWinRounds() == 1) {
+			gc.drawImage(round1, -24, -100);
+		}
+		else gc.drawImage(round2, -24, -100);
+		
+		// PLAYER TWO
+		final SpriteSheet healthBarP2 =  new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
 		
 		gc.save(); 
 		gc.scale(-1, 1); 
@@ -679,34 +673,25 @@ public class GameTimer extends AnimationTimer{
 				(800+frameWidth) * -1, HP_Y, 
 				768, 384);	
 		gc.restore();
-		 
 		
 		
-//		gc.drawImage(healthBarMirror, p2_starting_x, -104);
-		
-//		for(int i=0; i<playerOne.getWinRounds(); i++) {
-//			gc.drawImage(health, p1_starting_x+(space*i), 100);
-//		}
-//		for(int i=0; i<playerTwo.getWinRounds(); i++) {
-//			gc.drawImage(health, p2_starting_x+(space*i), 100);
-//		}
+		if(playerTwo.getWinRounds() == 0) {
+			gc.drawImage(round0, 224, -100);
+		}
+		else if(playerTwo.getWinRounds() == 1) {
+			gc.drawImage(round1, 224, -100);
+		}
+		else gc.drawImage(round2, 224, -100);
+	
 	}
 	
-	
-	private void render() {
-		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
-		playerOne.render(gc);
-		playerTwo.render(gc);
-		
-		renderHealth();
-		
+	private void renderTime() {
 		long now = System.nanoTime();
 		long currentSec = TimeUnit.NANOSECONDS.toSeconds(now); // current time
 		long startSec = TimeUnit.NANOSECONDS.toSeconds(this.startTime); // starting time
 		long elapsedTime = currentSec - startSec;
 		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
-//		long eme = 5;
+
 		
 		long timeLeft = twoMinutesInSec-elapsedTime; // time left
 //		System.out.println(timeLeft);
@@ -721,10 +706,22 @@ public class GameTimer extends AnimationTimer{
 		else {
 			gc.fillText(""+timeLeft, 624, 104); // Draw the time at the coordinates
 		}
-		
+//		
 		if(timeLeft == -1) {
 			endGame();
 		}
+	}
+	
+	private void render() {
+		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+		playerOne.render(gc);
+		playerTwo.render(gc);
+		
+		renderHealth();
+		renderTime();
+		
+
 		
 
 //		
@@ -737,15 +734,10 @@ public class GameTimer extends AnimationTimer{
 
 	@Override
 	public void handle(long now) {   
-		long currentMilliseconds = System.currentTimeMillis();
 		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
 			if(!disableKeys) {
 				this.handleKeyPressEvent();
 			}
-			
-			// get time
-	        
-			
 			updatePlayers();
 			render();
 			lastFrameTime = now;			

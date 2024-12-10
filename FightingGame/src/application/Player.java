@@ -400,9 +400,9 @@ public class Player  implements Runnable {
     				basicAttkYSize = 40;
     			}
     			else if(isHeavy && (frameIndex >= 10 && frameIndex <= 12)) {
-    				basicAttkXFrameDistRight += 232;
+    				basicAttkXFrameDistRight += 104;
     				basicAttkYFrameDist += 192;
-    				basicAttkXSize = 280;
+    				basicAttkXSize = 416;
     				basicAttkYSize = 40;
     			}
     			this.playerAttackBox = new Rectangle2D(
@@ -421,7 +421,7 @@ public class Player  implements Runnable {
     			else if(isHeavy && (frameIndex >= 10 && frameIndex <= 12)) {
     				basicAttkXFrameDistLeft -= 144;
     				basicAttkYFrameDist += 192;
-    				basicAttkXSize = 280;
+    				basicAttkXSize = 416;
     				basicAttkYSize = 40;
     			}
     			this.playerAttackBox = new Rectangle2D(
