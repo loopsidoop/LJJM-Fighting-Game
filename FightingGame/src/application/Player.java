@@ -42,13 +42,8 @@ public class Player  implements Runnable {
     
     public Rectangle2D player2ndHitBox;
     public Rectangle2D playerKnightAttackBox;
-    
-
-	private String charImageFilePath;
 	
 	public Image currentFrame;
-
-	private Boolean isWalk = false;
 	
 	private boolean isBasic = false;
     private boolean canBasic = true;
@@ -205,11 +200,7 @@ public class Player  implements Runnable {
     public boolean getCanDash() {
     	return this.canDash;
     }
-    
-    public boolean getIsWalk() {
-    	return this.isWalk;
-    }
-    
+
     public boolean getIsWin() {
     	return this.isWin;
     }
@@ -263,6 +254,32 @@ public class Player  implements Runnable {
     	this.startAttackTime = b;
     }
     
+	@Override
+	public void run() {
+		fight();
+	}
+	
+	public void fight() {
+		long now = System.nanoTime();
+		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
+			this.updatePlayer();
+			while(running) {
+				if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
+					running = false;
+					break;
+				}
+				try {
+
+					// Thread.sleep(0);
+				} catch (Exception e){}
+			}
+			lastFrameTime = now;
+		}
+		
+	}
+	
+	// ----------------------------------------------------------------------------
+	
     // UPDATING HIT BOX
 	public void updateHitBox() {
 		 // default character hitbox, regardless if boxer or knight
@@ -345,6 +362,7 @@ public class Player  implements Runnable {
 
 	}
     
+	// UPDATING PLAYER ATTACK BOX
     public void updateAttackBox() {
         int basicAttkXFrameDistRight = (int) this.x;
     	int basicAttkXFrameDistLeft = (int) this.x;
@@ -438,6 +456,7 @@ public class Player  implements Runnable {
   
     }
     
+    // UPDATE THE CURRENT FRAME BASED ON THE STATE
     public void updateCurrentFrame() {
     	SpriteSheet sheet = getCurrentSheet();
 		WritableImage frame = new WritableImage(
@@ -449,39 +468,12 @@ public class Player  implements Runnable {
 		    ); 
 		currentFrame = frame;
     }
-    
-	@Override
-	public void run() {
-//		this.updatePlayer();
-		fight();
-	}
-	
-	public void fight() {
-		long now = System.nanoTime();
-		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
-			this.updatePlayer();
-			while(running) {
-//				System.out.println("skibid");
-				if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
-					running = false;
-					break;
-				}
-				try {
-//					System.out.println("sleep");
-//					Thread.sleep(0);
-				} catch (Exception e){}
-			}
-			lastFrameTime = now;
-		}
-		
-	}
 	
 	// change states
 	public void idle() {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = false;
-			isWalk = false;
 			if(whichPlayer == 1) { // player 1
 				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = true; // you can do another basic attack
@@ -503,7 +495,6 @@ public class Player  implements Runnable {
 	
 	public void moveLeft(int dist) {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
-			isWalk = true;
     		canBasic = true;
     		canHeavy = true;
 			if(whichPlayer == 1) {
@@ -520,7 +511,6 @@ public class Player  implements Runnable {
 
     public void moveRight(int dist) {
     	if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
-    		isWalk = true;
     		canBasic = true;
     		canHeavy = true;
     		if(whichPlayer == 2) {
@@ -718,7 +708,6 @@ public class Player  implements Runnable {
     	} 
 		else { // heavy animation is finished
     		isHurt = false; 
-//    		canHurt = true;
     	}
     }
     
@@ -772,7 +761,6 @@ public class Player  implements Runnable {
 		else { // heavy animation is finished
     		isWin = false; 
     		finishedWin = true;
-//    		System.out.println("win finish");
     	}
     }
     
@@ -789,7 +777,6 @@ public class Player  implements Runnable {
 		else { // heavy animation is finished
     		isDeath = false;
     		finishedDeath = true;
-//    		System.out.println("death finish");
     	}
     }
 	
@@ -831,6 +818,7 @@ public class Player  implements Runnable {
         }
     }
 	
+	// PLAYER RENDER
 	public void render(GraphicsContext gc) {
         SpriteSheet sheet = getCurrentSheet();
         double frameWidth = sheet.getFrameWidth();
@@ -911,8 +899,6 @@ public class Player  implements Runnable {
         }
 
         gc.restore();
-        
-        // let's render the healthbars
         
     }
 
