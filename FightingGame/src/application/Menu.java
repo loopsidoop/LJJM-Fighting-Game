@@ -1,92 +1,154 @@
 package application;
 
+import javafx.animation.AnimationTimer;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
-public class Menu {
+public class Menu extends AnimationTimer {
 	private Stage stage;
 	private Scene scene;
 	private StackPane root;
-	private VBox vbox;
-	
+	private Canvas canvas;
+	private GraphicsContext gc;
+
 	public final static int WINDOW_WIDTH = 1280;
 	public final static int WINDOW_HEIGHT = 720;
-	
-	private Image bgImgGif = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm()); // get image
+
+	// for keeping track of frames
+	private int frameIndex = 0;
+	private long lastUpdateTime = 0;
+	private long lastFrameTime = 0;
+	private static final long FRAME_DURATION = 1000 / 24;
+	private static final int SPRITESHEET_TOTAL_FRAMES = 16;
+
+	// spawn positions
+	private int ninjaX = 500;
+	private int boxerX = 650;
+	private int knightX = 800; 
+	private int ninjaY = 320;
+	private int boxerY = 300;
+	private int knightY = 280;
+
+	// sprite sheets
+	private SpriteSheet boxerRun = new SpriteSheet(this.boxerX, this.boxerY,"/player/BoxerRun.png", 16, 384, 384);
+	private SpriteSheet knightRun = new SpriteSheet(this.knightX, this.knightY,"/player/KnightRun.png", 16, 384, 384);
+	private SpriteSheet ninjaRun= new SpriteSheet(this.ninjaX, this.ninjaY,"/player/NinjaRun.png", 16, 384, 384);
+
+	// bg sprite sheet
+	private Image bgImgGif = new Image(getClass().getResource("/bgImage/menu.gif").toExternalForm()); 
 	private ImageView imageView;
-	
-	// FONT
-	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 30); // font
-	
+
+	// logo
+
+
+	// buttons
+	private Image playImg = new Image(getClass().getResource("/bgImage/playBtn.png").toExternalForm()); 
+	private Image guideImg = new Image(getClass().getResource("/bgImage/guideBtn.png").toExternalForm()); 
+	private Image aboutImg = new Image(getClass().getResource("/bgImage/aboutBtn.png").toExternalForm()); 
+	private Image exitImg = new Image(getClass().getResource("/bgImage/exitBtn.png").toExternalForm()); 
+
+	// CONSTRUCTOR
 	public Menu(Stage stage, boolean b) {
 		this.stage = stage;
-		
-		this.imageView = new ImageView(bgImgGif);
-		this.vbox = new VBox(20);
-		this.root = new StackPane();
 
+		this.imageView = new ImageView(bgImgGif);
+		this.root = new StackPane();
 		this.scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-		
-		this.vbox.setAlignment(Pos.CENTER_LEFT);
-        this.vbox.setStyle("-fx-padding: 80;"); // Padding of the entire screen (to be honest, only the left buttons are affected)
-        
-        if(b == true) {
-        	this.setStage(stage);
-        }
+		this.canvas = new Canvas(WINDOW_WIDTH, WINDOW_HEIGHT);
+		this.gc = this.canvas.getGraphicsContext2D();
+
+		// buttons
+
+		// play button
+		Button btnPlay = new Button();
+		ImageView btnPlayImg = new ImageView(playImg);
+		btnPlay.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+		btnPlay.setGraphic(btnPlayImg);
+		StackPane.setAlignment(btnPlay, Pos.CENTER_LEFT);  
+		btnPlay.setTranslateX(100);  
+		btnPlay.setTranslateY(-150); 
+
+		Button btnGuide = new Button();
+		ImageView btnGuideImg = new ImageView(guideImg);
+		btnGuide.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+		btnGuide.setGraphic(btnGuideImg);
+		StackPane.setAlignment(btnGuide, Pos.CENTER_LEFT);  
+		btnGuide.setTranslateX(100);  
+		btnGuide.setTranslateY(-50); 
+
+		Button btnAbout = new Button();
+		ImageView btnAboutImg = new ImageView(aboutImg);
+		btnAbout.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+		btnAbout.setGraphic(btnAboutImg);
+		StackPane.setAlignment(btnAbout, Pos.CENTER_LEFT);  
+		btnAbout.setTranslateX(100);  
+		btnAbout.setTranslateY(50); 
+
+		Button btnExit = new Button();
+		ImageView btnExitImg = new ImageView(exitImg);
+		btnExit.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); // make transparent background
+		btnExit.setGraphic(btnExitImg);
+		StackPane.setAlignment(btnExit, Pos.CENTER_LEFT);  
+		btnExit.setTranslateX(100);  
+		btnExit.setTranslateY(150); 
+
+		// animate button
+		animateBtn(btnPlay);
+		animateBtn(btnGuide);
+		animateBtn(btnAbout);
+		animateBtn(btnExit);
+
+		// set action to button when clicked
+		btnPlay.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				Select select = new Select(stage);
+				stage.setScene(select.getScene());
+			}
+		});
+		btnGuide.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				Guide guide = new Guide(stage);
+				stage.setScene(guide.getScene());
+			}
+		});
+		btnAbout.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				About about = new About(stage);
+				stage.setScene(about.getScene());
+			}
+		});
+		btnExit.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent e) {
+				System.exit(0);
+			}
+		});
+
+		this.root.getChildren().addAll(imageView, canvas, btnPlay, btnGuide, btnAbout, btnExit);
+
+		if(b == true) {
+			this.setStage(stage);
+		}
 	}
 
-	public void setStage(Stage stage) {
-		// TODO Auto-generated method stub
-		
-		
+	public void setStage(Stage stage) {	
 		// Make the ImageView fill the VBox
-        this.imageView.setFitWidth(Menu.WINDOW_WIDTH); // Adjust width
-        this.imageView.setFitHeight(Menu.WINDOW_HEIGHT); // Adjust height
-        this.imageView.setPreserveRatio(false);
-        
-        
-		// create the buttons
-		Button play = new Button("Play");
-		Button guide = new Button("Guide");
-		Button about = new Button("About");
-		Button exit = new Button("Exit");
-		
-		// button font
-		play.setFont(pixelFont);
-		guide.setFont(pixelFont);
-	    about.setFont(pixelFont);
-	    exit.setFont(pixelFont);
-	    
-	    // button design
-	    this.buttonDesign(play);
-	    this.buttonDesign(guide);
-	    this.buttonDesign(about);
-	    this.buttonDesign(exit);
-	    
-		// button hover 
-		this.buttonHover(play);
-		this.buttonHover(guide);
-		this.buttonHover(about);
-		this.buttonHover(exit);
-		
-		// button click
-		this.buttonClick(play, "play");
-		this.buttonClick(guide, "guide");
-		this.buttonClick(about, "about");
-		this.buttonClick(exit, "exit");
-		
+		this.imageView.setFitWidth(Menu.WINDOW_WIDTH); // Adjust width
+		this.imageView.setFitHeight(Menu.WINDOW_HEIGHT); // Adjust height
+		this.imageView.setPreserveRatio(false);
 
 		// this is for when user pressed the 'X' button of the window, stopping the thread
 		this.stage.setOnCloseRequest(new javafx.event.EventHandler<WindowEvent>() {
@@ -95,90 +157,76 @@ public class Menu {
 				Player.runningStatus(false); // stops the player threads
 			}
 		});
-//
-//		this.vbox.getChildren().add(imageView);
-		this.vbox.getChildren().addAll(play, guide, about, exit);
 
-		this.root.getChildren().addAll(this.imageView,this.vbox);
-		
 		stage.setFullScreen(false); // makes the screen not resizable
 		stage.setResizable(false);
-		
-		
-		
-		stage.setTitle("SUNTUKAN");
+
+		stage.setTitle("LABAN JAN! JAN MADUGO!");
 		stage.setScene(this.scene);
 		stage.show();
+		this.start();
 	}
-	
-	// BUTTON DESIGN
-	private void buttonDesign(Button btn) {
-		btn.setStyle(
-				"-fx-background-radius: 15; " + // Circular shape
-                "-fx-background-color: #d1e1ed; " + // Background color 
-                "-fx-text-fill: #14181c;"             // Text color
-		);
-	}
-	
-	// BUTTON HOVER EVENTS
-	private void buttonHover(Button btn) {
-		btn.setOnMouseEntered(new EventHandler<MouseEvent>() {
-			public void handle(MouseEvent arg0) {
-				btn.setStyle(
-						 "-fx-background-radius: 15; " +
-						 "-fx-background-color: #2196F3; " +
-						 "-fx-text-fill: white;");
+
+	private static void animateBtn(Button btnBack) {
+		// button animation
+		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
+			@Override
+			public void handle(javafx.scene.input.MouseEvent e) {
+				btnBack.setScaleX(1.2); 
+				btnBack.setScaleY(1.2); 
 			}
 		});
-		
-		btn.setOnMouseExited(new EventHandler<MouseEvent>() {
-			public void handle(MouseEvent arg0) {
-				btn.setStyle("-fx-background-radius: 15; " + // Circular shape
-					    "-fx-background-color: #d1e1ed; " + // Background color
-					    "-fx-text-fill: #14181c;"             // Text color
-					    );
-			}
-		});
-	}
-	
-	// BUTTON CLICK EVENTS
-	private void buttonClick(Button btn, String func) {
-		btn.setOnMouseClicked(new EventHandler<MouseEvent>() {
-			public void handle(MouseEvent arg0) {
-				handleButtonClick(func);
+		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
+			@Override
+			public void handle(javafx.scene.input.MouseEvent e) {
+				btnBack.setScaleX(1.0);
+				btnBack.setScaleY(1.0);
 			}
 		});
 	}
 
-	// WHAT HAPPENS WHEN YOU CLICKED BUTTON
-	private void handleButtonClick(String btnName) {
-		if(btnName.contentEquals("play")) {
-			// change to game scene
-			Select select = new Select(this.stage);
-			this.stage.setScene(select.getScene());
-		} 
-		else if(btnName.contentEquals("guide")) {
-			// change to guide scene
-			Guide guide = new Guide(this.stage);
-			this.stage.setScene(guide.getScene());
-		}
-		else if(btnName.contentEquals("about")){
-			// change to about scene
-			About about = new About(this.stage);
-			this.stage.setScene(about.getScene());
-		}
-		else if(btnName.contentEquals("exit")){
-			// exit the program! bye!
-			System.exit(0);
-		}
-	}
-	
 	// SCENE AND STAGE GETTERS ----------------------------------------------------------
 	public Scene getScene(){
 		return this.scene;
 	}
-	
+
 	public Stage getStage() {
 		return this.stage;
+	}
+
+	private void update() {
+		long now = System.currentTimeMillis();
+		if (now - lastUpdateTime > FRAME_DURATION) {
+			frameIndex = (frameIndex + 1) % SPRITESHEET_TOTAL_FRAMES;
+			lastUpdateTime = now;
+		}
+	}
+
+	private void render() {
+		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
+
+		gc.drawImage(boxerRun.getImage(),
+				frameIndex * boxerRun.getFrameWidth(), 0,
+				boxerRun.getFrameWidth(), boxerRun.getFrameHeight(),
+				boxerX, boxerY, boxerRun.getFrameWidth(), boxerRun.getFrameHeight());
+
+		gc.drawImage(ninjaRun.getImage(),
+				frameIndex * ninjaRun.getFrameWidth(), 0,
+				ninjaRun.getFrameWidth(), ninjaRun.getFrameHeight(),
+				ninjaX, ninjaY, ninjaRun.getFrameWidth(), ninjaRun.getFrameHeight());
+
+		gc.drawImage(knightRun.getImage(),
+				frameIndex * knightRun.getFrameWidth(), 0,
+				knightRun.getFrameWidth(), knightRun.getFrameHeight(),
+				knightX, knightY, knightRun.getFrameWidth(), knightRun.getFrameHeight());
+	}
+
+	@Override
+	public void handle(long now) {
+		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
+			this.update();
+			this.render();
+			lastFrameTime = now;
+		}
 	}
 }

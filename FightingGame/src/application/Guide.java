@@ -22,6 +22,7 @@ public class Guide extends AnimationTimer {
     private GraphicsContext gc;
     private Canvas canvas;
 
+    // for keeping track of frames
     private int frameIndex = 0;
     private long lastUpdateTime = 0;
     private long lastFrameTime = 0;
