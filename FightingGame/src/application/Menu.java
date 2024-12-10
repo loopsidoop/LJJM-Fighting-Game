@@ -12,6 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 public class Menu {
 	private Stage stage;
@@ -85,6 +86,15 @@ public class Menu {
 		this.buttonClick(guide, "guide");
 		this.buttonClick(about, "about");
 		this.buttonClick(exit, "exit");
+		
+
+		// this is for when user pressed the 'X' button of the window, stopping the thread
+		this.stage.setOnCloseRequest(new javafx.event.EventHandler<WindowEvent>() {
+			@Override
+			public void handle(WindowEvent event) {
+				Player.runningStatus(false); // stops the player threads
+			}
+		});
 //
 //		this.vbox.getChildren().add(imageView);
 		this.vbox.getChildren().addAll(play, guide, about, exit);
