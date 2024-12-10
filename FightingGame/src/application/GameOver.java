@@ -11,6 +11,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 
 public class GameOver {
@@ -43,6 +45,12 @@ public class GameOver {
 	private Image p2winImg = new Image(getClass().getResource("/bgImage/winnerPlayer2.png").toExternalForm());
 	private Image tieImg = new Image(getClass().getResource("/bgImage/winnerTie.png").toExternalForm());
 	
+	// game over music
+	private Media music;
+	private MediaPlayer mediaPlayer;
+	private final String gameOverSong = "/sound/jojo3.mp3";
+	
+	
 	public GameOver(Player winner, Stage stage, String bg) {
 		
 		this.stage = stage;
@@ -56,6 +64,8 @@ public class GameOver {
 		
 		this.winner = winner;
 		this.root.getChildren().add(this.canvas);
+		
+		playMusic(gameOverSong);
 		
 		this.setStage();
 	}
@@ -118,6 +128,14 @@ public class GameOver {
 	public Scene getScene() {
 		return this.scene;
 	}
+	
+	// PLAY MUSIC
+	private void playMusic(String chooseMusic) {
+		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
+		this.mediaPlayer = new MediaPlayer(music);
+    	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+    	mediaPlayer.play();    	
+    }
 
 	private void setBg(String bg) {
 		switch (bg) {
@@ -158,11 +176,13 @@ public class GameOver {
 	}
     
     private void switchToMainMenu(Stage stage) {
+		this.mediaPlayer.stop();
 		Menu menu = new Menu(this.stage, true);
 		this.stage.setScene(menu.getScene());
 	}
     
     private void switchToSelection(Stage stage) {
+		this.mediaPlayer.stop();
     	Select select = new Select(this.stage);
 		this.stage.setScene(select.getScene());
 	}

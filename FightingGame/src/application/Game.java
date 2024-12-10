@@ -6,6 +6,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 
 public class Game {
@@ -15,11 +16,13 @@ public class Game {
 	private Canvas canvas;
 	private Group root;
 	private String p1, p2, bg;
+	private MediaPlayer mediaPlayer;
 	
-	public Game(Stage stage, String p1, String p2, String bg) {
+	public Game(Stage stage, String p1, String p2, String bg, MediaPlayer mediaPlayer) {
 		this.p1 = p1;
 		this.p2 = p2;
 		this.bg = bg;
+		this.mediaPlayer = mediaPlayer;
 		this.stage = stage;
 		this.root = new Group();
 		this.scene = new Scene(root);
@@ -34,7 +37,7 @@ public class Game {
 
 		
         // set the gameTimer stage
-        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg, true);
+        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg, true, mediaPlayer);
         gameTimer.start();		// This starts the gameTimer. Once started, handle() is called in every frame.
     
         // start the car and pedestrian threads

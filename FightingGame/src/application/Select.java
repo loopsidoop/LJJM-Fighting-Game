@@ -12,6 +12,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
@@ -77,6 +79,11 @@ public class Select extends AnimationTimer{
 	private boolean doneWithCharSelect = false;
 	private String background = "mountain"; 
 	
+	// select and gameTimer music
+	private Media music;
+	private MediaPlayer mediaPlayer;
+	private final String gamePlaySong = "/sound/jojo2.mp3";
+	
 	// CONSTRUCTOR
 	public Select(Stage stage) {
 		this.stage = stage;
@@ -93,6 +100,8 @@ public class Select extends AnimationTimer{
 		
 		this.setStage();
 		this.start();
+		
+		playMusic(gamePlaySong);
 	}
 
 	public void setStage() {
@@ -103,7 +112,15 @@ public class Select extends AnimationTimer{
 	public Scene getScene() {
 		return scene;
 	}
-
+	
+	// PLAY MUSIC
+	private void playMusic(String chooseMusic) {
+		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
+		this.mediaPlayer = new MediaPlayer(music);
+    	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+    	mediaPlayer.play();    	
+    }
+	
 	// animate button
 	private static void animateBtn(Button btnBack) {
 		// button animation
@@ -374,7 +391,7 @@ public class Select extends AnimationTimer{
 			public void handle(ActionEvent e) {
 				System.out.println("Background has selected: " + background);
 				hasSelectedBg = true;
-				Game game = new Game(stage, p1Character, p2Character, background);
+				Game game = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 				stage.setScene(game.getScene());
 			}
 		});

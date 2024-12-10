@@ -98,13 +98,11 @@ public class GameTimer extends AnimationTimer{
     
     private String bg;
 	private boolean startGame;
-	
-	// gametimer music
-	private Media music;
 	private MediaPlayer mediaPlayer;
-	private final String gamePlaySong = "/sound/kickback.mp3";
 
-	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, String p2, String bg, boolean startGame) {
+	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, 
+			String p2, String bg, boolean startGame, MediaPlayer mediaPlayer) {
+		this.mediaPlayer = mediaPlayer;
 		this.gc = gc;
     	this.stage = stage;
     	this.scene = scene;
@@ -122,7 +120,7 @@ public class GameTimer extends AnimationTimer{
         
         this.startTime = System.nanoTime(); 
         
-        playMusic(gamePlaySong);
+        
 	}
 	// START PLAYER THREADS
 	public void startPlayerThreads() {
@@ -149,14 +147,7 @@ public class GameTimer extends AnimationTimer{
 			break;
 		}
 	}
-	
-	// PLAY MUSIC
-	private void playMusic(String chooseMusic) {
-		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
-		this.mediaPlayer = new MediaPlayer(music);
-    	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-    	mediaPlayer.play();    	
-    }
+
 	
 	// LISTENS AND HANDLES THE KEY PRESS EVENTS
 	private void handleKeyPressEvent() {

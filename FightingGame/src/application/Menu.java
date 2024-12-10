@@ -13,6 +13,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -59,6 +61,13 @@ public class Menu extends AnimationTimer {
 	private Image guideImg = new Image(getClass().getResource("/bgImage/guideBtn.png").toExternalForm()); 
 	private Image aboutImg = new Image(getClass().getResource("/bgImage/aboutBtn.png").toExternalForm()); 
 	private Image exitImg = new Image(getClass().getResource("/bgImage/exitBtn.png").toExternalForm()); 
+	
+	// main menu music
+	private Media music;
+	public static MediaPlayer mediaPlayer; // this is public static so we can manipulate it regardless of what scene we're in
+	private final String menuSong = "/sound/jojo.mp3";
+	
+	public static boolean songPlaying = true; // this is for the main menu music
 
 	// CONSTRUCTOR
 	public Menu(Stage stage, boolean b) {
@@ -115,18 +124,28 @@ public class Menu extends AnimationTimer {
 		// set action to button when clicked
 		btnPlay.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
+				// we set songPlaying to true so that when we switch back to Menu, we play the song
+				if(Menu.songPlaying == false) Menu.songPlaying = true;
+				
+				// stop the song so we can play our own song for gametimer and gameover
+				Menu.mediaPlayer.stop(); 
+				
 				Select select = new Select(stage);
 				stage.setScene(select.getScene());
 			}
 		});
 		btnGuide.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
+				// set to false so that when we switch scene back to Menu, it doesn't overlap in playing the same music\
+				Menu.songPlaying = false; 
 				Guide guide = new Guide(stage);
 				stage.setScene(guide.getScene());
 			}
 		});
 		btnAbout.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
+				// set to false so that when we switch scene back to Menu, it doesn't overlap in playing the same music\
+				Menu.songPlaying = false; 
 				About about = new About(stage);
 				stage.setScene(about.getScene());
 			}
@@ -142,6 +161,8 @@ public class Menu extends AnimationTimer {
 		if(b == true) {
 			this.setStage(stage);
 		}
+		
+		if(Menu.songPlaying) this.playMusic(menuSong); 
 	}
 
 	public void setStage(Stage stage) {	
@@ -166,6 +187,13 @@ public class Menu extends AnimationTimer {
 		stage.show();
 		this.start();
 	}
+	
+	private void playMusic(String chooseMusic) {
+		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
+		Menu.mediaPlayer = new MediaPlayer(music);
+    	Menu.mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+    	Menu.mediaPlayer.play();    	
+    }
 
 	private static void animateBtn(Button btnBack) {
 		// button animation
