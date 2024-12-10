@@ -511,6 +511,7 @@ public class GameTimer extends AnimationTimer{
 					playerOne.win();
 					playerTwo.death();
 				}
+				
 			}
 			
 			
@@ -564,16 +565,16 @@ public class GameTimer extends AnimationTimer{
 		playerOne.setX(P1_START_X);
 		playerTwo.setX(P2_START_X);
 		
-		if(playerOne.getLives() == playerTwo.getLives()) {
-			playerOne.setWinRounds(1);
-			playerTwo.setWinRounds(1);
-		}
-		else if(playerOne.getLives() > playerTwo.getLives()) {
-			playerOne.setWinRounds(1);
-		}
-		else {
-			playerTwo.setWinRounds(1);
-		}
+//		if(playerOne.getLives() == playerTwo.getLives()) {
+//			playerOne.setWinRounds(1);
+//			playerTwo.setWinRounds(1);
+//		}
+//		else if(playerOne.getLives() > playerTwo.getLives()) {
+//			playerOne.setWinRounds(1);
+//		}
+//		else {
+//			playerTwo.setWinRounds(1);
+//		}
 		
 		playerOne.initialLives();
 		playerTwo.initialLives();
