@@ -195,7 +195,7 @@ public class Menu extends AnimationTimer {
     	Menu.mediaPlayer.play();    	
     }
 
-	private static void animateBtn(Button btnBack) {
+	public static void animateBtn(Button btnBack) {
 		// button animation
 		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
 			@Override
@@ -211,8 +211,8 @@ public class Menu extends AnimationTimer {
 				btnBack.setScaleY(1.0);
 			}
 		});
-	}
 
+	}
 	// SCENE AND STAGE GETTERS ----------------------------------------------------------
 	public Scene getScene(){
 		return this.scene;

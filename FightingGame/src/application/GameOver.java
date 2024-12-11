@@ -50,7 +50,7 @@ public class GameOver {
 	private MediaPlayer mediaPlayer;
 	private final String gameOverSong = "/sound/jojo3.mp3";
 	
-	
+	// CONSTRUCTOR
 	public GameOver(Player winner, Stage stage, String bg) {
 		
 		this.stage = stage;
@@ -75,6 +75,7 @@ public class GameOver {
 		gc.drawImage(backgroundImage, 0, 0);
 		gc.drawImage(gameoverOverlay, 0, 0);
 		
+		// displays the winner
 		if (winner == null){			
 			gc.drawImage(tieImg, 375, 425);
 		} else if (winner.getWhichPlayer() == 1) {			
@@ -102,8 +103,8 @@ public class GameOver {
 		btnAgain.setTranslateY(200); 
 
 		// animate button
-		animateBtn(btnHome);
-		animateBtn(btnAgain);
+		Menu.animateBtn(btnHome);
+		Menu.animateBtn(btnAgain);
 
 		// set action to button when clicked
 		btnHome.setOnAction(new EventHandler<ActionEvent>() {
@@ -137,6 +138,7 @@ public class GameOver {
     	mediaPlayer.play();    	
     }
 
+	// sets the background
 	private void setBg(String bg) {
 		switch (bg) {
 		case "mountain":
@@ -155,24 +157,6 @@ public class GameOver {
 			backgroundImage = jungle;
 			break;
 		}
-	}
-	
-	private static void animateBtn(Button btnBack) {
-		// button animation
-		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.2); 
-				btnBack.setScaleY(1.2); 
-			}
-		});
-		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.0);
-				btnBack.setScaleY(1.0);
-			}
-		});
 	}
     
     private void switchToMainMenu(Stage stage) {

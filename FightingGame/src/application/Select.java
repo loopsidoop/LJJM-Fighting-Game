@@ -17,6 +17,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+// CHARACTER AND BACKGROUND SELECTION
 public class Select extends AnimationTimer{
 	private Stage stage;
 	private Scene scene;
@@ -41,10 +42,9 @@ public class Select extends AnimationTimer{
 	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirtyBgSelection.png").toExternalForm()); 
 	private Image cityClean = new Image(getClass().getResource("/bgImage/cityCleanBgSelection.png").toExternalForm()); 
 	
-	private boolean isBgButtonAdded = false;
-	
 	private Image bgImg = charSelectBgImg;	// the actual background being shown
-
+	
+	// spawn positions
 	private int p1SelectionX = 150; 
 	private int p2SelectionX = 750; 
 	private int selectionY = 300;
@@ -75,8 +75,8 @@ public class Select extends AnimationTimer{
 	private Image startImg = new Image(getClass().getResource("/bgImage/startBtn.png").toExternalForm());
 	
 	private boolean havePlayersSelected = false;
-	private boolean hasSelectedBg = false;
 	private boolean doneWithCharSelect = false;
+	private boolean isBgButtonAdded = false; // for only adding the bg buttons ONCE character selection is done
 	private String background = "mountain"; 
 	
 	// select and gameTimer music
@@ -120,25 +120,6 @@ public class Select extends AnimationTimer{
     	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
     	mediaPlayer.play();    	
     }
-	
-	// animate button
-	private static void animateBtn(Button btnBack) {
-		// button animation
-		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.2); 
-				btnBack.setScaleY(1.2); 
-			}
-		});
-		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.0);
-				btnBack.setScaleY(1.0);
-			}
-		});
-	}
 	
 	// handle key presses
 	private void handleKeyPress(KeyCode key) {
@@ -309,11 +290,12 @@ public class Select extends AnimationTimer{
 		}
 	}
 
+	// render or draw the sprites accordingly
 	private void render() {
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		gc.drawImage(bgImg, 0, 0); // set bg
 
-		gc.setFont(pixelFont); // add text when players have selected their character
+		gc.setFont(pixelFont); // text for when players have selected their character
 		gc.setFill(javafx.scene.paint.Color.WHITE); 
 
 		SpriteSheet p1Sheet = getCurrentSheetP1(p1Character); // get the sheet of the character chosen
@@ -330,7 +312,7 @@ public class Select extends AnimationTimer{
 				p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight(),
 				p2SelectionX, selectionY, p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight());
 		
-
+		// render text that the players have chosen their character
 	    if (p1HasSelected) {
 	        gc.fillText("Player 1: " + p1Character + "!", p1SelectionX + 50, selectionY + 50);
 	    }
@@ -346,7 +328,7 @@ public class Select extends AnimationTimer{
 	    }
 	}
 	
-	// only render buttons after choosing char
+	// only render buttons after choosing character
 	private void addBgBtns() {
 		// left button
         Button btnLeft = new Button();
@@ -372,9 +354,9 @@ public class Select extends AnimationTimer{
 		StackPane.setAlignment(btnStart, Pos.CENTER);  		
 
 		// animate buttons
-		animateBtn(btnLeft);
-		animateBtn(btnRight);
-		animateBtn(btnStart);
+		Menu.animateBtn(btnLeft);
+		Menu.animateBtn(btnRight);
+		Menu.animateBtn(btnStart);
 
 		// set action to buttons when clicked
 		btnLeft.setOnAction(new EventHandler<ActionEvent>() {
@@ -387,10 +369,9 @@ public class Select extends AnimationTimer{
 				cycleBGRight();
 			}
 		});
-		btnStart.setOnAction(new EventHandler<ActionEvent>() {
+		btnStart.setOnAction(new EventHandler<ActionEvent>() { // create & start a game
 			public void handle(ActionEvent e) {
 				System.out.println("Background has selected: " + background);
-				hasSelectedBg = true;
 				Game game = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 				stage.setScene(game.getScene());
 			}

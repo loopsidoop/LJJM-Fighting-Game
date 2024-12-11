@@ -10,7 +10,7 @@ public class SpriteSheet {
     private final int frameWidth;
     private final int frameHeight;
    
-
+    // CONSTRUCTOR
     public SpriteSheet(double x, double y, String filePath, int frameCount, int frameWidth, int frameHeight) {
         this.sheetImage = new Image(getClass().getResource(filePath).toExternalForm());
         this.frameCount = frameCount;
@@ -18,6 +18,7 @@ public class SpriteSheet {
         this.frameHeight = frameHeight;
     }
 
+    // GETTERS
     public Image getImage() {
         return sheetImage;
     }

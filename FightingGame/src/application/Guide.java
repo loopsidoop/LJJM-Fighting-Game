@@ -54,8 +54,6 @@ public class Guide extends AnimationTimer {
 
         this.canvas = new Canvas(Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
         this.gc = this.canvas.getGraphicsContext2D();
-
-        scene.setOnKeyPressed(e -> handleKeyPress(e.getCode())); // can be deleted
         
         // back button
         Button btnBack = new Button();
@@ -67,7 +65,7 @@ public class Guide extends AnimationTimer {
 	    btnBack.setTranslateY(50); 
 
 		// animate button
-		animateBtn(btnBack);
+		Menu.animateBtn(btnBack);
 
 		// set action to button when clicked
 		btnBack.setOnAction(new EventHandler<ActionEvent>() {
@@ -91,35 +89,13 @@ public class Guide extends AnimationTimer {
     public Scene getScene() {
         return scene;
     }
-
-    private static void animateBtn(Button btnBack) {
-		// button animation
-		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.2); 
-				btnBack.setScaleY(1.2); 
-			}
-		});
-		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.0);
-				btnBack.setScaleY(1.0);
-			}
-		});
-	}
     
-    private void switchToMainMenu(Stage stage) {
+    public void switchToMainMenu(Stage stage) {
 		Menu menu = new Menu(this.stage, true);
 		this.stage.setScene(menu.getScene());
 	}
     
-    // handle key presses
-    private void handleKeyPress(KeyCode key) {
-        // hmmmm parang nakakatamad gawin
-    }
-    
+    // which part of the image to show
     private void update() {
         long now = System.currentTimeMillis();
 
@@ -131,6 +107,7 @@ public class Guide extends AnimationTimer {
         }
     }
 
+    // actually render/draw the images
     private void render() {
         gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
         gc.drawImage(bgImg, 0, 0); // set bg

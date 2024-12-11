@@ -46,7 +46,7 @@ public class About {
 	    btnBack.setTranslateY(50); 
 
 		// animate button
-		animateBtn(btnBack);
+		Menu.animateBtn(btnBack);
 
 		// set action to button when clicked
 		btnBack.setOnAction(new EventHandler<ActionEvent>() {
@@ -69,24 +69,6 @@ public class About {
 
 	public Scene getScene() {
 		return scene;
-	}
-	
-	private static void animateBtn(Button btnBack) {
-		// button animation
-		btnBack.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.2); 
-				btnBack.setScaleY(1.2); 
-			}
-		});
-		btnBack.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
-			@Override
-			public void handle(javafx.scene.input.MouseEvent e) {
-				btnBack.setScaleX(1.0);
-				btnBack.setScaleY(1.0);
-			}
-		});
 	}
     
     private void switchToMainMenu(Stage stage) {
