@@ -538,7 +538,6 @@ public class GameTimer extends AnimationTimer{
 			disableKeys = true;
 			activeKeys.clear();
 			if(playerOne.getFinishedDeath() && playerTwo.getFinishedWin()) {
-				System.out.println("here");
 				playerOne.setFinishedDeath(false);
 				playerTwo.setFinishedWin(false);
 				nextRound();
@@ -555,7 +554,6 @@ public class GameTimer extends AnimationTimer{
 			disableKeys = true;
 			activeKeys.clear();
 			if(playerOne.getFinishedWin() && playerTwo.getFinishedDeath()) {
-				System.out.println("getround");
 				playerOne.setFinishedWin(false);
 				playerTwo.setFinishedDeath(false);
 				nextRound();
@@ -631,8 +629,6 @@ public class GameTimer extends AnimationTimer{
 		
 		if(curRound == 3 || playerOne.getWinRounds() == 2 || playerTwo.getWinRounds() == 2
 				|| !this.playerOneThread.isAlive() || !this.playerTwoThread.isAlive()) {
-			System.out.println("got here");
-			
 			//end game, switch scene to game over screen
 			endGame();
 		}
@@ -765,7 +761,6 @@ public class GameTimer extends AnimationTimer{
 		long countDown = 4;
 		
 		long timeLeft = countDownTime(countDown); // time left
-//		System.out.println(timeLeft);
 		
 		Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
 		gc.setFont(newPixelFont);   
