@@ -1,4 +1,4 @@
-package application;
+package utils;
 
 import javafx.scene.input.KeyCode;
 

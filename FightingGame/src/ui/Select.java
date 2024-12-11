@@ -1,5 +1,6 @@
-package application;
+package ui;
 
+import game.Game;
 import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -16,6 +17,7 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import utils.SpriteSheet;
 
 // CHARACTER AND BACKGROUND SELECTION
 public class Select extends AnimationTimer{
@@ -26,6 +28,7 @@ public class Select extends AnimationTimer{
 	private GraphicsContext gc;
 	private Canvas canvas;
 
+	// for keeping track of frames
 	private int frameIndex = 0;
 	private int frameIndexp2 = 0;
 	private long lastUpdateTime = 0;
@@ -34,13 +37,13 @@ public class Select extends AnimationTimer{
 	private static final long FRAME_DURATION = 1000 / 24;
 
 	// background images
-	private Image charSelectBgImg = new Image(getClass().getResource("/bgImage/charSelectBg.png").toExternalForm()); 
+	private Image charSelectBgImg = new Image(getClass().getResource("/resources/images/background/selection/charSelectBg.png").toExternalForm()); 
 	
-	private Image mountain = new Image(getClass().getResource("/bgImage/mountainBgSelection.png").toExternalForm()); 
-	private Image jungle = new Image(getClass().getResource("/bgImage/jungleBgSelection.png").toExternalForm()); 
-	private Image desert = new Image(getClass().getResource("/bgImage/desertBgSelection.png").toExternalForm()); 
-	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirtyBgSelection.png").toExternalForm()); 
-	private Image cityClean = new Image(getClass().getResource("/bgImage/cityCleanBgSelection.png").toExternalForm()); 
+	private Image mountain = new Image(getClass().getResource("/resources/images/background/selection/mountainBgSelection.png").toExternalForm()); 
+	private Image jungle = new Image(getClass().getResource("/resources/images/background/selection/jungleBgSelection.png").toExternalForm()); 
+	private Image desert = new Image(getClass().getResource("/resources/images/background/selection/desertBgSelection.png").toExternalForm()); 
+	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/selection/cityDirtyBgSelection.png").toExternalForm()); 
+	private Image cityClean = new Image(getClass().getResource("/resources/images/background/selection/cityCleanBgSelection.png").toExternalForm()); 
 	
 	private Image bgImg = charSelectBgImg;	// the actual background being shown
 	
@@ -56,23 +59,24 @@ public class Select extends AnimationTimer{
 	private final int SPRITESHEET_TOTAL_FRAMES = 14;
 	
 	// sprite sheets
-	private SpriteSheet boxerIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/player/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/player/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/player/NinjaIdleLock.png", 14, 384, 384);
-	private SpriteSheet boxerIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/player/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/player/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/player/NinjaIdleLock.png", 14, 384, 384);
-	private SpriteSheet boxerSelectedP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/player/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/player/KnightWin.png", 12, 384, 384);
-	private SpriteSheet boxerSelectedP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/player/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/player/KnightWin.png", 12, 384, 384);
+	private SpriteSheet boxerIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
+	private SpriteSheet knightIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
+	private SpriteSheet ninjaIdleP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
+	private SpriteSheet boxerIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
+	private SpriteSheet knightIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
+	private SpriteSheet ninjaIdleP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
+	private SpriteSheet boxerSelectedP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
+	private SpriteSheet knightSelectedP1 = new SpriteSheet(this.p1SelectionX, this.selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
+	private SpriteSheet boxerSelectedP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
+	private SpriteSheet knightSelectedP2 = new SpriteSheet(this.p2SelectionX, this.selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
 	
-	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 30);
+	// font
+	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);
 	
 	// btn images
-	private Image leftImg = new Image(getClass().getResource("/bgImage/backBtn.png").toExternalForm());
-	private Image rightImg = new Image(getClass().getResource("/bgImage/rightBtn.png").toExternalForm());
-	private Image startImg = new Image(getClass().getResource("/bgImage/startBtn.png").toExternalForm());
+	private Image leftImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
+	private Image rightImg = new Image(getClass().getResource("/resources/images/ui/buttons/rightBtn.png").toExternalForm());
+	private Image startImg = new Image(getClass().getResource("/resources/images/ui/buttons/startBtn.png").toExternalForm());
 	
 	private boolean havePlayersSelected = false;
 	private boolean doneWithCharSelect = false;
@@ -82,7 +86,7 @@ public class Select extends AnimationTimer{
 	// select and gameTimer music
 	private Media music;
 	private MediaPlayer mediaPlayer;
-	private final String gamePlaySong = "/sound/jojo2.mp3";
+	private final String gamePlaySong = "/resources/audio/jojo2.mp3";
 	
 	// CONSTRUCTOR
 	public Select(Stage stage) {
@@ -103,15 +107,6 @@ public class Select extends AnimationTimer{
 		
 		playMusic(gamePlaySong);
 	}
-
-	public void setStage() {
-		stage.setScene(this.scene);
-		stage.show();
-	}
-
-	public Scene getScene() {
-		return scene;
-	}
 	
 	// PLAY MUSIC
 	private void playMusic(String chooseMusic) {
@@ -129,10 +124,8 @@ public class Select extends AnimationTimer{
 				cycleCharacterLeftP1();
 			} else if (key == KeyCode.D && !p1HasSelected) {
 				cycleCharacterRightP1();
-			} else if (key == KeyCode.F && p1Character.equals("ninja")) {
-				// *WRONG BUZZER* sfx (to be implemented)
-			} else if (key == KeyCode.F && !p1HasSelected) {		
-				System.out.println("P1 has selected: " + p1Character);
+			} else if (key == KeyCode.F && !p1Character.equals("ninja") && !p1HasSelected) {		
+//				System.out.println("P1 has selected: " + p1Character);
 				p1HasSelected = true;
 				frameIndex = 0;
 			}
@@ -143,7 +136,7 @@ public class Select extends AnimationTimer{
 			} else if (key == KeyCode.RIGHT && !p2HasSelected) {
 				cycleCharacterRightP2();
 			} else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja") && !p2HasSelected) {
-				System.out.println("P2 has selected: " + p2Character);
+//				System.out.println("P2 has selected: " + p2Character);
 				p2HasSelected = true;
 				frameIndexp2 = 0;
 			}
@@ -236,6 +229,7 @@ public class Select extends AnimationTimer{
 		}
 	}
 	
+	// cycle thru backgrounds the other way
 	private void cycleBGRight() {
 		switch (background) {
 		case "mountain":
@@ -371,7 +365,7 @@ public class Select extends AnimationTimer{
 		});
 		btnStart.setOnAction(new EventHandler<ActionEvent>() { // create & start a game
 			public void handle(ActionEvent e) {
-				System.out.println("Background has selected: " + background);
+//				System.out.println("Background has selected: " + background);
 				Game game = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 				stage.setScene(game.getScene());
 			}
@@ -439,6 +433,16 @@ public class Select extends AnimationTimer{
 			this.render();
 			lastFrameTime = now;
 		}
+	}
+
+	// SCENE AND STAGE GETTERS ----------------------------------------------------------
+	public void setStage() {
+		stage.setScene(this.scene);
+		stage.show();
+	}
+
+	public Scene getScene() {
+		return scene;
 	}
 }
  

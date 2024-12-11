@@ -1,8 +1,6 @@
-package application;
+package utils;
 
-import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
-import javafx.scene.shape.Rectangle;
 
 public class SpriteSheet {
 	private final Image sheetImage;

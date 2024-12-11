@@ -1,4 +1,4 @@
-package application;
+package game;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +19,10 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import ui.GameOver;
+import ui.Menu;
+import utils.KeyBinds;
+import utils.SpriteSheet;
 
 public class GameTimer extends AnimationTimer{
 	
@@ -53,12 +57,12 @@ public class GameTimer extends AnimationTimer{
 
 	
 	private Image backgroundImage;
-	private Image jungle = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm());
-	private Image desert = new Image(getClass().getResource("/bgImage/desert.png").toExternalForm());
-	private Image mountain = new Image(getClass().getResource("/bgImage/mountain.png").toExternalForm());
-	private Image cityClean = new Image(getClass().getResource("/bgImage/cityClean.png").toExternalForm());
-	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirty.png").toExternalForm());
-	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 70); // font
+	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
+	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desert.png").toExternalForm());
+	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountain.png").toExternalForm());
+	private Image cityClean = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm());
+	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
+	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 70); // font
 	
 	
 	private boolean isKeyReleasedP1 = true;
@@ -67,8 +71,7 @@ public class GameTimer extends AnimationTimer{
 	private boolean disableKeys = false;
 
 	// this is used for checking the current rounds
-	public static volatile int curRound = 0; 
-	
+	public static volatile int curRound = 0; 	
 	
 	private static final long DOUBLE_TAP_THRESHOLD = 300; // Time in milliseconds
 	private static final long DASH_COOLDOWN = 300;  
@@ -90,16 +93,17 @@ public class GameTimer extends AnimationTimer{
 	final int P1_HP_X  = -200;
 	final int P2_HP_X  = 600;
 	final int HP_Y = -104;
-	final Image round0 = new Image(Player.class.getResource("/player/round0.png").toExternalForm(), 768, 384, false ,false);
-	final Image round1 = new Image(Player.class.getResource("/player/round1.png").toExternalForm(), 768, 384, false ,false);
-	final Image round2 = new Image(Player.class.getResource("/player/round2.png").toExternalForm(), 768, 384, false ,false);
-	final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
-	final SpriteSheet healthBarP2 = new SpriteSheet(P2_HP_X, HP_Y,"/player/healthBar.png", 12, 576, 288);
+	final Image round0 = new Image(Player.class.getResource("/resources/images/gameui/round0.png").toExternalForm(), 768, 384, false ,false);
+	final Image round1 = new Image(Player.class.getResource("/resources/images/gameui/round1.png").toExternalForm(), 768, 384, false ,false);
+	final Image round2 = new Image(Player.class.getResource("/resources/images/gameui/round2.png").toExternalForm(), 768, 384, false ,false);
+	final SpriteSheet healthBarP1 = new SpriteSheet(P1_HP_X, HP_Y,"/resources/images/gameui/healthBar.png", 12, 576, 288);
+	final SpriteSheet healthBarP2 = new SpriteSheet(P2_HP_X, HP_Y,"/resources/images/gameui/healthBar.png", 12, 576, 288);
     
     private String bg;
 	private boolean startGame;
 	private MediaPlayer mediaPlayer;
 
+	// CONSTRUCTOR
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, 
 			String p2, String bg, boolean startGame, MediaPlayer mediaPlayer) {
 		this.mediaPlayer = mediaPlayer;
@@ -122,11 +126,13 @@ public class GameTimer extends AnimationTimer{
         
         
 	}
+	
 	// START PLAYER THREADS
 	public void startPlayerThreads() {
 		playerOneThread.start();
         playerTwoThread.start();
 	}
+	
 	// SET BACKGROUND
 	private void setBg(String bg) {
 		switch (bg) {
@@ -147,7 +153,6 @@ public class GameTimer extends AnimationTimer{
 			break;
 		}
 	}
-
 	
 	// LISTENS AND HANDLES THE KEY PRESS EVENTS
 	private void handleKeyPressEvent() {
@@ -452,10 +457,12 @@ public class GameTimer extends AnimationTimer{
 				!playerOne.getIsBasic() && !playerTwo.getIsBasic()) {
 			if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox)) {
 				player_move_spd = 0;
-				if(activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D)) {
+				if(activeKeys.contains(KeyCode.A) && !activeKeys.contains(KeyCode.D) &&
+						!(playerOne.playerHitBox.getMinX()<0 && activeKeys.contains(KeyBinds.P1_MOVE_LEFT))) {
 					player_move_spd = set_spd;
 				}
-				else if(activeKeys.contains(KeyCode.RIGHT) && !activeKeys.contains(KeyCode.LEFT)) {
+				else if(activeKeys.contains(KeyCode.RIGHT) && !activeKeys.contains(KeyCode.LEFT) && 
+						!(playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(KeyBinds.P2_MOVE_RIGHT))) {
 					player_move_spd = set_spd;
 				}
 				else if(activeKeys.contains(KeyCode.D) && activeKeys.contains(KeyCode.RIGHT)) {
@@ -463,8 +470,6 @@ public class GameTimer extends AnimationTimer{
 				}
 			}
 		}
-
-		
 	}
 	
 	private void checkAttackCollision() {
@@ -632,8 +637,7 @@ public class GameTimer extends AnimationTimer{
 			//end game, switch scene to game over screen
 			endGame();
 		}
-	}
-	
+	}	
 
 	// update the hitboxes, collisions, and everything related to the players
 	private void updatePlayers() {		
@@ -659,10 +663,7 @@ public class GameTimer extends AnimationTimer{
 	    playerTwo.updateHitBox();
 	    
 	    playerOne.updateAttackBox();
-	    playerTwo.updateAttackBox();	
-	    
-	    // update lives
-	    
+	    playerTwo.updateAttackBox();		    
 	}
 	
 	private void renderHealth() {		
@@ -687,8 +688,7 @@ public class GameTimer extends AnimationTimer{
 		}
 		else gc.drawImage(round2, -24, -100);
 		
-		// PLAYER TW
-		
+		// PLAYER TWO		
 		gc.save(); 
 		gc.scale(-1, 1); 
 		gc.drawImage(healthBarP2.getImage(),
@@ -762,7 +762,7 @@ public class GameTimer extends AnimationTimer{
 		
 		long timeLeft = countDownTime(countDown); // time left
 		
-		Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/fonts/pixelFont.ttf"), 200); // font
+		Font newPixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 200); // font
 		gc.setFont(newPixelFont);   
 		gc.setFill(Color.WHITE);  
 		if(timeLeft == 4) {

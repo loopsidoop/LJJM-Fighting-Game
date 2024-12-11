@@ -1,5 +1,6 @@
-package application;
+package ui;
 
+import game.Player;
 import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -18,6 +19,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+import utils.SpriteSheet;
 
 public class Menu extends AnimationTimer {
 	private Stage stage;
@@ -45,27 +47,27 @@ public class Menu extends AnimationTimer {
 	private int knightY = 280;
 
 	// sprite sheets
-	private SpriteSheet boxerRun = new SpriteSheet(this.boxerX, this.boxerY,"/player/BoxerRun.png", 16, 384, 384);
-	private SpriteSheet knightRun = new SpriteSheet(this.knightX, this.knightY,"/player/KnightRun.png", 16, 384, 384);
-	private SpriteSheet ninjaRun= new SpriteSheet(this.ninjaX, this.ninjaY,"/player/NinjaRun.png", 16, 384, 384);
+	private SpriteSheet boxerRun = new SpriteSheet(this.boxerX, this.boxerY,"/resources/images/spritesheets/BoxerRun.png", 16, 384, 384);
+	private SpriteSheet knightRun = new SpriteSheet(this.knightX, this.knightY,"/resources/images/spritesheets/KnightRun.png", 16, 384, 384);
+	private SpriteSheet ninjaRun= new SpriteSheet(this.ninjaX, this.ninjaY,"/resources/images/spritesheets/NinjaRun.png", 16, 384, 384);
 
 	// bg sprite sheet
-	private Image bgImgGif = new Image(getClass().getResource("/bgImage/menu.gif").toExternalForm()); 
+	private Image bgImgGif = new Image(getClass().getResource("/resources/images/background/menu.gif").toExternalForm()); 
 	private ImageView imageView;
 
 	// logo / title
-	private Image titleImg = new Image(getClass().getResource("/bgImage/title.png").toExternalForm()); 
+	private Image titleImg = new Image(getClass().getResource("/resources/images/ui/title.png").toExternalForm()); 
 
 	// buttons
-	private Image playImg = new Image(getClass().getResource("/bgImage/playBtn.png").toExternalForm()); 
-	private Image guideImg = new Image(getClass().getResource("/bgImage/guideBtn.png").toExternalForm()); 
-	private Image aboutImg = new Image(getClass().getResource("/bgImage/aboutBtn.png").toExternalForm()); 
-	private Image exitImg = new Image(getClass().getResource("/bgImage/exitBtn.png").toExternalForm()); 
+	private Image playImg = new Image(getClass().getResource("/resources/images/ui/buttons/playBtn.png").toExternalForm()); 
+	private Image guideImg = new Image(getClass().getResource("/resources/images/ui/buttons/guideBtn.png").toExternalForm()); 
+	private Image aboutImg = new Image(getClass().getResource("/resources/images/ui/buttons/aboutBtn.png").toExternalForm()); 
+	private Image exitImg = new Image(getClass().getResource("/resources/images/ui/buttons/exitBtn.png").toExternalForm()); 
 	
 	// main menu music
 	private Media music;
 	public static MediaPlayer mediaPlayer; // this is public static so we can manipulate it regardless of what scene we're in
-	private final String menuSong = "/sound/jojo.mp3";
+	private final String menuSong = "/resources/audio/jojo.mp3";
 	
 	public static boolean songPlaying = true; // this is for the main menu music
 
@@ -121,7 +123,7 @@ public class Menu extends AnimationTimer {
 		animateBtn(btnAbout);
 		animateBtn(btnExit);
 
-		// set action to button when clicked
+		// set action to buttons when clicked
 		btnPlay.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
 				// we set songPlaying to true so that when we switch back to Menu, we play the song
@@ -211,15 +213,6 @@ public class Menu extends AnimationTimer {
 				btnBack.setScaleY(1.0);
 			}
 		});
-
-	}
-	// SCENE AND STAGE GETTERS ----------------------------------------------------------
-	public Scene getScene(){
-		return this.scene;
-	}
-
-	public Stage getStage() {
-		return this.stage;
 	}
 
 	private void update() {
@@ -259,5 +252,14 @@ public class Menu extends AnimationTimer {
 			this.render();
 			lastFrameTime = now;
 		}
+	}
+	
+	// SCENE AND STAGE GETTERS ----------------------------------------------------------
+	public Scene getScene(){
+		return this.scene;
+	}
+
+	public Stage getStage() {
+		return this.stage;
 	}
 }

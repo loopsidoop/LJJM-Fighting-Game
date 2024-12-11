@@ -1,4 +1,4 @@
-package application;
+package ui;
 
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -21,10 +21,10 @@ public class About {
 	private Canvas canvas;
 
 	// button image
-	private Image backImg = new Image(getClass().getResource("/bgImage/backBtn.png").toExternalForm());
+	private Image backImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
 
 	// bg image
-	private Image bgImg = new Image(getClass().getResource("/bgImage/aboutBg.png").toExternalForm()); 
+	private Image bgImg = new Image(getClass().getResource("/resources/images/background/aboutBg.png").toExternalForm()); 
 
 	// CONSTRUCTOR
 	public About(Stage stage) {

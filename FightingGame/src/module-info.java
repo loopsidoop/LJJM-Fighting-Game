@@ -5,7 +5,7 @@ module FightingGame {
 	
 	requires javafx.media;
 	
-	opens application to javafx.graphics;
 	opens main to javafx.graphics;
+	opens game to javafx.graphics;
 	
 }

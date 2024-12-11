@@ -1,4 +1,4 @@
-package application;
+package ui;
 
 import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
@@ -13,6 +13,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import utils.SpriteSheet;
 
 public class Guide extends AnimationTimer {
     private Stage stage;
@@ -29,10 +30,10 @@ public class Guide extends AnimationTimer {
     private static final long FRAME_DURATION = 1000 / 24;
     
     // button image
-    private Image backImg = new Image(getClass().getResource("/bgImage/backBtn.png").toExternalForm());
+    private Image backImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
 
     // bg image
-    private Image bgImg = new Image(getClass().getResource("/bgImage/guideBg.png").toExternalForm()); 
+    private Image bgImg = new Image(getClass().getResource("/resources/images/background/guideBg.png").toExternalForm()); 
     
     // spawn positions
     private int ninjaX = 70;
@@ -41,9 +42,9 @@ public class Guide extends AnimationTimer {
     private int y = 300;
     
     // sprite sheets
-    private SpriteSheet boxerIdle = new SpriteSheet(this.boxerX, this.y,"/player/BoxerIdle.png", 14, 384, 384);
-    private SpriteSheet knightIdle = new SpriteSheet(this.knightX, this.y,"/player/KnightIdle.png", 14, 384, 384);
-    private SpriteSheet ninjaIdle = new SpriteSheet(this.ninjaX, this.y,"/player/NinjaIdleLock.png", 14, 384, 384);
+    private SpriteSheet boxerIdle = new SpriteSheet(this.boxerX, this.y,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
+    private SpriteSheet knightIdle = new SpriteSheet(this.knightX, this.y,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
+    private SpriteSheet ninjaIdle = new SpriteSheet(this.ninjaX, this.y,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
     
     // CONSTRUCTOR
     public Guide(Stage stage) {
@@ -81,16 +82,7 @@ public class Guide extends AnimationTimer {
         this.start();
     }
 
-    public void setStage() {
-        stage.setScene(this.scene);
-        stage.show();
-    }
-
-    public Scene getScene() {
-        return scene;
-    }
-    
-    public void switchToMainMenu(Stage stage) {
+    private void switchToMainMenu(Stage stage) {
 		Menu menu = new Menu(this.stage, true);
 		this.stage.setScene(menu.getScene());
 	}
@@ -139,4 +131,15 @@ public class Guide extends AnimationTimer {
             lastFrameTime = now;
         }
     }
+    
+ // SCENE AND STAGE GETTERS ----------------------------------------------------------
+    public void setStage() {
+        stage.setScene(this.scene);
+        stage.show();
+    }
+
+    public Scene getScene() {
+        return scene;
+    }
+    
 }

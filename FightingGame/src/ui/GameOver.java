@@ -1,5 +1,6 @@
-package application;
+package ui;
 
+import game.Player;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -27,28 +28,28 @@ public class GameOver {
 	
 	// bg images
 	private Image backgroundImage;
-	private Image jungle = new Image(getClass().getResource("/bgImage/jungle.png").toExternalForm());
-	private Image desert = new Image(getClass().getResource("/bgImage/desert.png").toExternalForm());
-	private Image mountain = new Image(getClass().getResource("/bgImage/mountain.png").toExternalForm());
-	private Image cityClean = new Image(getClass().getResource("/bgImage/cityClean.png").toExternalForm());
-	private Image cityDirty = new Image(getClass().getResource("/bgImage/cityDirty.png").toExternalForm());
+	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
+	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desert.png").toExternalForm());
+	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountain.png").toExternalForm());
+	private Image cityClean = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm());
+	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
 	
 	// overlay img
-	private Image gameoverOverlay = new Image(getClass().getResource("/bgImage/gameoverOverlay.png").toExternalForm());
+	private Image gameoverOverlay = new Image(getClass().getResource("/resources/images/background/gameoverOverlay.png").toExternalForm());
 	
 	// btn images
-	private Image homeImg = new Image(getClass().getResource("/bgImage/homeBtn.png").toExternalForm());
-	private Image againImg = new Image(getClass().getResource("/bgImage/againBtn.png").toExternalForm());
+	private Image homeImg = new Image(getClass().getResource("/resources/images/ui/buttons/homeBtn.png").toExternalForm());
+	private Image againImg = new Image(getClass().getResource("/resources/images/ui/buttons/againBtn.png").toExternalForm());
 	
 	// game result imgs
-	private Image p1winImg = new Image(getClass().getResource("/bgImage/winnerPlayer1.png").toExternalForm());
-	private Image p2winImg = new Image(getClass().getResource("/bgImage/winnerPlayer2.png").toExternalForm());
-	private Image tieImg = new Image(getClass().getResource("/bgImage/winnerTie.png").toExternalForm());
+	private Image p1winImg = new Image(getClass().getResource("/resources/images/ui/winnerPlayer1.png").toExternalForm());
+	private Image p2winImg = new Image(getClass().getResource("/resources/images/ui/winnerPlayer2.png").toExternalForm());
+	private Image tieImg = new Image(getClass().getResource("/resources/images/ui/winnerTie.png").toExternalForm());
 	
 	// game over music
 	private Media music;
 	private MediaPlayer mediaPlayer;
-	private final String gameOverSong = "/sound/jojo3.mp3";
+	private final String gameOverSong = "/resources/audio/jojo3.mp3";
 	
 	// CONSTRUCTOR
 	public GameOver(Player winner, Stage stage, String bg) {

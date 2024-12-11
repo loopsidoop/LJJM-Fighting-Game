@@ -13,10 +13,9 @@
 
 package main;
 
-import application.Menu;
-	
 import javafx.application.Application;
 import javafx.stage.Stage;
+import ui.Menu;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 
