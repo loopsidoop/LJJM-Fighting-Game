@@ -342,7 +342,7 @@ public class Player  implements Runnable {
 	public void idle() {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
 			state = State.IDLE;
-			canBlock = false;
+			canBlock = true;
 			if(whichPlayer == 1) { // player 1
 				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = true; // you can do another basic attack
@@ -454,7 +454,7 @@ public class Player  implements Runnable {
 	}
 
 	public void block() {
-		if(canBlock) {
+		if(canBlock && !isBlock) {
 			isBlock = true;
 
 			isHurt = false;

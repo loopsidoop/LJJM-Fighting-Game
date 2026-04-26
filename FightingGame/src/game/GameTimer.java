@@ -85,8 +85,8 @@ public class GameTimer extends AnimationTimer{
     private KeyCode prevCodeP1 = null;
     private KeyCode prevCodeP2 = null;
 	
-    ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G));
-    ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2));
+    ArrayList<KeyCode> KeyBindsP1 = new ArrayList<>(List.of(KeyCode.D, KeyCode.A, KeyCode.F, KeyCode.G, KeyCode.H));
+    ArrayList<KeyCode> KeyBindsP2 = new ArrayList<>(List.of(KeyCode.RIGHT, KeyCode.LEFT, KeyCode.NUMPAD1, KeyCode.NUMPAD2, KeyCode.NUMPAD3));
 	
     private long startTime;
 
@@ -124,7 +124,7 @@ public class GameTimer extends AnimationTimer{
         
         this.startTime = System.nanoTime(); 
         
-        
+        this.handleKeyPressEvent();
 	}
 	
 	// START PLAYER THREADS
@@ -160,6 +160,11 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyPressed(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
             	KeyCode code = e.getCode();
+				if (NetworkManager.isMultiplayer && !NetworkManager.isInjecting) {
+					if (NetworkManager.isHost && utils.KeyBinds.P2_KEYS.contains(code)) return;
+					if (!NetworkManager.isHost && utils.KeyBinds.P1_KEYS.contains(code)) return;
+					NetworkManager.sendKeyEvent(true, code);
+				}
             	
             	// for the dash
             	if(code == KeyBinds.P1_MOVE_RIGHT || code == KeyBinds.P1_MOVE_LEFT || 
@@ -181,6 +186,11 @@ public class GameTimer extends AnimationTimer{
 		this.scene.setOnKeyReleased(new EventHandler<KeyEvent>(){
 			public void handle(KeyEvent e){
 				KeyCode code = e.getCode();
+				if (NetworkManager.isMultiplayer && !NetworkManager.isInjecting) {
+					if (NetworkManager.isHost && utils.KeyBinds.P2_KEYS.contains(code)) return;
+					if (!NetworkManager.isHost && utils.KeyBinds.P1_KEYS.contains(code)) return;
+					NetworkManager.sendKeyEvent(false, code);
+				}
 				activeKeys.remove(code);
 				
             	if(KeyBindsP1.contains(code)) {
@@ -401,7 +411,9 @@ public class GameTimer extends AnimationTimer{
 			}else {
 				playerOne.moveLeft(player_move_spd); // ensures moving left without moving right
 			}
-	    } else playerOne.idle(); // it means neither or both keys are pressed, so stop moving
+	    } else if (!activeKeys.contains(KeyBinds.P1_BLOCK)) {
+	        playerOne.idle(); 
+	    } // it means neither or both keys are pressed, so stop moving
 		
 		// playerTwo
 	    // LEFT AND RIGHT
@@ -416,10 +428,24 @@ public class GameTimer extends AnimationTimer{
 	    } 
 	    else if (activeKeys.contains(KeyBinds.P2_MOVE_LEFT) && !activeKeys.contains(KeyBinds.P2_MOVE_RIGHT)) {
 	    	playerTwo.moveLeft(player_move_spd); // ensures moving left without moving right
-	    } else playerTwo.idle(); // it means neither or both keys are pressed, so stop moving
+	    } else if (!activeKeys.contains(KeyBinds.P2_BLOCK)) {
+	        playerTwo.idle(); 
+	    } // it means neither or both keys are pressed, so stop moving
 	    
 
 	}
+	// UPDATES IF PLAYER IS DOING A BLOCK
+	private void updateBlock() {
+		System.out.println(activeKeys);
+		if(activeKeys.contains(KeyBinds.P1_BLOCK)) {
+			System.out.println("block!!");
+	    	playerOne.block();
+	    }
+		if(activeKeys.contains(KeyBinds.P2_BLOCK)) {
+			playerTwo.block();
+	    }
+	}
+	
 	// UPDATES IF PLAYER IS DOING A BASIC ATTACK
 	private void updateBasicAttk() {
 		long currentTime = System.nanoTime();
@@ -450,7 +476,6 @@ public class GameTimer extends AnimationTimer{
 	    	playerTwo.setStartAttackTime(currentTime);
 	    }   
 	}
-
 
 	private void checkWalkCollision() {
 		if(!playerOne.getIsHeavy() && !playerTwo.getIsHeavy() && 
@@ -652,7 +677,8 @@ public class GameTimer extends AnimationTimer{
 	    // CHECK FOR BASIC ATTACK AND HEAVY ATTACK
 	    this.updateBasicAttk();
 	    this.updateHeavyAttk();
-
+	    
+	    this.updateBlock();	   
 	    
 	    checkLives(1);  // check for winner
 	    
@@ -789,9 +815,6 @@ public class GameTimer extends AnimationTimer{
 				initialGameStart();
 			}
 			else {
-				if(!disableKeys) {
-					this.handleKeyPressEvent();
-				}
 				updatePlayers();
 				render();
 				renderTime();

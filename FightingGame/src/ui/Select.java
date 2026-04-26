@@ -98,8 +98,15 @@ public class Select extends AnimationTimer{
 		this.canvas = new Canvas(Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		this.gc = this.canvas.getGraphicsContext2D();
 
-		scene.setOnKeyPressed(e -> handleKeyPress(e.getCode()));		
-
+		scene.setOnKeyPressed(e -> {
+			KeyCode code = e.getCode();
+			if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isInjecting) {
+				if (game.NetworkManager.isHost && utils.KeyBinds.P2_KEYS.contains(code)) return;
+				if (!game.NetworkManager.isHost && utils.KeyBinds.P1_KEYS.contains(code)) return;
+				game.NetworkManager.sendKeyEvent(true, code);
+			}
+			handleKeyPress(code);
+		});
 		this.root.getChildren().add(this.canvas);
 		
 		this.setStage();
