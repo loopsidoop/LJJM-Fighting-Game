@@ -35,7 +35,8 @@ public class Menu extends AnimationTimer {
 
 	public final static int WINDOW_WIDTH = 1280;
 	public final static int WINDOW_HEIGHT = 720;
-
+	
+	
 	// for keeping track of frames
 	private int frameIndex = 0;
 	private long lastUpdateTime = 0;
@@ -146,6 +147,7 @@ public class Menu extends AnimationTimer {
 						waiting.setTitle("Hosting Game");
 						waiting.setHeaderText("Server Started");
 						
+						// for now, built hardcoded muna yung ip address since same pcs lang
 						NetworkManager.startHost(12345, () -> {
 							waiting.setResult(ButtonType.OK);
 							waiting.close();

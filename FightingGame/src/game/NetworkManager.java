@@ -28,7 +28,7 @@ public class NetworkManager {
         isHost = true;
         new Thread(() -> {
             try {
-                ServerSocket serverSocket = new ServerSocket(port);
+            	ServerSocket serverSocket = new ServerSocket(port);
                 socket = serverSocket.accept();
                 setupStreams();
                 Platform.runLater(onConnected);
@@ -57,9 +57,9 @@ public class NetworkManager {
     }
 
     private static void setupStreams() throws IOException {
-        out = new ObjectOutputStream(socket.getOutputStream());
-        out.flush(); // Flush the ObjectOutputStream header
-        in = new ObjectInputStream(socket.getInputStream());
+        out = new ObjectOutputStream(socket.getOutputStream()); // sends out data 
+        out.flush(); // Flush the ObjectOutputStream header immediately 
+        in = new ObjectInputStream(socket.getInputStream()); // pauses until it receives
 
         Thread receiveThread = new Thread(() -> {
             try {
@@ -91,9 +91,9 @@ public class NetworkManager {
     public static void sendKeyEvent(boolean pressed, KeyCode code) {
         if (out != null) {
             try {
-                out.writeBoolean(pressed);
-                out.writeUTF(code.name());
-                out.flush();
+                out.writeBoolean(pressed); // true if key is pressed, false if released
+                out.writeUTF(code.name()); // converts Keycode (KeyCode.UP) into string ("UP") and send
+                out.flush(); // push data across the network IMMEDIATELY
             } catch (IOException e) {
                 e.printStackTrace();
             }
