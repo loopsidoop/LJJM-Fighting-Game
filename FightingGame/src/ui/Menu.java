@@ -20,10 +20,7 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import utils.SpriteSheet;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.ButtonType;
-import java.util.Optional;
+
 import game.NetworkManager;
 
 public class Menu extends AnimationTimer {
@@ -128,55 +125,16 @@ public class Menu extends AnimationTimer {
 		animateBtn(btnGuide);
 		animateBtn(btnAbout);
 		animateBtn(btnExit);
-
-		// set action to buttons when clicked
+		
 		btnPlay.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
-				Alert alert = new Alert(AlertType.CONFIRMATION);
-				alert.setTitle("Network Setup");
-				alert.setHeaderText("Choose your mode");
-				ButtonType hostBtn = new ButtonType("Host (Player 1)");
-				ButtonType joinBtn = new ButtonType("Join (Player 2)");
-				ButtonType localBtn = new ButtonType("Local Play");
-				alert.getButtonTypes().setAll(hostBtn, joinBtn, localBtn, ButtonType.CANCEL);
-				
-				Optional<ButtonType> result = alert.showAndWait();
-				if (result.isPresent() && result.get() != ButtonType.CANCEL) {
-					if (result.get() == hostBtn) {
-						Alert waiting = new Alert(AlertType.INFORMATION, "Waiting for Player 2 to join on port 12345...");
-						waiting.setTitle("Hosting Game");
-						waiting.setHeaderText("Server Started");
-						
-						// for now, built hardcoded muna yung ip address since same pcs lang
-						NetworkManager.startHost(12345, () -> {
-							waiting.setResult(ButtonType.OK);
-							waiting.close();
-							startGameScene();
-						});
-						waiting.showAndWait();
-					} else if (result.get() == joinBtn) {
-						Alert connecting = new Alert(AlertType.INFORMATION, "Connecting to localhost:12345...");
-						connecting.setTitle("Joining Game");
-						connecting.setHeaderText("Connecting...");
-						
-						NetworkManager.startClient("localhost", 12345, () -> {
-							connecting.setResult(ButtonType.OK);
-							connecting.close();
-							startGameScene();
-						}, () -> {
-							connecting.setResult(ButtonType.OK);
-							connecting.close();
-							Alert err = new Alert(AlertType.ERROR, "Failed to connect to host.");
-							err.showAndWait();
-						});
-						connecting.showAndWait();
-					} else {
-						NetworkManager.isMultiplayer = false;
-						startGameScene();
-					}
-				}
+				// set to false so that when we switch scene back to Menu, it doesn't overlap in playing the same music\
+				Menu.songPlaying = false; 
+				PlayLobby playLobby = new PlayLobby(stage);
+				stage.setScene(playLobby.getScene());
 			}
 		});
+		
 		btnGuide.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
 				// set to false so that when we switch scene back to Menu, it doesn't overlap in playing the same music\
@@ -185,6 +143,7 @@ public class Menu extends AnimationTimer {
 				stage.setScene(guide.getScene());
 			}
 		});
+		
 		btnAbout.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
 				// set to false so that when we switch scene back to Menu, it doesn't overlap in playing the same music\
@@ -208,17 +167,6 @@ public class Menu extends AnimationTimer {
 		NetworkManager.stage = stage;
 		
 		if(Menu.songPlaying) this.playMusic(menuSong); 
-	}
-	
-	private void startGameScene() {
-		// we set songPlaying to true so that when we switch back to Menu, we play the song
-		if(Menu.songPlaying == false) Menu.songPlaying = true;
-		
-		// stop the song so we can play our own song for gametimer and gameover
-		Menu.mediaPlayer.stop(); 
-		
-		Select select = new Select(stage);
-		stage.setScene(select.getScene());
 	}
 
 	public void setStage(Stage stage) {	
@@ -248,7 +196,7 @@ public class Menu extends AnimationTimer {
 		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
 		Menu.mediaPlayer = new MediaPlayer(music);
     	Menu.mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-    	Menu.mediaPlayer.play();    	
+//    	Menu.mediaPlayer.play();    	
     }
 
 	public static void animateBtn(Button btnBack) {

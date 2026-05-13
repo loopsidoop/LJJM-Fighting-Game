@@ -71,6 +71,7 @@ public class Player  implements Runnable {
 	private String character;
 
 	private int whichPlayer;
+	private boolean facingRight;
 
 	private long startAttackTime = 0;
 
@@ -79,6 +80,11 @@ public class Player  implements Runnable {
 	private int winRounds = 0;
 
 	private long lastFrameTime;
+
+	// Cooldown timer for blocking
+	private static final long BLOCK_COOLDOWN_NS = 500_000_000L; // 1.5 seconds
+	private long lastBlockEndTime = 0;
+	private boolean blockKeyHeld = false;
 
 	// for the run thread, we stop the thread is this is false
 	private static volatile boolean running = true; 
@@ -89,6 +95,7 @@ public class Player  implements Runnable {
 		this.y = y;
 		this.character = character;
 		this.whichPlayer = isPlayer1; // 1 for player one, 2 for player 2
+		this.facingRight = (this.whichPlayer == 1 || this.whichPlayer == 3);
 
 		// character select, load necessary spritesheets
 		if(character == "boxer") {
@@ -153,6 +160,11 @@ public class Player  implements Runnable {
 
 	// UPDATING HIT BOX
 	public void updateHitBox() {
+		if (isDeath) {
+			playerHitBox = null;
+			return;
+		}
+
 		// default character hitbox, regardless if boxer or knight
 		// the distance of the hitbox from the actual frame
 		int player_x_frame_dist_left = (int) this.x + 144; // looking to the left
@@ -164,7 +176,7 @@ public class Player  implements Runnable {
 		int player_y_hitbox_size = 240;
 
 		if(character == "boxer") {
-			if(whichPlayer == 1) { // player One (looking right)
+			if(facingRight) { // player One/Three (looking right)
 				if(isHeavy) {
 					if(frameIndex >=7 && frameIndex <= 9) {
 						player_x_frame_dist_right += 104;
@@ -177,7 +189,7 @@ public class Player  implements Runnable {
 				}
 				playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 			}
-			else if(whichPlayer == 2) { // player Two (looking left)
+			else if(!facingRight) { // player Two/Four (looking left)
 				if(isHeavy) {
 					if(frameIndex >=7 && frameIndex <= 9) {
 						player_x_frame_dist_left -= 144;
@@ -192,7 +204,7 @@ public class Player  implements Runnable {
 			}
 		}
 		else {
-			if(whichPlayer == 1) { // player One (looking right)
+			if(facingRight) { // player One/Three (looking right)
 				if(isBasic) {
 					if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
 						player_x_frame_dist_right += 104;
@@ -209,7 +221,7 @@ public class Player  implements Runnable {
 				}
 				playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 			}
-			else if(whichPlayer == 2) { // player Two (looking left)
+			else if(!facingRight) { // player Two/Four (looking left)
 				//				gc.strokeRect(playerTwo.getX()+144, playerTwo.getY()+80, 136, 240); // player model
 				if(isBasic) {
 					if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
@@ -233,6 +245,11 @@ public class Player  implements Runnable {
 
 	// UPDATING ATTACK BOX
 	public void updateAttackBox() {
+		if (isDeath) {
+			this.playerAttackBox = null;
+			return;
+		}
+
 		int basicAttkXFrameDistRight = (int) this.x;
 		int basicAttkXFrameDistLeft = (int) this.x;
 		int basicAttkYFrameDist = (int) this.y;
@@ -242,7 +259,7 @@ public class Player  implements Runnable {
 
 		this.playerAttackBox = new Rectangle2D(0,0,0,0); // initialize it at nothing
 		if(this.character == "boxer") {
-			if (whichPlayer == 1 && !isHurt && !isBlock) { // looking right
+			if ((facingRight) && !isHurt && !isBlock) { // looking right
 				if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
 					basicAttkXFrameDistRight += 240;
 					basicAttkYFrameDist += 168;
@@ -261,7 +278,7 @@ public class Player  implements Runnable {
 						basicAttkXSize,
 						basicAttkYSize);
 			}
-			else if (whichPlayer == 2  && !isHurt && !isBlock) { // looking left
+			else if ((!facingRight)  && !isHurt && !isBlock) { // looking left
 				if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
 					basicAttkXFrameDistLeft += 40;
 					basicAttkYFrameDist += 168;
@@ -283,7 +300,7 @@ public class Player  implements Runnable {
 			}        	
 		}
 		else { // knight
-			if (whichPlayer == 1 && !isHurt && !isBlock) { // looking right
+			if ((facingRight) && !isHurt && !isBlock) { // looking right
 				if((frameIndex == 7 || frameIndex == 8 || frameIndex == 9) && isBasic) {
 					basicAttkXFrameDistRight += 232;
 					basicAttkYFrameDist += 192;
@@ -302,7 +319,7 @@ public class Player  implements Runnable {
 						basicAttkXSize,
 						basicAttkYSize);
 			}
-			else if (whichPlayer == 2  && !isHurt && !isBlock) { // looking left
+			else if ((!facingRight)  && !isHurt && !isBlock) { // looking left
 				if((frameIndex == 7 || frameIndex == 8 || frameIndex == 9) && isBasic) {
 					basicAttkXFrameDistLeft -= 48;
 					basicAttkYFrameDist += 192;
@@ -343,20 +360,20 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = true;
-			if(whichPlayer == 1) { // player 1
-				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
-					canBasic = true; // you can do another basic attack
+			if(whichPlayer == 1 || whichPlayer == 3) { // player 1/3
+				if(!GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_BASIC : KeyBinds.P3_BASIC)) {
+					canBasic = true; 
 				}
-				if(!GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
-					canHeavy = true; // you can do another heavy attack
+				if(!GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_HEAVY : KeyBinds.P3_HEAVY)) {
+					canHeavy = true; 
 				}
 			}
-			else if(whichPlayer == 2){ // player 2
-				if(!GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
-					canBasic = true; // you can do another basic attack
+			else if(whichPlayer == 2 || whichPlayer == 4){ // player 2/4
+				if(!GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_BASIC : KeyBinds.P4_BASIC)) {
+					canBasic = true; 
 				}
-				if(!GameTimer.activeKeys.contains(KeyBinds.P2_HEAVY)) {
-					canHeavy = true; // you can do another heavy attack
+				if(!GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_HEAVY : KeyBinds.P4_HEAVY)) {
+					canHeavy = true; 
 				}
 			}
 		}
@@ -366,52 +383,42 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			canBasic = true;
 			canHeavy = true;
-			if(whichPlayer == 1) {
-				canBlock = true;
-			}
-			else {
-				canBlock = false;
-			}
-			state = State.WALK_LEFT;
-			x -= dist;
+			canBlock = facingRight; // from original logic
+			this.state = State.WALK_LEFT;
+			this.facingRight = false;
+			this.x -= dist;
 		}
-
 	}
 
 	public void moveRight(int dist) {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			canBasic = true;
 			canHeavy = true;
-			if(whichPlayer == 2) {
-				canBlock = true;
-			}
-			else {
-				canBlock = false;
-			}
-			state = State.WALK_RIGHT;
-			x += dist;
+			canBlock = !facingRight; // from original logic
+			this.state = State.WALK_RIGHT;
+			this.facingRight = true;
+			this.x += dist;
 		}
-
 	}
 
 	public void dashRight() {
 		if(!isBlock && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
-			isDash = true;
-			frameIndex = 0;
-			state = State.DASH_RIGHT;
-			x += GameTimer.dash_dist;
+			this.state = State.DASH_RIGHT;
+			this.facingRight = true;
+			this.isDash = true;
+			this.frameIndex = 0;
+			this.x += GameTimer.dash_dist;
 		}
-
 	}
 
 	public void dashLeft() {
-		if(!isBlock  && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
-			isDash = true;
-			frameIndex = 0;
-			state = State.DASH_LEFT;
-			x -= GameTimer.dash_dist;
+		if(!isBlock && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
+			this.state = State.DASH_LEFT;
+			this.facingRight = false;
+			this.isDash = true;
+			this.frameIndex = 0;
+			this.x -= GameTimer.dash_dist;
 		}
-
 	}
 
 	public void basicAttk() {
@@ -434,28 +441,49 @@ public class Player  implements Runnable {
 		}
 	}
 
-	public void hurt(int damageType) {
+	public void hurt(int damageType, boolean attackerIsOnLeft) {
 		if(!isHurt && !isDeath) { // you cant be chain hurt yeah gets
-			// dont forget minus something sa lives
-
 			// we reset the basic and heavy conditions
 			isBasic = false;
 			canBasic = true;
 			isHeavy = false;
 			canHeavy = true;
+			isDash = false;
+			isBlock = false;
 
 			frameIndex = 0;
 			isHurt = true;
-
 			state = State.HURT;
 
 			this.lives -= damageType;
+			this.facingRight = !attackerIsOnLeft; // force face attacker
+			
+			if (this.lives <= 0) {
+			    this.death();
+			}
+		}
+	}
+
+	public void clientHurt() {
+		if (!isHurt && !isDeath) {
+			isBasic = false;
+			canBasic = true;
+			isHeavy = false;
+			canHeavy = true;
+			isDash = false;
+			isBlock = false;
+
+			frameIndex = 0;
+			isHurt = true;
+			state = State.HURT;
 		}
 	}
 
 	public void block() {
-		if(canBlock && !isBlock) {
+		long now = System.nanoTime();
+		if(canBlock && !isBlock && !blockKeyHeld && (now - lastBlockEndTime >= BLOCK_COOLDOWN_NS)) {
 			isBlock = true;
+			blockKeyHeld = true;
 
 			isHurt = false;
 
@@ -468,6 +496,11 @@ public class Player  implements Runnable {
 			state = State.BLOCK;
 		}
 
+	}
+
+	public void releaseBlockKey() {
+		// to avoid block spamming
+		this.blockKeyHeld = false;
 	}
 
 	public void win() {
@@ -514,14 +547,14 @@ public class Player  implements Runnable {
 		} 
 		else { // basic animation is finished
 			isBasic = false; 
-			if(whichPlayer == 1) { // player one
-				if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
+			if(whichPlayer == 1 || whichPlayer == 3) { // player one/three
+				if(GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_BASIC : KeyBinds.P3_BASIC)) {
 					canBasic = false;
 				}
 				else canBasic = true;
 			}
-			if(whichPlayer == 2) { // player 2
-				if(GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
+			if(whichPlayer == 2 || whichPlayer == 4) { // player 2/4
+				if(GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_BASIC : KeyBinds.P4_BASIC)) {
 					canBasic = false;
 				}
 				else canBasic = true;
@@ -535,14 +568,14 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHeavy = false; 
-			if(whichPlayer == 1) { // player 1
-				if(GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
+			if(whichPlayer == 1 || whichPlayer == 3) { // player 1/3
+				if(GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_HEAVY : KeyBinds.P3_HEAVY)) {
 					canHeavy = false;
 				}
 				else canHeavy = true;
 			}
-			if(whichPlayer == 2) { // player 2
-				if(GameTimer.activeKeys.contains(KeyBinds.P2_HEAVY)) {
+			if(whichPlayer == 2 || whichPlayer == 4) { // player 2/4
+				if(GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_HEAVY : KeyBinds.P4_HEAVY)) {
 					canHeavy = false;
 				}
 				else canHeavy = true;
@@ -553,21 +586,22 @@ public class Player  implements Runnable {
 	public void hurtAnimation(SpriteSheet sheet) {
 		if (frameIndex+1 < sheet.getFrameCount()) {
 			frameIndex++;
-			if(whichPlayer == 1) {
-				if(playerHitBox.getMinX() < 0) {
-					this.x -= 0;
-				}
-				else {
+			if (!NetworkManager.isMultiplayer || NetworkManager.isHost) {
+				// facingRight means attacker was on the left, so we knock to the right
+				if(facingRight) {
 					this.x -= 15;
-				}
-
-			}
-			else {
-				if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
-					this.x += 0;
+					this.updateHitBox();
+					if(playerHitBox != null && playerHitBox.getMinX() < 0) {
+						this.x += (0 - playerHitBox.getMinX());
+					}
 				}
 				else {
+					// facingLeft means attacker was on the right, so we knock to the left
 					this.x += 15;
+					this.updateHitBox();
+					if(playerHitBox != null && playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+						this.x -= (playerHitBox.getMaxX() - Menu.WINDOW_WIDTH);
+					}
 				}
 			}
 		} 
@@ -579,28 +613,11 @@ public class Player  implements Runnable {
 	public void blockAnimation(SpriteSheet sheet) {
 		if (frameIndex+1 < sheet.getFrameCount()) {
 			frameIndex++;
-			if(whichPlayer == 1) {
-				if(playerHitBox.getMinX() < 0) {
-					this.x -= 0;
-				}
-				else {
-					this.x -= 3;
-				}
-
-			}
-			else {
-				if(playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
-					this.x += 0;
-				}
-				else {
-					this.x += 3;
-				}
-
-			}
 		} 
-		else { // heavy animation is finished
+		else { // animation is finished
 			isBlock = false; 
-
+			lastBlockEndTime = System.nanoTime();
+			this.idle();
 		}
 	}
 
@@ -608,7 +625,7 @@ public class Player  implements Runnable {
 		if (frameIndex+1 < sheet.getFrameCount()) {
 			frameIndex++;
 		} 
-		else { // heavy animation is finished
+		else { // animation is finished
 			isDash = false; 
 		}
 	}
@@ -639,9 +656,9 @@ public class Player  implements Runnable {
 				deathFrames ++;
 			}
 		} 
-		else { // heavy animation is finished
-			isDeath = false;
+		else { // death animation is finished
 			finishedDeath = true;
+			// isDeath remains true so they do not resurrect
 		}
 	}
 
@@ -694,13 +711,13 @@ public class Player  implements Runnable {
 
 		if(this.character == "boxer") {
 			// adjust the heavy animation
-			if(whichPlayer == 1 && state == State.HEAVY) {
+			if((facingRight) && state == State.HEAVY) {
 				drawX = x - 48;
 			}
 
-			// we flip the image if you're player two
-			if (whichPlayer == 2 && state != State.WALK_LEFT && state != State.WALK_RIGHT
-					&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2
+			// we flip the image if you're player two/four
+			if ((!facingRight) && state != State.WALK_LEFT && state != State.WALK_RIGHT
+					&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2/4
 				// adjust heavy animation
 				if(state == State.HEAVY) {
 					scaleX = -1; 
@@ -717,16 +734,16 @@ public class Player  implements Runnable {
 
 			// FOR PLAYER 1
 			// adjust basic animation
-			if(whichPlayer == 1 && state == State.BASIC) {
+			if((facingRight) && state == State.BASIC) {
 				drawX = x - 64;
 			}
-			if(whichPlayer == 1 && state == State.HEAVY) {
+			if((facingRight) && state == State.HEAVY) {
 				drawX = x - 40;
 			}
 
-			// FOR PLAYER 2
-			if (whichPlayer == 2 && state != State.WALK_LEFT && state != State.WALK_RIGHT
-					&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2
+			// FOR PLAYER 2/4
+			if ((!facingRight) && state != State.WALK_LEFT && state != State.WALK_RIGHT
+					&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2/4
 				// adjust basic animation
 				if(state == State.BASIC) {
 					scaleX = -1; 
@@ -820,6 +837,10 @@ public class Player  implements Runnable {
 	public double getY() {
 		return this.y;
 	}
+	
+	public void setY(int dist) {
+	    this.y = dist;
+	}
 
 	public int getFrameIndex() {
 		return this.frameIndex;
@@ -899,6 +920,10 @@ public class Player  implements Runnable {
 
 	public void setLives(int d) {
 		this.lives += d; 
+	}
+
+	public void setLivesExact(int d) {
+		this.lives = d;
 	}
 
 	public int getWinRounds() {

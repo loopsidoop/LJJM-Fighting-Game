@@ -3,3 +3,5 @@
 /Player$State.class
 /Player.class
 /NetworkManager.class
+/MultiplayerInputManager.class
+/NetworkManager$ClientConnection.class

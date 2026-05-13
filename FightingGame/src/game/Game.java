@@ -15,12 +15,14 @@ public class Game {
 	private Scene scene;
 	private Canvas canvas;
 	private Group root;
-	private String p1, p2, bg;
+	private String p1, p2, p3, p4, bg;
 	private MediaPlayer mediaPlayer;
 	
-	public Game(Stage stage, String p1, String p2, String bg, MediaPlayer mediaPlayer) {
+	public Game(Stage stage, String p1, String p2, String p3, String p4, String bg, MediaPlayer mediaPlayer) {
 		this.p1 = p1;
 		this.p2 = p2;
+		this.p3 = p3;
+		this.p4 = p4;
 		this.bg = bg;
 		
 		this.mediaPlayer = mediaPlayer;
@@ -38,7 +40,7 @@ public class Game {
 		GraphicsContext gc = this.canvas.getGraphicsContext2D();
 
         // set the gameTimer stage
-        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.bg, true, mediaPlayer);
+        GameTimer gameTimer = new GameTimer(gc, this.scene, this.stage, this.p1, this.p2, this.p3, this.p4, this.bg, true, mediaPlayer);
         gameTimer.start();		// This starts the gameTimer. Once started, handle() is called in every frame.
     
         // start the threads

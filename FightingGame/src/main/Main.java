@@ -30,4 +30,11 @@ public class Main extends Application {
         Menu menu = new Menu(stage, false);
         menu.setStage(stage);
     }	
+
+    @Override
+    public void stop() throws Exception {
+        game.NetworkManager.shutdown();
+        super.stop();
+        System.exit(0);
+    }
 }
