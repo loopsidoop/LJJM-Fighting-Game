@@ -29,12 +29,8 @@ public class Select extends AnimationTimer{
 
 	private int frameIndex = 0;
 	private int frameIndexp2 = 0;
-	private int frameIndexp3 = 0;
-	private int frameIndexp4 = 0;
 	private long lastUpdateTime = 0;
 	private long lastUpdateTimep2 = 0;
-	private long lastUpdateTimep3 = 0;
-	private long lastUpdateTimep4 = 0;
 	private long lastFrameTime = 0;
 	private static final long FRAME_DURATION = 1000 / 24;
 
@@ -47,50 +43,27 @@ public class Select extends AnimationTimer{
 	private Image bgImg = charSelectBgImg;	
 	
 	// spawn positions (1280 total width)
-	private int p1SelectionX = 50; 
-	private int p2SelectionX = 350; 
-	private int p3SelectionX = 650;
-	private int p4SelectionX = 950;
+	private int p1SelectionX = 250; 
+	private int p2SelectionX = 650; 
 	private int selectionY = 300;
 	private String p1Character = "boxer"; 
 	private String p2Character = "boxer"; 
-	private String p3Character = "boxer"; 
-	private String p4Character = "boxer"; 
 	private boolean p1HasSelected = false;
 	private boolean p2HasSelected = false;
-	private boolean p3HasSelected = false;
-	private boolean p4HasSelected = false;
 	
 	private final int SPRITESHEET_TOTAL_FRAMES = 14;
 	
 	// sprite sheets
-	private SpriteSheet boxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
+	private SpriteSheet boxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);;
 	private SpriteSheet boxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
-	private SpriteSheet boxerIdleP3 = new SpriteSheet(p3SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP3 = new SpriteSheet(p3SelectionX, selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP3 = new SpriteSheet(p3SelectionX, selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
-	private SpriteSheet boxerIdleP4 = new SpriteSheet(p4SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
-	private SpriteSheet knightIdleP4 = new SpriteSheet(p4SelectionX, selectionY,"/resources/images/spritesheets/KnightIdle.png", 14, 384, 384);
-	private SpriteSheet ninjaIdleP4 = new SpriteSheet(p4SelectionX, selectionY,"/resources/images/spritesheets/NinjaIdleLock.png", 14, 384, 384);
 	
 	private SpriteSheet boxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
 	private SpriteSheet boxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
-	private SpriteSheet boxerSelectedP3 = new SpriteSheet(p3SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP3 = new SpriteSheet(p3SelectionX, selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
-	private SpriteSheet boxerSelectedP4 = new SpriteSheet(p4SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet knightSelectedP4 = new SpriteSheet(p4SelectionX, selectionY,"/resources/images/spritesheets/KnightWin.png", 12, 384, 384);
 	
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);
 	
 	private Image leftImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
 	private Image rightImg = new Image(getClass().getResource("/resources/images/ui/buttons/rightBtn.png").toExternalForm());
-	private Image startImg = new Image(getClass().getResource("/resources/images/ui/buttons/startBtn.png").toExternalForm());
 	
 	private boolean havePlayersSelected = false;
 	private boolean doneWithCharSelect = false;
@@ -99,8 +72,6 @@ public class Select extends AnimationTimer{
 	
 	private boolean p1ReadyToStart = false;
 	private boolean p2ReadyToStart = false;
-	private boolean p3ReadyToStart = false;
-	private boolean p4ReadyToStart = false;
 	
 	private Media music;
 	private MediaPlayer mediaPlayer;
@@ -145,24 +116,26 @@ public class Select extends AnimationTimer{
 	private void handleKeyPress(KeyCode key) {
 		if (!havePlayersSelected) {			
 			// player 1
-			if (key == KeyCode.A && !p1HasSelected) { cycleCharacterLeft(1); } 
-			else if (key == KeyCode.D && !p1HasSelected) { cycleCharacterRight(1); } 
-			else if (key == KeyCode.F && !p1Character.equals("ninja") && !p1HasSelected) { p1HasSelected = true; frameIndex = 0; }
+			if (key == KeyCode.A && !p1HasSelected) { 
+				cycleCharacterLeft(1); 
+			} 
+			else if (key == KeyCode.D && !p1HasSelected) { 
+				cycleCharacterRight(1); 
+			} 
+			else if (key == KeyCode.F && !p1HasSelected) { 
+				p1HasSelected = true; frameIndex = 0; 
+			}
 			
 			// player 2
-			if (key == KeyCode.LEFT && !p2HasSelected) { cycleCharacterLeft(2); } 
-			else if (key == KeyCode.RIGHT && !p2HasSelected) { cycleCharacterRight(2); } 
-			else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja") && !p2HasSelected) { p2HasSelected = true; frameIndexp2 = 0; }
-			
-			// player 3 (J, L, I)
-			if (key == KeyCode.J && !p3HasSelected) { cycleCharacterLeft(3); } 
-			else if (key == KeyCode.L && !p3HasSelected) { cycleCharacterRight(3); } 
-			else if (key == KeyCode.I && !p3Character.equals("ninja") && !p3HasSelected) { p3HasSelected = true; frameIndexp3 = 0; }
-			
-			// player 4 (NUMPAD4, NUMPAD6, NUMPAD7)
-			if (key == KeyCode.NUMPAD4 && !p4HasSelected) { cycleCharacterLeft(4); } 
-			else if (key == KeyCode.NUMPAD6 && !p4HasSelected) { cycleCharacterRight(4); } 
-			else if (key == KeyCode.NUMPAD7 && !p4Character.equals("ninja") && !p4HasSelected) { p4HasSelected = true; frameIndexp4 = 0; }
+			if (key == KeyCode.LEFT && !p2HasSelected) { 
+				cycleCharacterLeft(2); 
+			} 
+			else if (key == KeyCode.RIGHT && !p2HasSelected) { 
+				cycleCharacterRight(2); 
+			} 
+			else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja") && !p2HasSelected) { 
+				p2HasSelected = true; frameIndexp2 = 0; 
+			}
 		} 
 	}
 	
@@ -170,40 +143,30 @@ public class Select extends AnimationTimer{
 	    String curr = "";
 	    if(playerNum == 1) curr = p1Character;
 	    if(playerNum == 2) curr = p2Character;
-	    if(playerNum == 3) curr = p3Character;
-	    if(playerNum == 4) curr = p4Character;
 	    
 	    String next = "boxer";
-        switch (curr) {
-            case "boxer": next = "knight"; break;
-            case "knight": next = "ninja"; break;
-            case "ninja": next = "boxer"; break;
-        }
+//        switch (curr) {
+//            case "ninja": next = "boxer"; break;
+//        }
         
         if(playerNum == 1) p1Character = next;
 	    if(playerNum == 2) p2Character = next;
-	    if(playerNum == 3) p3Character = next;
-	    if(playerNum == 4) p4Character = next;
     }
 	
 	private void cycleCharacterRight(int playerNum) {
         String curr = "";
 	    if(playerNum == 1) curr = p1Character;
 	    if(playerNum == 2) curr = p2Character;
-	    if(playerNum == 3) curr = p3Character;
-	    if(playerNum == 4) curr = p4Character;
 	    
 	    String next = "boxer";
-        switch (curr) {
-            case "boxer": next = "ninja"; break;
-            case "ninja": next = "knight"; break;
-            case "knight": next = "boxer"; break;
-        }
+//        switch (curr) {
+//            case "boxer": next = "ninja"; break;
+//            case "ninja": next = "knight"; break;
+//            case "knight": next = "boxer"; break;
+//        }
         
         if(playerNum == 1) p1Character = next;
 	    if(playerNum == 2) p2Character = next;
-	    if(playerNum == 3) p3Character = next;
-	    if(playerNum == 4) p4Character = next;
     }
 	
 	private void cycleBGLeft() {
@@ -234,12 +197,6 @@ public class Select extends AnimationTimer{
 		// p2
 		if (!p2HasSelected) { if (now - lastUpdateTimep2 > FRAME_DURATION) { frameIndexp2 = (frameIndexp2 + 1) % SPRITESHEET_TOTAL_FRAMES; lastUpdateTimep2 = now; } } 
 		else { if (now - lastUpdateTimep2 > FRAME_DURATION && frameIndexp2 < 11) { frameIndexp2++; lastUpdateTimep2 = now; } }
-		// p3
-		if (!p3HasSelected) { if (now - lastUpdateTimep3 > FRAME_DURATION) { frameIndexp3 = (frameIndexp3 + 1) % SPRITESHEET_TOTAL_FRAMES; lastUpdateTimep3 = now; } } 
-		else { if (now - lastUpdateTimep3 > FRAME_DURATION && frameIndexp3 < 11) { frameIndexp3++; lastUpdateTimep3 = now; } }
-		// p4
-		if (!p4HasSelected) { if (now - lastUpdateTimep4 > FRAME_DURATION) { frameIndexp4 = (frameIndexp4 + 1) % SPRITESHEET_TOTAL_FRAMES; lastUpdateTimep4 = now; } } 
-		else { if (now - lastUpdateTimep4 > FRAME_DURATION && frameIndexp4 < 11) { frameIndexp4++; lastUpdateTimep4 = now; } }
 	}
 
 	private void render() {
@@ -251,20 +208,14 @@ public class Select extends AnimationTimer{
 
 		SpriteSheet p1Sheet = getCurrentSheet(1, p1Character);
 		SpriteSheet p2Sheet = getCurrentSheet(2, p2Character);
-		SpriteSheet p3Sheet = getCurrentSheet(3, p3Character);
-		SpriteSheet p4Sheet = getCurrentSheet(4, p4Character);
 		
 		gc.drawImage(p1Sheet.getImage(), frameIndex * p1Sheet.getFrameWidth(), 0, p1Sheet.getFrameWidth(), p1Sheet.getFrameHeight(), p1SelectionX, selectionY, p1Sheet.getFrameWidth(), p1Sheet.getFrameHeight());
 		gc.drawImage(p2Sheet.getImage(), frameIndexp2 * p2Sheet.getFrameWidth(), 0, p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight(), p2SelectionX, selectionY, p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight());
-		gc.drawImage(p3Sheet.getImage(), frameIndexp3 * p3Sheet.getFrameWidth(), 0, p3Sheet.getFrameWidth(), p3Sheet.getFrameHeight(), p3SelectionX, selectionY, p3Sheet.getFrameWidth(), p3Sheet.getFrameHeight());
-		gc.drawImage(p4Sheet.getImage(), frameIndexp4 * p4Sheet.getFrameWidth(), 0, p4Sheet.getFrameWidth(), p4Sheet.getFrameHeight(), p4SelectionX, selectionY, p4Sheet.getFrameWidth(), p4Sheet.getFrameHeight());
 		
 	    if (p1HasSelected) gc.fillText("P1: " + p1Character, p1SelectionX + 50, selectionY + 50);
 	    if (p2HasSelected) gc.fillText("P2: " + p2Character, p2SelectionX + 50, selectionY + 50);
-	    if (p3HasSelected) gc.fillText("P3: " + p3Character, p3SelectionX + 50, selectionY + 50);
-	    if (p4HasSelected) gc.fillText("P4: " + p4Character, p4SelectionX + 50, selectionY + 50);
 	    
-	    if (p1HasSelected && p2HasSelected && p3HasSelected && p4HasSelected && !isBgButtonAdded) {
+	    if (p1HasSelected && p2HasSelected && !isBgButtonAdded) {
 	        havePlayersSelected = true;
 	        addBgBtns();
 	        isBgButtonAdded = true;
@@ -299,16 +250,6 @@ public class Select extends AnimationTimer{
 		p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
 		StackPane.setAlignment(p2ReadyLabel, Pos.CENTER_LEFT);
 		p2ReadyLabel.setTranslateX(p2SelectionX + 50); p2ReadyLabel.setTranslateY(150);
-		
-		javafx.scene.control.Label p3ReadyLabel = new javafx.scene.control.Label("P3: Not Ready");
-		p3ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
-		StackPane.setAlignment(p3ReadyLabel, Pos.CENTER_LEFT);
-		p3ReadyLabel.setTranslateX(p3SelectionX + 50); p3ReadyLabel.setTranslateY(150);
-		
-		javafx.scene.control.Label p4ReadyLabel = new javafx.scene.control.Label("P4: Not Ready");
-		p4ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
-		StackPane.setAlignment(p4ReadyLabel, Pos.CENTER_LEFT);
-		p4ReadyLabel.setTranslateX(p4SelectionX + 50); p4ReadyLabel.setTranslateY(150);
 
 		if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isHost) {
 			btnLeft.setDisable(true);
@@ -343,16 +284,12 @@ public class Select extends AnimationTimer{
 					// Update local label
 					if(game.NetworkManager.localPlayerId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 					if(game.NetworkManager.localPlayerId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-					if(game.NetworkManager.localPlayerId == 3) { p3ReadyToStart = true; p3ReadyLabel.setText("P3: READY"); p3ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-					if(game.NetworkManager.localPlayerId == 4) { p4ReadyToStart = true; p4ReadyLabel.setText("P4: READY"); p4ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 					
 					if (game.NetworkManager.isHost) checkStartGame();
 				} else {
-					p1ReadyToStart = true; p2ReadyToStart = true; p3ReadyToStart = true; p4ReadyToStart = true;
+					p1ReadyToStart = true; p2ReadyToStart = true;
 					p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
 					p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
-					p3ReadyLabel.setText("P3: READY"); p3ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
-					p4ReadyLabel.setText("P4: READY"); p4ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
 					checkStartGame();
 				}
 			}
@@ -371,26 +308,24 @@ public class Select extends AnimationTimer{
 
 		game.NetworkManager.onClientReady = (rId) -> {
 		    if (rId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-		    if (rId == 3) { p3ReadyToStart = true; p3ReadyLabel.setText("P3: READY"); p3ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-		    if (rId == 4) { p4ReadyToStart = true; p4ReadyLabel.setText("P4: READY"); p4ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 		    if (rId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
   			if(game.NetworkManager.isHost) checkStartGame();
   		};
 
 		game.NetworkManager.onStartGame = () -> {
-			Game gameObj = new Game(stage, p1Character, p2Character, p3Character, p4Character, background, mediaPlayer);
+			Game gameObj = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 			stage.setScene(gameObj.getScene());
 		};
 
-		this.root.getChildren().addAll(btnLeft, btnRight, btnReady, p1ReadyLabel, p2ReadyLabel, p3ReadyLabel, p4ReadyLabel);
+		this.root.getChildren().addAll(btnLeft, btnRight, btnReady, p1ReadyLabel, p2ReadyLabel);
 	}
 
 	private void checkStartGame() {
-		if (p1ReadyToStart && p2ReadyToStart && p3ReadyToStart && p4ReadyToStart) {
+		if (p1ReadyToStart && p2ReadyToStart) {
 			if (game.NetworkManager.isMultiplayer && game.NetworkManager.isHost) {
 				game.NetworkManager.sendStartGame();
 			}
-			Game gameObj = new Game(stage, p1Character, p2Character, p3Character, p4Character, background, mediaPlayer);
+			Game gameObj = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 			stage.setScene(gameObj.getScene());
 		}
 	}
@@ -399,28 +334,23 @@ public class Select extends AnimationTimer{
 	    boolean hasSel = false;
 	    if(p==1) hasSel = p1HasSelected;
 	    if(p==2) hasSel = p2HasSelected;
-	    if(p==3) hasSel = p3HasSelected;
-	    if(p==4) hasSel = p4HasSelected;
 	    
 		if (!hasSel) {
 			switch (character) {
-			case "boxer": return p==1?boxerIdleP1 : p==2?boxerIdleP2 : p==3?boxerIdleP3 : boxerIdleP4;
-			case "knight": return p==1?knightIdleP1 : p==2?knightIdleP2 : p==3?knightIdleP3 : knightIdleP4;
-			case "ninja": return p==1?ninjaIdleP1 : p==2?ninjaIdleP2 : p==3?ninjaIdleP3 : ninjaIdleP4;
-			default: return p==1?boxerIdleP1 : p==2?boxerIdleP2 : p==3?boxerIdleP3 : boxerIdleP4;
+			case "boxer": return p==1?boxerIdleP1 : boxerIdleP2;
+			default: return p==1?boxerIdleP1 : boxerIdleP2;
 			}
 		} else {
 			switch (character) {
-			case "boxer": return p==1?boxerSelectedP1 : p==2?boxerSelectedP2 : p==3?boxerSelectedP3 : boxerSelectedP4;
-			case "knight": return p==1?knightSelectedP1 : p==2?knightSelectedP2 : p==3?knightSelectedP3 : knightSelectedP4;
-			default: return p==1?boxerIdleP1 : p==2?boxerIdleP2 : p==3?boxerIdleP3 : boxerIdleP4;
+			case "boxer": return p==1?boxerSelectedP1 : boxerSelectedP2;
+			default: return p==1?boxerIdleP1 : boxerIdleP2;
 			}
 		}
 	}
 
 	@Override
 	public void handle(long now) {
-		if (p1HasSelected && p2HasSelected && p3HasSelected && p4HasSelected) {
+		if (p1HasSelected && p2HasSelected) {
 			havePlayersSelected = true;
 			if (!doneWithCharSelect) {
 	            background = "mountain";

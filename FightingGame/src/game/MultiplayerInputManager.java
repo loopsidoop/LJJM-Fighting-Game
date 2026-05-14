@@ -44,23 +44,7 @@ public class MultiplayerInputManager {
         p2Map.put(KeyCode.H, KeyBinds.P2_BLOCK);
         playerKeyMappings.put(2, p2Map);
         
-        // player 3 mapping (WASD/FGH -> Player 3 Keys)
-        Map<KeyCode, KeyCode> p3Map = new HashMap<>();
-        p3Map.put(KeyCode.A, KeyBinds.P3_MOVE_LEFT);
-        p3Map.put(KeyCode.D, KeyBinds.P3_MOVE_RIGHT);
-        p3Map.put(KeyCode.F, KeyBinds.P3_BASIC);
-        p3Map.put(KeyCode.G, KeyBinds.P3_HEAVY);
-        p3Map.put(KeyCode.H, KeyBinds.P3_BLOCK);
-        playerKeyMappings.put(3, p3Map);
 
-        // player 4 mapping (WASD/FGH -> Player 4 Keys)
-        Map<KeyCode, KeyCode> p4Map = new HashMap<>();
-        p4Map.put(KeyCode.A, KeyBinds.P4_MOVE_LEFT);
-        p4Map.put(KeyCode.D, KeyBinds.P4_MOVE_RIGHT);
-        p4Map.put(KeyCode.F, KeyBinds.P4_BASIC);
-        p4Map.put(KeyCode.G, KeyBinds.P4_HEAVY);
-        p4Map.put(KeyCode.H, KeyBinds.P4_BLOCK);
-        playerKeyMappings.put(4, p4Map);
     }
     
     public KeyCode translateLocalKey(KeyCode input) {

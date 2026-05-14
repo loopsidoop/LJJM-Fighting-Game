@@ -53,7 +53,7 @@ public class NetworkManager {
             this.playerId = playerId;
         }
     }
-    public static List<ClientConnection> clients = new ArrayList<>();
+    public static ClientConnection connectedClient;
     private static ServerSocket serverSocket;
     
     // Client variables
@@ -76,7 +76,7 @@ public class NetworkManager {
         isHost = true;
         isBroadcasting = true;
         localPlayerId = 1;
-        clients.clear();
+        connectedClient = null;
 
         // opens a UDP port, will be used in the HOST broadcasting some stuff
         try {
@@ -122,46 +122,38 @@ public class NetworkManager {
                 serverSocket.setReuseAddress(true);
                 serverSocket.bind(new java.net.InetSocketAddress(port));
                 // first client join has player id 2
-                int nextPlayerId = 2;
-                while (clients.size() < 3) { // Wait for 3 clients for a 4-player game
-                	// pause this thread until a client joins
-                    Socket client = serverSocket.accept();
-                    // create a client object using the client socket and its id
-                    ClientConnection conn = new ClientConnection(client, nextPlayerId++);
-                    // attach the output streams so the socket
-                    conn.out = new ObjectOutputStream(client.getOutputStream());
-                    // ensures the headers are sent immediately
-                    conn.out.flush();
-                    // attach the input streams so the socket
-                    conn.in = new ObjectInputStream(client.getInputStream());
-                    
-                    // host sends PACKET_JOIN_ACCEPT = 5 to client to tell
-                    // the connection is secured
-                    conn.out.writeByte(PACKET_JOIN_ACCEPT);
-                    // host sends the client their id
-                    conn.out.writeInt(conn.playerId);
-                    conn.out.flush();
-                    
-                    // save the new client in the clients array
-                    clients.add(conn);
-                    
-                    // start a new thread that listens to whatever the new client says
-                    startHostClientListener(conn);
+                // pause this thread until a client joins
+                Socket client = serverSocket.accept();
+                // create a client object using the client socket and its id
+                ClientConnection conn = new ClientConnection(client, 2);
+                // attach the output streams so the socket
+                conn.out = new ObjectOutputStream(client.getOutputStream());
+                // ensures the headers are sent immediately
+                conn.out.flush();
+                // attach the input streams so the socket
+                conn.in = new ObjectInputStream(client.getInputStream());
+                
+                // host sends PACKET_JOIN_ACCEPT = 5 to client to tell
+                // the connection is secured
+                conn.out.writeByte(PACKET_JOIN_ACCEPT);
+                // host sends the client their id
+                conn.out.writeInt(conn.playerId);
+                conn.out.flush();
+                
+                // save the new client
+                connectedClient = conn;
+                
+                // start a new thread that listens to whatever the new client says
+                startHostClientListener(conn);
 
-                    // check for max capacity in lobby (only 4 players)
-                    if (clients.size() == 3) {
-                        isBroadcasting = false;
-                        
-                        // notify all clients that lobby is full
-                        for (ClientConnection c : clients) {
-                            c.out.writeByte(PACKET_LOBBY_FULL);
-                            c.out.flush();
-                        }
-                        
-                        // execute the changes in the main application thread when ready
-                        Platform.runLater(onConnected);
-                    }
-                }
+                isBroadcasting = false;
+                
+                // notify client that lobby is full/ready
+                connectedClient.out.writeByte(PACKET_LOBBY_FULL);
+                connectedClient.out.flush();
+                
+                // execute the changes in the main application thread when ready
+                Platform.runLater(onConnected);
             } catch (SocketException e) {
                 System.out.println("Host cancelled");
             } catch (IOException e) {
@@ -201,10 +193,8 @@ public class NetworkManager {
                 udpGameSocket.close();
             }
             // close sockets of client
-            for (ClientConnection c : clients) {
-                if (c.socket != null && !c.socket.isClosed()) {
-                    c.socket.close();
-                }
+            if (connectedClient != null && connectedClient.socket != null && !connectedClient.socket.isClosed()) {
+                connectedClient.socket.close();
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -349,21 +339,7 @@ public class NetworkManager {
             String codeName = inStream.readUTF();
             KeyCode code = KeyCode.valueOf(codeName);
 
-            // if host, send the input to all clients
-            if (isHost && senderConn != null) {
-                for (ClientConnection c : clients) {
-                	// loop through the clients except the one who sent the input
-                    if (c != senderConn) {
-                        try {
-                        	// send the input to other clients to update their screens
-                            c.out.writeByte(PACKET_KEY_EVENT);
-                            c.out.writeBoolean(pressed);
-                            c.out.writeUTF(codeName);
-                            c.out.flush();
-                        } catch(Exception e){}
-                    }
-                }
-            }
+
 
             // update the key input to the local pc
             Platform.runLater(() -> {
@@ -383,18 +359,7 @@ public class NetworkManager {
         } else if (packetType == PACKET_ARENA_UPDATE) {
         	// name of new arena
             String arenaName = inStream.readUTF();
-            // if host, send to all clients
-            if (isHost && senderConn != null) {
-                for (ClientConnection c : clients) {
-                    if (c != senderConn) {
-                        try {
-                            c.out.writeByte(PACKET_ARENA_UPDATE);
-                            c.out.writeUTF(arenaName);
-                            c.out.flush();
-                        } catch(Exception e){}
-                    }
-                }
-            }
+
             // update the arena
             Platform.runLater(() -> {
                 if (onArenaUpdate != null) onArenaUpdate.accept(arenaName);
@@ -403,34 +368,13 @@ public class NetworkManager {
         } else if (packetType == PACKET_CLIENT_READY) {
         	// get client id
             int rId = inStream.readInt();
-            // if host, send to all clients
-            if (isHost && senderConn != null) {
-                for (ClientConnection c : clients) {
-                    if (c != senderConn) {
-                        try {
-                            c.out.writeByte(PACKET_CLIENT_READY);
-                            c.out.writeInt(rId);
-                            c.out.flush();
-                        } catch(Exception e){}
-                    }
-                }
-            }
+
             Platform.runLater(() -> {
                 if (onClientReady != null) onClientReady.accept(rId);
             });
         // THIS IS A HOST STARTS GAME
         } else if (packetType == PACKET_START_GAME) {
-        	// if host, send to all clients
-            if (isHost && senderConn != null) {
-                for (ClientConnection c : clients) {
-                    if (c != senderConn) {
-                        try {
-                            c.out.writeByte(PACKET_START_GAME);
-                            c.out.flush();
-                        } catch(Exception e){}
-                    }
-                }
-            }
+
             Platform.runLater(() -> {
                 if (onStartGame != null) onStartGame.run();
             });
@@ -441,12 +385,12 @@ public class NetworkManager {
     public static void sendKeyEvent(boolean pressed, KeyCode code) {
         try {
             if (isHost) {
-            	// sends the key input to all clients
-                for (ClientConnection c : clients) {
-                    c.out.writeByte(PACKET_KEY_EVENT);
-                    c.out.writeBoolean(pressed);
-                    c.out.writeUTF(code.name());
-                    c.out.flush();
+            	// sends the key input to the client
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_KEY_EVENT);
+                    connectedClient.out.writeBoolean(pressed);
+                    connectedClient.out.writeUTF(code.name());
+                    connectedClient.out.flush();
                 }
             } else if (clientOut != null) {
             	// send key input to host
@@ -463,10 +407,10 @@ public class NetworkManager {
     public static void sendArenaUpdate(String arenaName) {
         try {
             if (isHost) {
-                for (ClientConnection c : clients) {
-                    c.out.writeByte(PACKET_ARENA_UPDATE);
-                    c.out.writeUTF(arenaName);
-                    c.out.flush();
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_ARENA_UPDATE);
+                    connectedClient.out.writeUTF(arenaName);
+                    connectedClient.out.flush();
                 }
             } else if (clientOut != null) {
                 clientOut.writeByte(PACKET_ARENA_UPDATE);
@@ -482,10 +426,10 @@ public class NetworkManager {
         if (!isMultiplayer) return;
         try {
             if (isHost) {
-                for (ClientConnection c : clients) {
-                    c.out.writeByte(PACKET_CLIENT_READY);
-                    c.out.writeInt(localPlayerId);
-                    c.out.flush();
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_CLIENT_READY);
+                    connectedClient.out.writeInt(localPlayerId);
+                    connectedClient.out.flush();
                 }
             } else if (clientOut != null) {
                 clientOut.writeByte(PACKET_CLIENT_READY);
@@ -500,9 +444,9 @@ public class NetworkManager {
     public static void sendStartGame() {
         try {
             if (isHost) {
-                for (ClientConnection c : clients) {
-                    c.out.writeByte(PACKET_START_GAME);
-                    c.out.flush();
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_START_GAME);
+                    connectedClient.out.flush();
                 }
             } else if (clientOut != null) {
                 clientOut.writeByte(PACKET_START_GAME);
@@ -517,14 +461,12 @@ public class NetworkManager {
     // host only uses this to send the positions and health of all players to all clients
     public static void broadcastGameState(byte[] stateData) {
         if (!isHost || udpGameSocket == null) return;
-        for (ClientConnection c : clients) {
-            if (c.udpAddress != null && c.udpPort != -1) {
-                try {
-                	// sends the data to the udp port
-                    DatagramPacket packet = new DatagramPacket(stateData, stateData.length, c.udpAddress, c.udpPort);
-                    udpGameSocket.send(packet);
-                } catch(Exception e){}
-            }
+        if (connectedClient != null && connectedClient.udpAddress != null && connectedClient.udpPort != -1) {
+            try {
+                // sends the data to the udp port
+                DatagramPacket packet = new DatagramPacket(stateData, stateData.length, connectedClient.udpAddress, connectedClient.udpPort);
+                udpGameSocket.send(packet);
+            } catch(Exception e){}
         }
     }
 
@@ -546,11 +488,9 @@ public class NetworkManager {
                         // gets the port of the client
                         if (msg.startsWith("UDP_PING_FROM_")) {
                             int pId = Integer.parseInt(msg.split("_")[3]);
-                            for (ClientConnection c : clients) {
-                                if (c.playerId == pId) {
-                                    c.udpAddress = packet.getAddress();
-                                    c.udpPort = packet.getPort();
-                                }
+                            if (connectedClient != null && connectedClient.playerId == pId) {
+                                connectedClient.udpAddress = packet.getAddress();
+                                connectedClient.udpPort = packet.getPort();
                             }
                         }
                     } else {

@@ -95,7 +95,7 @@ public class Player  implements Runnable {
 		this.y = y;
 		this.character = character;
 		this.whichPlayer = isPlayer1; // 1 for player one, 2 for player 2
-		this.facingRight = (this.whichPlayer == 1 || this.whichPlayer == 3);
+		this.facingRight = (this.whichPlayer == 1);
 
 		// character select, load necessary spritesheets
 		if(character == "boxer") {
@@ -360,19 +360,19 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
 			state = State.IDLE;
 			canBlock = true;
-			if(whichPlayer == 1 || whichPlayer == 3) { // player 1/3
-				if(!GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_BASIC : KeyBinds.P3_BASIC)) {
+			if(whichPlayer == 1) { // player 1
+				if(!GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = true; 
 				}
-				if(!GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_HEAVY : KeyBinds.P3_HEAVY)) {
+				if(!GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
 					canHeavy = true; 
 				}
 			}
-			else if(whichPlayer == 2 || whichPlayer == 4){ // player 2/4
-				if(!GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_BASIC : KeyBinds.P4_BASIC)) {
+			else if(whichPlayer == 2){ // player 2
+				if(!GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
 					canBasic = true; 
 				}
-				if(!GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_HEAVY : KeyBinds.P4_HEAVY)) {
+				if(!GameTimer.activeKeys.contains(KeyBinds.P2_HEAVY)) {
 					canHeavy = true; 
 				}
 			}
@@ -547,14 +547,14 @@ public class Player  implements Runnable {
 		} 
 		else { // basic animation is finished
 			isBasic = false; 
-			if(whichPlayer == 1 || whichPlayer == 3) { // player one/three
-				if(GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_BASIC : KeyBinds.P3_BASIC)) {
+			if(whichPlayer == 1) { // player one
+				if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = false;
 				}
 				else canBasic = true;
 			}
-			if(whichPlayer == 2 || whichPlayer == 4) { // player 2/4
-				if(GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_BASIC : KeyBinds.P4_BASIC)) {
+			if(whichPlayer == 2) { // player 2
+				if(GameTimer.activeKeys.contains(KeyBinds.P2_BASIC)) {
 					canBasic = false;
 				}
 				else canBasic = true;
@@ -568,14 +568,14 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHeavy = false; 
-			if(whichPlayer == 1 || whichPlayer == 3) { // player 1/3
-				if(GameTimer.activeKeys.contains(whichPlayer == 1 ? KeyBinds.P1_HEAVY : KeyBinds.P3_HEAVY)) {
+			if(whichPlayer == 1) { // player 1
+				if(GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
 					canHeavy = false;
 				}
 				else canHeavy = true;
 			}
-			if(whichPlayer == 2 || whichPlayer == 4) { // player 2/4
-				if(GameTimer.activeKeys.contains(whichPlayer == 2 ? KeyBinds.P2_HEAVY : KeyBinds.P4_HEAVY)) {
+			if(whichPlayer == 2) { // player 2
+				if(GameTimer.activeKeys.contains(KeyBinds.P2_HEAVY)) {
 					canHeavy = false;
 				}
 				else canHeavy = true;

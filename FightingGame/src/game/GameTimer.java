@@ -40,15 +40,13 @@ public class GameTimer extends AnimationTimer{
 	public static int player_move_spd = set_spd;
 	public static int dash_dist = 150;
 
-	private Player[] players = new Player[4];
-	private Thread[] playerThreads = new Thread[4];
+	private Player[] players = new Player[2];
+	private Thread[] playerThreads = new Thread[2];
 	
 	private Player winner;
 	
 	public final static int P1_START_X = 100; public final static int P1_START_Y = 300;
 	public final static int P2_START_X = 1000; public final static int P2_START_Y = 300;
-	public final static int P3_START_X = 400; public final static int P3_START_Y = 300;
-	public final static int P4_START_X = 700; public final static int P4_START_Y = 300;
 	
 	private Image backgroundImage;
 	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
@@ -58,7 +56,7 @@ public class GameTimer extends AnimationTimer{
 	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
 	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 70); 
 	
-	private boolean[] isKeyReleased = new boolean[]{true, true, true, true};
+	private boolean[] isKeyReleased = new boolean[]{true, true};
 	private boolean disableKeys = false;
 
 	public static volatile int curRound = 0; 	
@@ -66,14 +64,14 @@ public class GameTimer extends AnimationTimer{
 	private static final long DOUBLE_TAP_THRESHOLD = 300;
 	private static final long DASH_COOLDOWN = 300;  
 	
-	private long[] lastKeyPressTime = new long[4];
-	private long[] lastLeftDashTime = new long[4];
-	private long[] lastRightDashTime = new long[4];
-    private KeyCode[] prevCode = new KeyCode[4];
+	private long[] lastKeyPressTime = new long[2];
+	private long[] lastLeftDashTime = new long[2];
+	private long[] lastRightDashTime = new long[2];
+    private KeyCode[] prevCode = new KeyCode[2];
     
     @SuppressWarnings("unchecked")
 	private List<KeyCode>[] keyBinds = new List[]{
-    	KeyBinds.P1_KEYS, KeyBinds.P2_KEYS, KeyBinds.P3_KEYS, KeyBinds.P4_KEYS
+    	KeyBinds.P1_KEYS, KeyBinds.P2_KEYS
     };
 	
     private long startTime;
@@ -90,7 +88,7 @@ public class GameTimer extends AnimationTimer{
 	private MediaPlayer mediaPlayer;
 
 	public GameTimer(GraphicsContext gc, Scene scene, Stage stage, String p1, 
-			String p2, String p3, String p4, String bg, boolean startGame, MediaPlayer mediaPlayer) {
+			String p2, String bg, boolean startGame, MediaPlayer mediaPlayer) {
 		this.mediaPlayer = mediaPlayer;
 		this.gc = gc;
     	this.stage = stage;
@@ -100,11 +98,9 @@ public class GameTimer extends AnimationTimer{
     	
     	players[0] = new Player(P1_START_X, P1_START_Y, p1, 1);
     	players[1] = new Player(P2_START_X, P2_START_Y, p2, 2);
-    	players[2] = new Player(P3_START_X, P3_START_Y, p3, 3);
-    	players[3] = new Player(P4_START_X, P4_START_Y, p4, 4);
     
     	// create thread for each plater
-    	for(int i=0; i<4; i++) {
+    	for(int i=0; i<2; i++) {
     	    playerThreads[i] = new Thread(players[i]);
     	}
         
@@ -120,7 +116,7 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	public void startPlayerThreads() {
-		for(int i=0; i<4; i++) {
+		for(int i=0; i<2; i++) {
 		    playerThreads[i].start();
 		}
 	}
@@ -155,7 +151,7 @@ public class GameTimer extends AnimationTimer{
             	
             	doubleTapDash(code);
 
-            	for(int i=0; i<4; i++) {
+            	for(int i=0; i<2; i++) {
             	    if(keyBinds[i].contains(code)) {
             	        prevCode[i] = code;
             	    }
@@ -175,7 +171,7 @@ public class GameTimer extends AnimationTimer{
 				}
 				activeKeys.remove(code);
 				
-				for(int i=0; i<4; i++) {
+				for(int i=0; i<2; i++) {
             	    if(keyBinds[i].contains(code)) {
             	        isKeyReleased[i] = true;
             	    }
@@ -187,7 +183,7 @@ public class GameTimer extends AnimationTimer{
     private void doubleTapDash(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
-        for(int p=0; p<4; p++) {
+        for(int p=0; p<2; p++) {
             if (keyBinds[p].contains(code)) {
                 KeyCode rightKey = keyBinds[p].get(1); // MOVE_RIGHT
                 KeyCode leftKey = keyBinds[p].get(0);  // MOVE_LEFT
@@ -213,7 +209,7 @@ public class GameTimer extends AnimationTimer{
     }
   
 	private void updateWalk() {
-	    for(int p=0; p<4; p++) {
+	    for(int p=0; p<2; p++) {
 	        KeyCode left = keyBinds[p].get(0);
 	        KeyCode right = keyBinds[p].get(1);
 	        KeyCode block = keyBinds[p].get(4);
@@ -238,7 +234,7 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void updateBlock() {
-	    for(int p=0; p<4; p++) {
+	    for(int p=0; p<2; p++) {
 	        if(activeKeys.contains(keyBinds[p].get(4))) {
 	            players[p].block();
 	        } else {
@@ -249,7 +245,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateBasicAttk() {
 		long currentTime = System.nanoTime();
-		for(int p=0; p<4; p++) {
+		for(int p=0; p<2; p++) {
 		    if(activeKeys.contains(keyBinds[p].get(2))) {
                 players[p].basicAttk();
                 players[p].setStartAttackTime(currentTime);
@@ -259,7 +255,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		for(int p=0; p<4; p++) {
+		for(int p=0; p<2; p++) {
 		    if(activeKeys.contains(keyBinds[p].get(3))) {
                 players[p].heavyAttk();
                 players[p].setStartAttackTime(currentTime);
@@ -273,8 +269,8 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void checkAttackCollision() {
-	    for(int i=0; i<4; i++) {
-	        for(int j=0; j<4; j++) {
+	    for(int i=0; i<2; i++) {
+	        for(int j=0; j<2; j++) {
 	            if(i == j) continue;
 	            if(players[i].playerAttackBox != null && players[j].playerHitBox != null) {
 	                if(players[i].playerAttackBox.intersects(players[j].playerHitBox)) {
@@ -293,8 +289,8 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void dashCollisions() {
-//	    for(int i=0; i<4; i++) {
-//            for(int j=i+1; j<4; j++) {
+//	    for(int i=0; i<2; i++) {
+//            for(int j=i+1; j<2; j++) {
 //                if(players[i].playerHitBox == null || players[j].playerHitBox == null) continue;
 //                if(players[i].playerHitBox.intersects(players[j].playerHitBox) &&
 //                   !players[i].getIsBasic() && !players[i].getIsHeavy() && 
@@ -310,7 +306,7 @@ public class GameTimer extends AnimationTimer{
 	private void checkLives(long time) {
 	    int aliveCount = 0;
 	    Player lastAlive = null;
-        for(int i=0; i<4; i++) {
+        for(int i=0; i<2; i++) {
             if(players[i].getLives() > 0) {
                 aliveCount++;
                 lastAlive = players[i];
@@ -322,7 +318,7 @@ public class GameTimer extends AnimationTimer{
             activeKeys.clear();
             
             boolean allReady = true;
-            for(int i=0; i<4; i++) {
+            for(int i=0; i<2; i++) {
                 if(players[i].getLives() <= 0 && !players[i].getFinishedDeath()) {
                     if(!players[i].getIsHurt()) players[i].death();
                     allReady = false;
@@ -332,7 +328,7 @@ public class GameTimer extends AnimationTimer{
                 }
             }
             if(allReady) {
-                for(int i=0; i<4; i++) {
+                for(int i=0; i<2; i++) {
                     players[i].setFinishedDeath(false);
                     players[i].setFinishedWin(false);
                 }
@@ -345,7 +341,7 @@ public class GameTimer extends AnimationTimer{
 	private Player getWinner() {
 	    Player w = null;
 	    int max = 0;
-	    for(int i=0; i<4; i++) {
+	    for(int i=0; i<2; i++) {
 	        if(players[i].getWinRounds() > max) {
 	            max = players[i].getWinRounds();
 	            w = players[i];
@@ -359,7 +355,7 @@ public class GameTimer extends AnimationTimer{
 		Player.runningStatus(false);
 		
 		try {
-		    for(int i=0; i<4; i++) {
+		    for(int i=0; i<2; i++) {
                 playerThreads[i].join();
             }
 		} catch(Exception e) {};
@@ -370,7 +366,7 @@ public class GameTimer extends AnimationTimer{
 		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
 		
-		for(int i=0; i<4; i++) {
+		for(int i=0; i<2; i++) {
             players[i].setWinRounds(0);
         }
 		curRound = 0;
@@ -384,17 +380,15 @@ public class GameTimer extends AnimationTimer{
 
 		players[0].setX(P1_START_X);
 		players[1].setX(P2_START_X);
-		players[2].setX(P3_START_X);
-		players[3].setX(P4_START_X);
 		
-		for(int i=0; i<4; i++) {
+		for(int i=0; i<2; i++) {
             players[i].initialLives();
         }
 		
 		disableKeys = false;
 		
 		boolean gameEnd = (curRound == 3);
-		for(int i=0; i<4; i++) {
+		for(int i=0; i<2; i++) {
 		    if (players[i].getWinRounds() == 2) gameEnd = true;
 		}
 		
@@ -421,7 +415,7 @@ public class GameTimer extends AnimationTimer{
 	        checkLives(1);
 	    }
 	    
-	    for(int i=0; i<4; i++) {
+	    for(int i=0; i<2; i++) {
             players[i].updatePlayer();
             players[i].updateHitBox();
             players[i].updateAttackBox();
@@ -435,9 +429,9 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private byte[] buildGameState() {
-		// compress the state of all 4 players into a byte array
-        ByteBuffer buf = ByteBuffer.allocate(4 * 7 * 4); // 4 players * 7 vars * 4 bytes = 112 bytes
-        for(int i=0; i<4; i++) {
+		// compress the state of all 2 players into a byte array
+        ByteBuffer buf = ByteBuffer.allocate(2 * 7 * 4); // 2 players * 7 vars * 4 bytes = 56 bytes
+        for(int i=0; i<2; i++) {
             buf.putInt((int)players[i].getX());
             buf.putInt((int)players[i].getY());
             buf.putInt(players[i].getLives());
@@ -451,10 +445,10 @@ public class GameTimer extends AnimationTimer{
     
     private void applyGameState(byte[] data) {
     	// forces the client to match the data sent by host to the game state
-        if (data.length < 112) return;
+        if (data.length < 56) return;
         Platform.runLater(() -> {
             ByteBuffer buf = ByteBuffer.wrap(data);
-            for(int i=0; i<4; i++) {
+            for(int i=0; i<2; i++) {
                 players[i].setX(buf.getInt());
                 players[i].setY(buf.getInt());
                 int lives = buf.getInt();
@@ -496,20 +490,6 @@ public class GameTimer extends AnimationTimer{
 		gc.drawImage(healthBarSheet.getImage(), (10-players[1].getLives()) * frameWidth, 0, frameWidth, frameHeight, -1350, HP_Y_TOP, 768, 384);	
 		gc.restore();
 		drawRound(players[1].getWinRounds(), 800, -100);
-		
-		// P3 Bottom Left
-        gc.save(); 
-        gc.scale(1, 1); 
-		gc.drawImage(healthBarSheet.getImage(), (10-players[2].getLives()) * frameWidth, 0, frameWidth, frameHeight, -96, HP_Y_BOT, 768, 384);
-		gc.restore();
-		drawRound(players[2].getWinRounds(), -24, 436);
-		
-		// P4 Bottom Right (Flipped)
-		gc.save(); 
-		gc.scale(-1, 1); 
-		gc.drawImage(healthBarSheet.getImage(), (10-players[3].getLives()) * frameWidth, 0, frameWidth, frameHeight, -1350, HP_Y_BOT, 768, 384);	
-		gc.restore();
-		drawRound(players[3].getWinRounds(), 800, 436);
 	}
 	
 	private void drawRound(int rounds, int x, int y) {
@@ -552,7 +532,7 @@ public class GameTimer extends AnimationTimer{
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		
-		for(int i=0; i<4; i++) {
+		for(int i=0; i<2; i++) {
 		    players[i].render(gc);
 		}
 
