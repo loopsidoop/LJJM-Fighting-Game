@@ -133,40 +133,18 @@ public class Select extends AnimationTimer{
 			else if (key == KeyCode.RIGHT && !p2HasSelected) { 
 				cycleCharacterRight(2); 
 			} 
-			else if (key == KeyCode.NUMPAD1 && !p2Character.equals("ninja") && !p2HasSelected) { 
+			else if (key == KeyCode.NUMPAD1 && !p2HasSelected) { 
 				p2HasSelected = true; frameIndexp2 = 0; 
 			}
 		} 
 	}
 	
 	private void cycleCharacterLeft(int playerNum) {
-	    String curr = "";
-	    if(playerNum == 1) curr = p1Character;
-	    if(playerNum == 2) curr = p2Character;
-	    
-	    String next = "boxer";
-//        switch (curr) {
-//            case "ninja": next = "boxer"; break;
-//        }
-        
-        if(playerNum == 1) p1Character = next;
-	    if(playerNum == 2) p2Character = next;
+	    // disabled for now, only boxer is available
     }
 	
 	private void cycleCharacterRight(int playerNum) {
-        String curr = "";
-	    if(playerNum == 1) curr = p1Character;
-	    if(playerNum == 2) curr = p2Character;
-	    
-	    String next = "boxer";
-//        switch (curr) {
-//            case "boxer": next = "ninja"; break;
-//            case "ninja": next = "knight"; break;
-//            case "knight": next = "boxer"; break;
-//        }
-        
-        if(playerNum == 1) p1Character = next;
-	    if(playerNum == 2) p2Character = next;
+        // disabled for now, only boxer is available
     }
 	
 	private void cycleBGLeft() {

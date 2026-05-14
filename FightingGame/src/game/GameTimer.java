@@ -1,7 +1,6 @@
 package game;
 
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -40,8 +39,10 @@ public class GameTimer extends AnimationTimer{
 	public static int player_move_spd = set_spd;
 	public static int dash_dist = 150;
 
-	private Player[] players = new Player[2];
-	private Thread[] playerThreads = new Thread[2];
+	private Player playerOne;
+	private Player playerTwo;
+	private Thread playerOneThread;
+	private Thread playerTwoThread;
 	
 	private Player winner;
 	
@@ -56,7 +57,8 @@ public class GameTimer extends AnimationTimer{
 	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
 	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 70); 
 	
-	private boolean[] isKeyReleased = new boolean[]{true, true};
+	private boolean p1KeyReleased = true;
+	private boolean p2KeyReleased = true;
 	private boolean disableKeys = false;
 
 	public static volatile int curRound = 0; 	
@@ -64,15 +66,17 @@ public class GameTimer extends AnimationTimer{
 	private static final long DOUBLE_TAP_THRESHOLD = 300;
 	private static final long DASH_COOLDOWN = 300;  
 	
-	private long[] lastKeyPressTime = new long[2];
-	private long[] lastLeftDashTime = new long[2];
-	private long[] lastRightDashTime = new long[2];
-    private KeyCode[] prevCode = new KeyCode[2];
+	private long p1LastKeyPressTime = 0;
+	private long p2LastKeyPressTime = 0;
+	private long p1LastLeftDashTime = 0;
+	private long p1LastRightDashTime = 0;
+	private long p2LastLeftDashTime = 0;
+	private long p2LastRightDashTime = 0;
+    private KeyCode p1PrevCode = null;
+    private KeyCode p2PrevCode = null;
     
-    @SuppressWarnings("unchecked")
-	private List<KeyCode>[] keyBinds = new List[]{
-    	KeyBinds.P1_KEYS, KeyBinds.P2_KEYS
-    };
+	private List<KeyCode> p1KeyBinds = KeyBinds.P1_KEYS;
+	private List<KeyCode> p2KeyBinds = KeyBinds.P2_KEYS;
 	
     private long startTime;
     private long lastFrameTime = 0;
@@ -96,13 +100,11 @@ public class GameTimer extends AnimationTimer{
     	this.bg = bg;
     	setBg(bg);
     	
-    	players[0] = new Player(P1_START_X, P1_START_Y, p1, 1);
-    	players[1] = new Player(P2_START_X, P2_START_Y, p2, 2);
+    	playerOne = new Player(P1_START_X, P1_START_Y, p1, 1);
+    	playerTwo = new Player(P2_START_X, P2_START_Y, p2, 2);
     
-    	// create thread for each plater
-    	for(int i=0; i<2; i++) {
-    	    playerThreads[i] = new Thread(players[i]);
-    	}
+    	playerOneThread = new Thread(playerOne);
+    	playerTwoThread = new Thread(playerTwo);
         
         this.startTime = System.nanoTime(); 
         
@@ -116,9 +118,8 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	public void startPlayerThreads() {
-		for(int i=0; i<2; i++) {
-		    playerThreads[i].start();
-		}
+		playerOneThread.start();
+		playerTwoThread.start();
 	}
 	
 	private void setBg(String bg) {
@@ -151,10 +152,11 @@ public class GameTimer extends AnimationTimer{
             	
             	doubleTapDash(code);
 
-            	for(int i=0; i<2; i++) {
-            	    if(keyBinds[i].contains(code)) {
-            	        prevCode[i] = code;
-            	    }
+            	if(p1KeyBinds.contains(code)) {
+            	    p1PrevCode = code;
+            	}
+            	if(p2KeyBinds.contains(code)) {
+            	    p2PrevCode = code;
             	}
             	activeKeys.add(code);
 			}
@@ -171,96 +173,208 @@ public class GameTimer extends AnimationTimer{
 				}
 				activeKeys.remove(code);
 				
-				for(int i=0; i<2; i++) {
-            	    if(keyBinds[i].contains(code)) {
-            	        isKeyReleased[i] = true;
-            	    }
+				if(p1KeyBinds.contains(code)) {
+            	    p1KeyReleased = true;
+            	}
+				if(p2KeyBinds.contains(code)) {
+            	    p2KeyReleased = true;
             	}
 			}
 		});
     }
+	
+	private void showHitBox() {
+		gc.setLineWidth(5);
+		gc.setStroke(Color.RED);
+		
+		// PLAYER ONE--------------- 
+		// boxer
+		if(!playerOne.getIsBasic() && !playerOne.getIsHeavy()) {
+			gc.strokeRect(playerOne.getX()+(104 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+
+		// BASIC ATTACK
+		if((playerOne.getFrameIndex() == 4 || playerOne.getFrameIndex() == 5 || 
+				playerOne.getFrameIndex() == 6) && (playerOne.getIsBasic())) {
+			gc.strokeRect(playerOne.getX()+(240 * Player.SCALE), playerOne.getY()+(160 * Player.SCALE), 104 * Player.SCALE, 40 * Player.SCALE); // attack hit box
+			gc.strokeRect(playerOne.getX()+(104 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		
+		// model box
+		// HEAVY ATTACK
+		if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()<= 6) || playerOne.getFrameIndex() >= 16) {
+			gc.strokeRect(playerOne.getX()+(104 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		else if(playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 7 && playerOne.getFrameIndex() <= 9)) {
+			gc.strokeRect(playerOne.getX()+(208 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 176 * Player.SCALE, 240 * Player.SCALE); // player model
+			gc.strokeRect(playerOne.getX()+(208 * Player.SCALE), playerOne.getY()+(184 * Player.SCALE), 232 * Player.SCALE, 40 * Player.SCALE); // attack hit box
+			
+		}
+		else if (playerOne.getIsHeavy() && (playerOne.getFrameIndex()>= 10 && playerOne.getFrameIndex() <= 15)) {
+			gc.strokeRect(playerOne.getX()+(208 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 88 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		
+		
+		// ------------------
+		
+		// PLAYER TWO---------
+		// boxer
+		if(!playerTwo.getIsBasic() && !playerTwo.getIsHeavy()) {
+			gc.strokeRect(playerTwo.getX()+(144 * Player.SCALE), playerTwo.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		
+		// BASIC ATTACK
+		if((playerTwo.getFrameIndex() == 4 || playerTwo.getFrameIndex() == 5 || 
+				playerTwo.getFrameIndex() == 6) && (playerTwo.getIsBasic())) {
+			gc.strokeRect(playerTwo.getX()+(40 * Player.SCALE), playerTwo.getY()+(160 * Player.SCALE), 104 * Player.SCALE, 40 * Player.SCALE); // attack hit box
+			gc.strokeRect(playerTwo.getX()+(144 * Player.SCALE), playerOne.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+			
+		// model box
+		// HEAVY ATTACK
+		if(playerTwo.getIsHeavy() && playerTwo.getFrameIndex()<= 6 || playerTwo.getFrameIndex() >= 16) {
+			gc.strokeRect(playerTwo.getX()+(144 * Player.SCALE), playerTwo.getY()+(80 * Player.SCALE), 136 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		else if(playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 7 && playerTwo.getFrameIndex() <= 9)) {
+			gc.strokeRect(playerTwo.getX(), playerTwo.getY()+(80 * Player.SCALE), 184 * Player.SCALE, 240 * Player.SCALE); // player model
+			gc.strokeRect(playerTwo.getX()-(56 * Player.SCALE), playerTwo.getY()+(184 * Player.SCALE), 232 * Player.SCALE, 40 * Player.SCALE); // attack hit box
+			
+		}
+		else if (playerTwo.getIsHeavy() && (playerTwo.getFrameIndex()>= 10 && playerTwo.getFrameIndex() <= 15)) {
+			gc.strokeRect(playerTwo.getX()+(72 * Player.SCALE), playerTwo.getY()+(80 * Player.SCALE), 88 * Player.SCALE, 240 * Player.SCALE); // player model
+		}
+		
+
+	}
 
     private void doubleTapDash(KeyCode code) {
         long currentTime = System.currentTimeMillis();
 
-        for(int p=0; p<2; p++) {
-            if (keyBinds[p].contains(code)) {
-                KeyCode rightKey = keyBinds[p].get(1); // MOVE_RIGHT
-                KeyCode leftKey = keyBinds[p].get(0);  // MOVE_LEFT
-                
-                if (code == rightKey) { 
-                    if (isKeyReleased[p] && currentTime - lastRightDashTime[p] >= DASH_COOLDOWN 
-                            && code == prevCode[p] && currentTime - lastKeyPressTime[p] <= DOUBLE_TAP_THRESHOLD) {
-                        players[p].dashRight();
-                        lastRightDashTime[p] = currentTime;
-                    }
-                } else if (code == leftKey) { 
-                    if (isKeyReleased[p] && currentTime - lastLeftDashTime[p] >= DASH_COOLDOWN 
-                            && code == prevCode[p] && currentTime - lastKeyPressTime[p] <= DOUBLE_TAP_THRESHOLD) {
-                        players[p].dashLeft();
-                        lastLeftDashTime[p] = currentTime;
-                    }
+        if (p1KeyBinds.contains(code)) {
+            KeyCode rightKey = p1KeyBinds.get(1); // MOVE_RIGHT
+            KeyCode leftKey = p1KeyBinds.get(0);  // MOVE_LEFT
+            
+            if (code == rightKey) { 
+                if (p1KeyReleased && currentTime - p1LastRightDashTime >= DASH_COOLDOWN 
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                    playerOne.dashRight();
+                    p1LastRightDashTime = currentTime;
                 }
-                lastKeyPressTime[p] = currentTime;
-                prevCode[p] = code;
-                isKeyReleased[p] = false; 
+            } else if (code == leftKey) { 
+                if (p1KeyReleased && currentTime - p1LastLeftDashTime >= DASH_COOLDOWN 
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                    playerOne.dashLeft();
+                    p1LastLeftDashTime = currentTime;
+                }
             }
+            p1LastKeyPressTime = currentTime;
+            p1PrevCode = code;
+            p1KeyReleased = false; 
+        }
+
+        if (p2KeyBinds.contains(code)) {
+            KeyCode rightKey = p2KeyBinds.get(1); // MOVE_RIGHT
+            KeyCode leftKey = p2KeyBinds.get(0);  // MOVE_LEFT
+            
+            if (code == rightKey) { 
+                if (p2KeyReleased && currentTime - p2LastRightDashTime >= DASH_COOLDOWN 
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                    playerTwo.dashRight();
+                    p2LastRightDashTime = currentTime;
+                }
+            } else if (code == leftKey) { 
+                if (p2KeyReleased && currentTime - p2LastLeftDashTime >= DASH_COOLDOWN 
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                    playerTwo.dashLeft();
+                    p2LastLeftDashTime = currentTime;
+                }
+            }
+            p2LastKeyPressTime = currentTime;
+            p2PrevCode = code;
+            p2KeyReleased = false; 
         }
     }
   
 	private void updateWalk() {
-	    for(int p=0; p<2; p++) {
-	        KeyCode left = keyBinds[p].get(0);
-	        KeyCode right = keyBinds[p].get(1);
-	        KeyCode block = keyBinds[p].get(4);
-	        
-	        if (activeKeys.contains(right) && !activeKeys.contains(left)) {
-                if(players[p].playerHitBox != null && players[p].playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(right)) { 
-                    players[p].moveRight(0);
-                } else {
-                    players[p].moveRight(player_move_spd); 
-                }
-            } 
-            else if (activeKeys.contains(left) && !activeKeys.contains(right)) {
-                if(players[p].playerHitBox != null && players[p].playerHitBox.getMinX() < 0 && activeKeys.contains(left)) { 
-                    players[p].moveLeft(0);
-                } else {
-                    players[p].moveLeft(player_move_spd);
-                }
-            } else if (!activeKeys.contains(block)) {
-                players[p].idle(); 
+	    KeyCode p1Left = p1KeyBinds.get(0);
+        KeyCode p1Right = p1KeyBinds.get(1);
+        KeyCode p1Block = p1KeyBinds.get(4);
+        
+        if (activeKeys.contains(p1Right) && !activeKeys.contains(p1Left)) {
+            if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p1Right)) { 
+                playerOne.moveRight(0);
+            } else {
+                playerOne.moveRight(player_move_spd); 
             }
-	    }
+        } 
+        else if (activeKeys.contains(p1Left) && !activeKeys.contains(p1Right)) {
+            if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMinX() < 0 && activeKeys.contains(p1Left)) { 
+                playerOne.moveLeft(0);
+            } else {
+                playerOne.moveLeft(player_move_spd);
+            }
+        } else if (!activeKeys.contains(p1Block)) {
+            playerOne.idle(); 
+        }
+
+        KeyCode p2Left = p2KeyBinds.get(0);
+        KeyCode p2Right = p2KeyBinds.get(1);
+        KeyCode p2Block = p2KeyBinds.get(4);
+        
+        if (activeKeys.contains(p2Right) && !activeKeys.contains(p2Left)) {
+            if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p2Right)) { 
+                playerTwo.moveRight(0);
+            } else {
+                playerTwo.moveRight(player_move_spd); 
+            }
+        } 
+        else if (activeKeys.contains(p2Left) && !activeKeys.contains(p2Right)) {
+            if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMinX() < 0 && activeKeys.contains(p2Left)) { 
+                playerTwo.moveLeft(0);
+            } else {
+                playerTwo.moveLeft(player_move_spd);
+            }
+        } else if (!activeKeys.contains(p2Block)) {
+            playerTwo.idle(); 
+        }
 	}
 	
 	private void updateBlock() {
-	    for(int p=0; p<2; p++) {
-	        if(activeKeys.contains(keyBinds[p].get(4))) {
-	            players[p].block();
-	        } else {
-	            players[p].releaseBlockKey();
-	        }
-	    }
+	    if(activeKeys.contains(p1KeyBinds.get(4))) {
+            playerOne.block();
+        } else {
+            playerOne.releaseBlockKey();
+        }
+
+        if(activeKeys.contains(p2KeyBinds.get(4))) {
+            playerTwo.block();
+        } else {
+            playerTwo.releaseBlockKey();
+        }
 	}
 	
 	private void updateBasicAttk() {
 		long currentTime = System.nanoTime();
-		for(int p=0; p<2; p++) {
-		    if(activeKeys.contains(keyBinds[p].get(2))) {
-                players[p].basicAttk();
-                players[p].setStartAttackTime(currentTime);
-            }
-		}
+		if(activeKeys.contains(p1KeyBinds.get(2))) {
+            playerOne.basicAttk();
+            playerOne.setStartAttackTime(currentTime);
+        }
+        if(activeKeys.contains(p2KeyBinds.get(2))) {
+            playerTwo.basicAttk();
+            playerTwo.setStartAttackTime(currentTime);
+        }
 	}
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		for(int p=0; p<2; p++) {
-		    if(activeKeys.contains(keyBinds[p].get(3))) {
-                players[p].heavyAttk();
-                players[p].setStartAttackTime(currentTime);
-            }
-		}
+		if(activeKeys.contains(p1KeyBinds.get(3))) {
+            playerOne.heavyAttk();
+            playerOne.setStartAttackTime(currentTime);
+        }
+        if(activeKeys.contains(p2KeyBinds.get(3))) {
+            playerTwo.heavyAttk();
+            playerTwo.setStartAttackTime(currentTime);
+        }
 	}
 
 	private void checkWalkCollision() {
@@ -269,36 +383,41 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void checkAttackCollision() {
-	    for(int i=0; i<2; i++) {
-	        for(int j=0; j<2; j++) {
-	            if(i == j) continue;
-	            if(players[i].playerAttackBox != null && players[j].playerHitBox != null) {
-	                if(players[i].playerAttackBox.intersects(players[j].playerHitBox)) {
-                        if(!players[j].getIsBlock()) {
-                            boolean attackerIsOnLeft = players[i].getX() < players[j].getX();
-                            if(players[i].getIsBasic()) {
-                                players[j].hurt(1, attackerIsOnLeft);
-                            } else if(players[i].getIsHeavy()) {
-                                players[j].hurt(2, attackerIsOnLeft);
-                            }
-                        }
+	    if(playerOne.playerAttackBox != null && playerTwo.playerHitBox != null) {
+            if(playerOne.playerAttackBox.intersects(playerTwo.playerHitBox)) {
+                if(!playerTwo.getIsBlock()) {
+                    boolean attackerIsOnLeft = playerOne.getX() < playerTwo.getX();
+                    if(playerOne.getIsBasic()) {
+                        playerTwo.hurt(1, attackerIsOnLeft);
+                    } else if(playerOne.getIsHeavy()) {
+                        playerTwo.hurt(2, attackerIsOnLeft);
                     }
-	            }
-	        }
-	    }
+                }
+            }
+        }
+
+        if(playerTwo.playerAttackBox != null && playerOne.playerHitBox != null) {
+            if(playerTwo.playerAttackBox.intersects(playerOne.playerHitBox)) {
+                if(!playerOne.getIsBlock()) {
+                    boolean attackerIsOnLeft = playerTwo.getX() < playerOne.getX();
+                    if(playerTwo.getIsBasic()) {
+                        playerOne.hurt(1, attackerIsOnLeft);
+                    } else if(playerTwo.getIsHeavy()) {
+                        playerOne.hurt(2, attackerIsOnLeft);
+                    }
+                }
+            }
+        }
 	}
 	
 	private void dashCollisions() {
-//	    for(int i=0; i<2; i++) {
-//            for(int j=i+1; j<2; j++) {
-//                if(players[i].playerHitBox == null || players[j].playerHitBox == null) continue;
-//                if(players[i].playerHitBox.intersects(players[j].playerHitBox) &&
-//                   !players[i].getIsBasic() && !players[i].getIsHeavy() && 
-//                   !players[j].getIsBasic() && !players[j].getIsHeavy() && 
-//                   players[i].getIsDash() && players[j].getIsDash()){
-//                    players[i].addX((int) +(players[j].playerHitBox.getMinX() - players[i].playerHitBox.getMaxX()) + 6);
-//                    players[j].addX((int) -(players[j].playerHitBox.getMinX() - players[i].playerHitBox.getMaxX()) + 6);
-//                }
+//	    if(playerOne.playerHitBox != null && playerTwo.playerHitBox != null) {
+//            if(playerOne.playerHitBox.intersects(playerTwo.playerHitBox) &&
+//               !playerOne.getIsBasic() && !playerOne.getIsHeavy() && 
+//               !playerTwo.getIsBasic() && !playerTwo.getIsHeavy() && 
+//               playerOne.getIsDash() && playerTwo.getIsDash()){
+//                playerOne.addX((int) +(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
+//                playerTwo.addX((int) -(playerTwo.playerHitBox.getMinX() - playerOne.playerHitBox.getMaxX()) + 6);
 //            }
 //        }
 	}
@@ -306,11 +425,14 @@ public class GameTimer extends AnimationTimer{
 	private void checkLives(long time) {
 	    int aliveCount = 0;
 	    Player lastAlive = null;
-        for(int i=0; i<2; i++) {
-            if(players[i].getLives() > 0) {
-                aliveCount++;
-                lastAlive = players[i];
-            }
+        
+        if(playerOne.getLives() > 0) {
+            aliveCount++;
+            lastAlive = playerOne;
+        }
+        if(playerTwo.getLives() > 0) {
+            aliveCount++;
+            lastAlive = playerTwo;
         }
         
         if (aliveCount <= 1 || time == -1) {
@@ -318,20 +440,27 @@ public class GameTimer extends AnimationTimer{
             activeKeys.clear();
             
             boolean allReady = true;
-            for(int i=0; i<2; i++) {
-                if(players[i].getLives() <= 0 && !players[i].getFinishedDeath()) {
-                    if(!players[i].getIsHurt()) players[i].death();
-                    allReady = false;
-                } else if (players[i].getLives() > 0 && !players[i].getFinishedWin()) {
-                    if(!players[i].getIsHurt()) players[i].win();
-                    allReady = false;
-                }
+            if(playerOne.getLives() <= 0 && !playerOne.getFinishedDeath()) {
+                if(!playerOne.getIsHurt()) playerOne.death();
+                allReady = false;
+            } else if (playerOne.getLives() > 0 && !playerOne.getFinishedWin()) {
+                if(!playerOne.getIsHurt()) playerOne.win();
+                allReady = false;
             }
+
+            if(playerTwo.getLives() <= 0 && !playerTwo.getFinishedDeath()) {
+                if(!playerTwo.getIsHurt()) playerTwo.death();
+                allReady = false;
+            } else if (playerTwo.getLives() > 0 && !playerTwo.getFinishedWin()) {
+                if(!playerTwo.getIsHurt()) playerTwo.win();
+                allReady = false;
+            }
+
             if(allReady) {
-                for(int i=0; i<2; i++) {
-                    players[i].setFinishedDeath(false);
-                    players[i].setFinishedWin(false);
-                }
+                playerOne.setFinishedDeath(false);
+                playerOne.setFinishedWin(false);
+                playerTwo.setFinishedDeath(false);
+                playerTwo.setFinishedWin(false);
                 if (lastAlive != null) lastAlive.setWinRounds(lastAlive.getWinRounds() + 1);
                 nextRound();
             }
@@ -339,15 +468,12 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private Player getWinner() {
-	    Player w = null;
-	    int max = 0;
-	    for(int i=0; i<2; i++) {
-	        if(players[i].getWinRounds() > max) {
-	            max = players[i].getWinRounds();
-	            w = players[i];
-	        }
-	    }
-	    return w;
+	    if(playerOne.getWinRounds() > playerTwo.getWinRounds()) {
+            return playerOne;
+        } else if (playerTwo.getWinRounds() > playerOne.getWinRounds()){
+            return playerTwo;
+        }
+        return null;
 	}
 	
 	private void endGame() {
@@ -355,9 +481,8 @@ public class GameTimer extends AnimationTimer{
 		Player.runningStatus(false);
 		
 		try {
-		    for(int i=0; i<2; i++) {
-                playerThreads[i].join();
-            }
+		    playerOneThread.join();
+            playerTwoThread.join();
 		} catch(Exception e) {};
 		
 		winner = getWinner();
@@ -366,9 +491,8 @@ public class GameTimer extends AnimationTimer{
 		GameOver gameOver = new GameOver(winner, this.stage, bg);
 		this.stage.setScene(gameOver.getScene());
 		
-		for(int i=0; i<2; i++) {
-            players[i].setWinRounds(0);
-        }
+		playerOne.setWinRounds(0);
+        playerTwo.setWinRounds(0);
 		curRound = 0;
 		Player.runningStatus(true);
 		GameTimer.activeKeys.clear();
@@ -378,19 +502,17 @@ public class GameTimer extends AnimationTimer{
 		this.startTime = System.nanoTime();
 		curRound ++;
 
-		players[0].setX(P1_START_X);
-		players[1].setX(P2_START_X);
+		playerOne.setX(P1_START_X);
+		playerTwo.setX(P2_START_X);
 		
-		for(int i=0; i<2; i++) {
-            players[i].initialLives();
-        }
+		playerOne.initialLives();
+        playerTwo.initialLives();
 		
 		disableKeys = false;
 		
 		boolean gameEnd = (curRound == 3);
-		for(int i=0; i<2; i++) {
-		    if (players[i].getWinRounds() == 2) gameEnd = true;
-		}
+		if (playerOne.getWinRounds() == 2) gameEnd = true;
+        if (playerTwo.getWinRounds() == 2) gameEnd = true;
 		
 		if(gameEnd) {
 			endGame();
@@ -415,11 +537,13 @@ public class GameTimer extends AnimationTimer{
 	        checkLives(1);
 	    }
 	    
-	    for(int i=0; i<2; i++) {
-            players[i].updatePlayer();
-            players[i].updateHitBox();
-            players[i].updateAttackBox();
-        }	    
+	    playerOne.updatePlayer();
+        playerOne.updateHitBox();
+        playerOne.updateAttackBox();
+
+        playerTwo.updatePlayer();
+        playerTwo.updateHitBox();
+        playerTwo.updateAttackBox();
         
         // if player is host, broadcast the game state
         if (NetworkManager.isMultiplayer && NetworkManager.isHost) {
@@ -431,15 +555,22 @@ public class GameTimer extends AnimationTimer{
 	private byte[] buildGameState() {
 		// compress the state of all 2 players into a byte array
         ByteBuffer buf = ByteBuffer.allocate(2 * 7 * 4); // 2 players * 7 vars * 4 bytes = 56 bytes
-        for(int i=0; i<2; i++) {
-            buf.putInt((int)players[i].getX());
-            buf.putInt((int)players[i].getY());
-            buf.putInt(players[i].getLives());
-            buf.putInt(players[i].getIsHurt() ? 1 : 0);
-            buf.putInt(players[i].getIsDeath() ? 1 : 0);
-            buf.putInt(players[i].getIsWin() ? 1 : 0);
-            buf.putInt(players[i].getWinRounds());
-        }
+        buf.putInt((int)playerOne.getX());
+        buf.putInt((int)playerOne.getY());
+        buf.putInt(playerOne.getLives());
+        buf.putInt(playerOne.getIsHurt() ? 1 : 0);
+        buf.putInt(playerOne.getIsDeath() ? 1 : 0);
+        buf.putInt(playerOne.getIsWin() ? 1 : 0);
+        buf.putInt(playerOne.getWinRounds());
+
+        buf.putInt((int)playerTwo.getX());
+        buf.putInt((int)playerTwo.getY());
+        buf.putInt(playerTwo.getLives());
+        buf.putInt(playerTwo.getIsHurt() ? 1 : 0);
+        buf.putInt(playerTwo.getIsDeath() ? 1 : 0);
+        buf.putInt(playerTwo.getIsWin() ? 1 : 0);
+        buf.putInt(playerTwo.getWinRounds());
+        
         return buf.array();
     }
     
@@ -448,28 +579,38 @@ public class GameTimer extends AnimationTimer{
         if (data.length < 56) return;
         Platform.runLater(() -> {
             ByteBuffer buf = ByteBuffer.wrap(data);
-            for(int i=0; i<2; i++) {
-                players[i].setX(buf.getInt());
-                players[i].setY(buf.getInt());
-                int lives = buf.getInt();
-                boolean isHurt = buf.getInt() == 1;
-                boolean isDeath = buf.getInt() == 1;
-                boolean isWin = buf.getInt() == 1;
-                int winRounds = buf.getInt();
-                
-                players[i].setLivesExact(lives);
-                players[i].setWinRounds(winRounds);
-                
-                if (isHurt && !players[i].getIsHurt()) {
-                    players[i].clientHurt();
-                }
-                if (isDeath && !players[i].getIsDeath()) {
-                    players[i].death();
-                }
-                if (isWin && !players[i].getIsWin()) {
-                    players[i].win();
-                }
-            }
+            
+            // P1
+            playerOne.setX(buf.getInt());
+            playerOne.setY(buf.getInt());
+            int p1Lives = buf.getInt();
+            boolean p1IsHurt = buf.getInt() == 1;
+            boolean p1IsDeath = buf.getInt() == 1;
+            boolean p1IsWin = buf.getInt() == 1;
+            int p1WinRounds = buf.getInt();
+            
+            playerOne.setLivesExact(p1Lives);
+            playerOne.setWinRounds(p1WinRounds);
+            
+            if (p1IsHurt && !playerOne.getIsHurt()) playerOne.clientHurt();
+            if (p1IsDeath && !playerOne.getIsDeath()) playerOne.death();
+            if (p1IsWin && !playerOne.getIsWin()) playerOne.win();
+
+            // P2
+            playerTwo.setX(buf.getInt());
+            playerTwo.setY(buf.getInt());
+            int p2Lives = buf.getInt();
+            boolean p2IsHurt = buf.getInt() == 1;
+            boolean p2IsDeath = buf.getInt() == 1;
+            boolean p2IsWin = buf.getInt() == 1;
+            int p2WinRounds = buf.getInt();
+            
+            playerTwo.setLivesExact(p2Lives);
+            playerTwo.setWinRounds(p2WinRounds);
+            
+            if (p2IsHurt && !playerTwo.getIsHurt()) playerTwo.clientHurt();
+            if (p2IsDeath && !playerTwo.getIsDeath()) playerTwo.death();
+            if (p2IsWin && !playerTwo.getIsWin()) playerTwo.win();
         });
     }
 	
@@ -480,16 +621,16 @@ public class GameTimer extends AnimationTimer{
         // P1 Top Left
         gc.save(); 
         gc.scale(1, 1); 
-		gc.drawImage(healthBarSheet.getImage(), (10-players[0].getLives()) * frameWidth, 0, frameWidth, frameHeight, -96, HP_Y_TOP, 768, 384);
+		gc.drawImage(healthBarSheet.getImage(), (10-playerOne.getLives()) * frameWidth, 0, frameWidth, frameHeight, -96, HP_Y_TOP, 768, 384);
 		gc.restore();
-		drawRound(players[0].getWinRounds(), -24, -100);
+		drawRound(playerOne.getWinRounds(), -24, -100);
 		
 		// P2 Top Right (Flipped)
 		gc.save(); 
 		gc.scale(-1, 1); 
-		gc.drawImage(healthBarSheet.getImage(), (10-players[1].getLives()) * frameWidth, 0, frameWidth, frameHeight, -1350, HP_Y_TOP, 768, 384);	
+		gc.drawImage(healthBarSheet.getImage(), (10-playerTwo.getLives()) * frameWidth, 0, frameWidth, frameHeight, -1350, HP_Y_TOP, 768, 384);	
 		gc.restore();
-		drawRound(players[1].getWinRounds(), 800, -100);
+		drawRound(playerTwo.getWinRounds(), 800, -100);
 	}
 	
 	private void drawRound(int rounds, int x, int y) {
@@ -532,12 +673,13 @@ public class GameTimer extends AnimationTimer{
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		gc.drawImage(this.backgroundImage, 0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		
-		for(int i=0; i<2; i++) {
-		    players[i].render(gc);
-		}
+		playerOne.render(gc);
+        playerTwo.render(gc);
 
 		renderHealth();
 		renderTime();
+		
+		showHitBox();
 	}
 	
 	@Override
