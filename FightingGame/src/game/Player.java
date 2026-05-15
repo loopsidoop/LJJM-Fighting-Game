@@ -109,6 +109,10 @@ public class Player  implements Runnable {
 	private static final long BLOCK_COOLDOWN_NS = 500_000_000L; // 5 ms
 	private long lastBlockEndTime = 0;
 	private boolean blockKeyHeld = false;
+	
+	private boolean jumpKeyHeld = false;
+	private boolean basicAttkKeyHeld = false;
+	private boolean heavyAttkKeyHeld = false;
 
 	// for the run thread, we stop the thread is this is false
 	private static volatile boolean running = true; 
@@ -196,7 +200,30 @@ public class Player  implements Runnable {
 //	}
 	
 	public void applyPhysics() {
+	    // Check if player walked off a platform
+	    if (!isAirborne) {
+	        if (this.y < GROUND_Y) {
+	            boolean onPlatform = false;
+	            this.updateHitBox();
+	            if (this.playerHitBox != null) {
+	                for (Rectangle2D platform : GameTimer.platforms) {
+	                    if (this.playerHitBox.getMaxX() >= platform.getMinX() &&
+	                        this.playerHitBox.getMinX() <= platform.getMaxX() &&
+	                        Math.abs(this.groundY - (platform.getMinY() - (320 * SCALE))) < 2.0) {
+	                        onPlatform = true;
+	                        break;
+	                    }
+	                }
+	            }
+	            if (!onPlatform) {
+	                isAirborne = true;
+	                groundY = GROUND_Y;
+	            }
+	        }
+	    }
+
 	    if (isAirborne) {
+	        double prevY = this.y;
 	        this.y += velocityY;
 	        this.x += velocityX;
 	        
@@ -239,8 +266,29 @@ public class Player  implements Runnable {
 	            velocityY = (GRAVITY * 15);
 	        }
 
+	        boolean landedOnPlatform = false;
+	        if (velocityY > 0 && this.playerHitBox != null) {
+	            for (Rectangle2D platform : GameTimer.platforms) {
+	                if (this.playerHitBox.intersects(platform)) {
+	                    double prevFeetY = prevY + (320 * SCALE);
+	                    if (prevFeetY <= platform.getMinY() + Math.max(15, velocityY)) { 
+	                        this.y = platform.getMinY() - (320 * SCALE);
+	                        this.groundY = this.y;
+	                        isAirborne = false;
+	                        velocityY = 0;
+	                        velocityX = 0;
+	                        landedOnPlatform = true;
+	                        if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
+	                            idle();
+	                        }
+	                        break;
+	                    }
+	                }
+	            }
+	        }
+
 	        // ground collision (will change when platforms are added)
-	        if (this.y >= groundY) {
+	        if (!landedOnPlatform && this.y >= groundY) {
 	            this.y = groundY;
 	            isAirborne = false;
 	            velocityY = 0;
@@ -253,8 +301,10 @@ public class Player  implements Runnable {
 	}
 
 	public void jump(boolean holdingLeft, boolean holdingRight) {
-		if (!isAirborne && !isHurt && !isDeath && !isBlock && !isBasic && !isHeavy && !isDash) {
+		if (!jumpKeyHeld && !isAirborne && !isHurt && !isDeath && !isBlock && !isBasic && !isHeavy && !isDash) {
+			jumpKeyHeld = true;
 			isAirborne = true;
+			groundY = GROUND_Y;
 			velocityY = JUMP_FORCE;
 			
 			if (holdingLeft) velocityX = -AIR_SPEED;
@@ -565,7 +615,8 @@ public class Player  implements Runnable {
 	}
 
 	public void basicAttk() {
-		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
+		if(!basicAttkKeyHeld && !isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
+			basicAttkKeyHeld = true;
 			canBlock = false; // you cant block while attacking
 			isBasic = true; // we set to indicate you're attacking
 			canBasic = false; // you can't cut your basic attack by another basic attack
@@ -575,7 +626,8 @@ public class Player  implements Runnable {
 	}
 
 	public void heavyAttk() {
-		if(!isHeavy && !isBasic && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
+		if(!heavyAttkKeyHeld && !isHeavy && !isBasic && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
+			heavyAttkKeyHeld = true;
 			canBlock = false; // you cant block while attacking
 			isHeavy = true; // we set to indicate you're attacking
 			canHeavy = false; // you can't cut your basic attack by another basic attack
@@ -657,6 +709,18 @@ public class Player  implements Runnable {
 		this.blockKeyHeld = false;
 	}
 
+	public void releaseJumpKey() {
+		this.jumpKeyHeld = false;
+	}
+
+	public void releaseBasicAttkKey() {
+		this.basicAttkKeyHeld = false;
+	}
+
+	public void releaseHeavyAttkKey() {
+		this.heavyAttkKeyHeld = false;
+	}
+
 	public void win() {
 		if(!isWin) {
 			//    		this.lives = 1;
@@ -701,6 +765,7 @@ public class Player  implements Runnable {
 		} 
 		else { // basic animation is finished
 			isBasic = false; 
+			if (isAirborne) state = State.JUMP;
 			if(whichPlayer == 1) { // player one
 				if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = false;
@@ -722,6 +787,7 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHeavy = false; 
+			if (isAirborne) state = State.JUMP;
 			if(whichPlayer == 1) { // player 1
 				if(GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
 					canHeavy = false;
@@ -761,6 +827,7 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHurt = false; 
+			if (isAirborne) state = State.JUMP;
 		}
 	}
 

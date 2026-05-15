@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.ArrayList;
+import javafx.geometry.Rectangle2D;
 import java.util.concurrent.TimeUnit;
 
 import javafx.animation.AnimationTimer;
@@ -32,6 +34,7 @@ public class GameTimer extends AnimationTimer{
 	private Scene scene;
 	
 	public static Set<KeyCode> activeKeys = Collections.synchronizedSet(new HashSet<>());
+	public static List<Rectangle2D> platforms = new ArrayList<>();
 	
 	private static final long FRAME_DURATION = 1000 / 24;
     
@@ -52,7 +55,7 @@ public class GameTimer extends AnimationTimer{
 	private Image backgroundImage;
 	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
 	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desert.png").toExternalForm());
-	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountain.png").toExternalForm());
+	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountainPlatform.png").toExternalForm());
 	private Image cityClean = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm());
 	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
 	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 70); 
@@ -123,12 +126,28 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void setBg(String bg) {
+		platforms.clear();
 		switch (bg) {
-		case "mountain": backgroundImage = mountain; break;
-		case "cityDirty": backgroundImage = cityDirty; break;
-		case "desert": backgroundImage = desert; break;
-		case "cityClean": backgroundImage = cityClean; break;
-		case "jungle": backgroundImage = jungle; break;
+		case "mountain": 
+			backgroundImage = mountain; 
+			// Example placeholder rock platform for mountain
+//			platforms.add(new Rectangle2D(50, 450, 200, 20));
+			platforms.add(new Rectangle2D(100, 475, 360, 20)); // left platform
+			platforms.add(new Rectangle2D(865, 475, 360, 20)); // right platform
+			platforms.add(new Rectangle2D(490, 315, 360, 20)); // middle platform
+			break;
+		case "cityDirty": 
+			backgroundImage = cityDirty; 
+			break;
+		case "desert": 
+			backgroundImage = desert; 
+			break;
+		case "cityClean": 
+			backgroundImage = cityClean; 
+			break;
+		case "jungle": 
+			backgroundImage = jungle; 
+			break;
 		}
 	}
 	
@@ -150,7 +169,7 @@ public class GameTimer extends AnimationTimer{
 					NetworkManager.sendKeyEvent(true, code);
 				}
             	
-            	doubleTapDash(code);
+//            	doubleTapDash(code);
 
             	if(p1KeyBinds.contains(code)) {
             	    p1PrevCode = code;
@@ -303,6 +322,8 @@ public class GameTimer extends AnimationTimer{
         
         if (activeKeys.contains(p1Jump)) {
             playerOne.jump(activeKeys.contains(p1Left), activeKeys.contains(p1Right));
+        } else {
+            playerOne.releaseJumpKey();
         }
 
         if (playerOne.isAirborne) {
@@ -335,6 +356,8 @@ public class GameTimer extends AnimationTimer{
         
         if (activeKeys.contains(p2Jump)) {
             playerTwo.jump(activeKeys.contains(p2Left), activeKeys.contains(p2Right));
+        } else {
+            playerTwo.releaseJumpKey();
         }
 
         if (playerTwo.isAirborne) {
@@ -380,10 +403,14 @@ public class GameTimer extends AnimationTimer{
 		if(activeKeys.contains(p1KeyBinds.get(3))) {
             playerOne.basicAttk();
             playerOne.setStartAttackTime(currentTime);
+        } else {
+            playerOne.releaseBasicAttkKey();
         }
         if(activeKeys.contains(p2KeyBinds.get(3))) {
             playerTwo.basicAttk();
             playerTwo.setStartAttackTime(currentTime);
+        } else {
+            playerTwo.releaseBasicAttkKey();
         }
 	}
 	
@@ -392,10 +419,14 @@ public class GameTimer extends AnimationTimer{
 		if(activeKeys.contains(p1KeyBinds.get(4))) {
             playerOne.heavyAttk();
             playerOne.setStartAttackTime(currentTime);
+        } else {
+            playerOne.releaseHeavyAttkKey();
         }
         if(activeKeys.contains(p2KeyBinds.get(4))) {
             playerTwo.heavyAttk();
             playerTwo.setStartAttackTime(currentTime);
+        } else {
+            playerTwo.releaseHeavyAttkKey();
         }
 	}
 
@@ -555,7 +586,7 @@ public class GameTimer extends AnimationTimer{
             if (!NetworkManager.isMultiplayer || NetworkManager.isHost) {
                 checkAttackCollision();
             }
-            dashCollisions(); 
+//            dashCollisions(); 
             this.updateWalk();
             this.updateBasicAttk();
             this.updateHeavyAttk();
