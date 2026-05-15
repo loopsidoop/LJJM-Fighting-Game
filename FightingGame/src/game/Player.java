@@ -25,7 +25,30 @@ public class Player  implements Runnable {
 	private static final long FRAME_DURATION = 1000 / 24; 
 	public static double SCALE = 0.40;
 
-	private enum State {IDLE, WALK_LEFT, WALK_RIGHT, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
+//	public static double JUMP_FORCE = -105.0 * SCALE;
+//	public static double GRAVITY = 9.0 * SCALE;
+//	public static double AIR_SPEED = GameTimer.set_spd * 1.0;
+//	public static double AIR_ACCELERATION = 5.0 * SCALE;
+//	public static double GROUND_Y = 500.0;
+
+	// define what you want the jump to look like (in pixels and frames)
+	public static double TARGET_JUMP_HEIGHT = 150.0; // How many pixels high they jump
+	public static double TARGET_APEX_FRAMES = 8.0;   // How many frames it takes to reach the top
+
+	// the game calculates the exact required physics automatically
+	public static double GRAVITY = (2 * TARGET_JUMP_HEIGHT) / (TARGET_APEX_FRAMES * TARGET_APEX_FRAMES);
+	public static double JUMP_FORCE = - (GRAVITY * TARGET_APEX_FRAMES); 
+
+	public static double AIR_SPEED = GameTimer.set_spd * 1.0;
+	public static double AIR_ACCELERATION = 5.0 * SCALE;
+	public static double GROUND_Y = 500.0;
+
+	private double velocityY = 0;
+	private double velocityX = 0;
+	public boolean isAirborne = false;
+	private double groundY = GROUND_Y;
+
+	private enum State {IDLE, WALK_LEFT, WALK_RIGHT, JUMP, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
 	private State state = State.IDLE;
 
 	private SpriteSheet idleSheet;
@@ -83,7 +106,7 @@ public class Player  implements Runnable {
 	private long lastFrameTime;
 
 	// Cooldown timer for blocking
-	private static final long BLOCK_COOLDOWN_NS = 500_000_000L; // 1.5 seconds
+	private static final long BLOCK_COOLDOWN_NS = 500_000_000L; // 5 ms
 	private long lastBlockEndTime = 0;
 	private boolean blockKeyHeld = false;
 
@@ -91,9 +114,10 @@ public class Player  implements Runnable {
 	private static volatile boolean running = true; 
 
 	// CONSTRUCTOR
-	public Player(double x, double y, String character, int isPlayer1) {
+	public Player(int x, int y, String character, int isPlayer1) {
 		this.x = x;
 		this.y = y;
+		this.groundY = GROUND_Y;
 		this.character = character;
 		this.whichPlayer = isPlayer1; // 1 for player one, 2 for player 2
 		this.facingRight = (this.whichPlayer == 1);
@@ -107,7 +131,7 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHurt.png", 10, 384, 384);
-			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerBlock.png", 5, 384, 384);
+			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerBlockBlue.png", 12, 384, 384);
 			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
@@ -126,24 +150,160 @@ public class Player  implements Runnable {
 	}
 
 	public void fight() {
-		long now = System.nanoTime();
-		if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
-			this.updatePlayer();
-			while(running) {
-				if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
-					running = false;
-					break;
-				}
-				try {
-					// Thread.sleep(0);
-				} catch (Exception e){}
+		while(running) {
+			long now = System.nanoTime();
+			if (now - lastFrameTime >= FRAME_DURATION * 1_000_000) {
+				this.applyPhysics();
+				this.updatePlayer();
+				lastFrameTime = now;
 			}
-			lastFrameTime = now;
+			if(this.winRounds == 2 || GameTimer.curRound == 3) { // stop the game
+				running = false;
+				break;
+			}
+			try {
+				Thread.sleep(1);
+			} catch (Exception e){}
 		}
-
 	}
 
 	// ----------------------------------------------------------------------------
+	
+//	public void applyPhysics() {
+//		if (isAirborne) {
+//			this.y += velocityY;
+//			this.x += velocityX;
+//			velocityY += GRAVITY;
+//			
+//	        // If the player is near the top of their jump (moving very slowly up or down)
+//	        if (Math.abs(velocityY) < (15.0 * SCALE)) { 
+//	            velocityY += GRAVITY * 0.4; // Apply only 40% gravity so they float momentarily
+//	        } else {
+//	            velocityY += GRAVITY;       // Otherwise, apply normal fast gravity
+//	        }
+//	        // ---------------------------
+//
+//			if (this.y >= groundY) {
+//				this.y = groundY;
+//				isAirborne = false;
+//				velocityY = 0;
+//				velocityX = 0;
+//				if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
+//					idle();
+//				}
+//			}
+//		}
+//	}
+	
+	public void applyPhysics() {
+	    if (isAirborne) {
+	        this.y += velocityY;
+	        this.x += velocityX;
+	        
+	        // avoid out of bounds
+	        this.updateHitBox(); // update hitbox to check the new tentative position
+	        if (this.playerHitBox != null) {
+	            // check left wall
+	            if (this.playerHitBox.getMinX() < 0) {
+	                this.x += (0 - this.playerHitBox.getMinX());
+	                this.velocityX = 0;
+	            } 
+	            // check right wall
+	            else if (this.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+	                this.x -= (this.playerHitBox.getMaxX() - Menu.WINDOW_WIDTH);
+	                this.velocityX = 0; 
+	            }
+	            
+	            // ceiling check
+	            if (this.playerHitBox.getMinY() < 0) { // bonk head on ceiling
+	                this.y += (0 - this.playerHitBox.getMinY());
+	                this.velocityY = 0; 
+	            }
+	        }
+	        
+	        // hang time and gravity logic
+	        // If moving slowly at the peak of the jump, apply lower gravity for a "float" effect
+	        if (Math.abs(velocityY) < (GRAVITY * 2)) { 
+	            velocityY += GRAVITY * 0.5; // 50% gravity at the apex
+	        } else {
+	            // apply normal gravity when ascending quickly or falling
+	            if (velocityY > 0) {
+	                velocityY += GRAVITY * 1.2; 
+	            } else {
+	                velocityY += GRAVITY;       
+	            }
+	        }
+
+	        // terminal velocity (cap falling speed so they don't fall through the floor)
+	        if (velocityY > (GRAVITY * 15)) {
+	            velocityY = (GRAVITY * 15);
+	        }
+
+	        // ground collision (will change when platforms are added)
+	        if (this.y >= groundY) {
+	            this.y = groundY;
+	            isAirborne = false;
+	            velocityY = 0;
+	            velocityX = 0;
+	            if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
+	                idle();
+	            }
+	        }
+	    }
+	}
+
+	public void jump(boolean holdingLeft, boolean holdingRight) {
+		if (!isAirborne && !isHurt && !isDeath && !isBlock && !isBasic && !isHeavy && !isDash) {
+			isAirborne = true;
+			velocityY = JUMP_FORCE;
+			
+			if (holdingLeft) velocityX = -AIR_SPEED;
+			else if (holdingRight) velocityX = AIR_SPEED;
+			else velocityX = 0;
+
+			state = State.JUMP;
+			frameIndex = 0;
+		}
+	}
+
+	public void airSteerLeft() {
+		if (isAirborne && !isHurt && !isBlock) {
+			// allow air strafing (Always update velocity)
+			velocityX -= AIR_ACCELERATION;
+			if (velocityX < -AIR_SPEED) velocityX = -AIR_SPEED;
+			
+			// lock Facing Direction (Only turn if NOT attacking)
+			if (!isBasic && !isHeavy) {
+			    facingRight = false;
+			}
+		}
+	}
+
+	public void airSteerRight() {
+		if (isAirborne && !isHurt && !isBlock) {
+			// allow Air Strafing (Always update velocity)
+			velocityX += AIR_ACCELERATION;
+			if (velocityX > AIR_SPEED) velocityX = AIR_SPEED;
+			
+			// lock Facing Direction (Only turn if NOT attacking)
+			if (!isBasic && !isHeavy) {
+			    facingRight = true;
+			}
+		}
+	}
+	
+	public void applyAirDrag() {
+	    if (isAirborne && !isHurt && !isBlock) {
+	        // reduce velocityX towards 0 when no keys are pressed
+	        if (velocityX > 0) {
+	            velocityX -= AIR_ACCELERATION;
+	            if (velocityX < 0) velocityX = 0; // set velocityX to 0 to avoid jittering
+	        } else if (velocityX < 0) {
+	            velocityX += AIR_ACCELERATION;
+	            if (velocityX > 0) velocityX = 0; // set velocityX to 0 to avoid jittering
+	        }
+	    }
+	}
 
 	// UPDATING HIT BOX
 	public void updateHitBox() {
@@ -366,7 +526,7 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			canBasic = true;
 			canHeavy = true;
-			canBlock = facingRight; // from original logic
+			canBlock = true;
 			this.state = State.WALK_LEFT;
 			this.facingRight = false;
 			this.x -= dist;
@@ -377,7 +537,7 @@ public class Player  implements Runnable {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			canBasic = true;
 			canHeavy = true;
-			canBlock = !facingRight; // from original logic
+			canBlock = true;
 			this.state = State.WALK_RIGHT;
 			this.facingRight = true;
 			this.x += dist;
@@ -441,9 +601,20 @@ public class Player  implements Runnable {
 			this.lives -= damageType;
 			this.facingRight = !attackerIsOnLeft; // force face attacker
 			
+			if (isAirborne) {
+				velocityY = JUMP_FORCE * 0.5;
+				velocityX = (attackerIsOnLeft ? 1 : -1) * (AIR_SPEED * 0.5);
+			}
+
 			if (this.lives <= 0) {
 			    this.death();
 			}
+		}
+	}
+
+	public void applyAirBlockKnockback(boolean attackerIsOnLeft) {
+		if (isAirborne && isBlock) {
+			velocityX = (attackerIsOnLeft ? 1 : -1) * AIR_SPEED;
 		}
 	}
 
@@ -753,6 +924,7 @@ public class Player  implements Runnable {
 		case HURT: return this.hurtSheet;
 		case DASH_LEFT: return this.dashSheetLeft;
 		case DASH_RIGHT: return this.dashSheetRight;
+		case JUMP: return this.idleSheet; // Default airborne sheet
 		case WIN: return this.winSheet;
 		case DEATH: return this.deathSheet;
 		default: return this.idleSheet;

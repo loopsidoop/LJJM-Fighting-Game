@@ -46,8 +46,8 @@ public class GameTimer extends AnimationTimer{
 	
 	private Player winner;
 	
-	public final static int P1_START_X = 100; public final static int P1_START_Y = 300;
-	public final static int P2_START_X = 1000; public final static int P2_START_Y = 300;
+	public final static int P1_START_X = 100; public final static int P1_START_Y = 500;
+	public final static int P2_START_X = 1000; public final static int P2_START_Y = 500;
 	
 	private Image backgroundImage;
 	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
@@ -251,18 +251,18 @@ public class GameTimer extends AnimationTimer{
         long currentTime = System.currentTimeMillis();
 
         if (p1KeyBinds.contains(code)) {
-            KeyCode rightKey = p1KeyBinds.get(1); // MOVE_RIGHT
-            KeyCode leftKey = p1KeyBinds.get(0);  // MOVE_LEFT
+            KeyCode rightKey = p1KeyBinds.get(2); // MOVE_RIGHT
+            KeyCode leftKey = p1KeyBinds.get(1);  // MOVE_LEFT
             
             if (code == rightKey) { 
                 if (p1KeyReleased && currentTime - p1LastRightDashTime >= DASH_COOLDOWN 
-                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerOne.isAirborne) {
                     playerOne.dashRight();
                     p1LastRightDashTime = currentTime;
                 }
             } else if (code == leftKey) { 
                 if (p1KeyReleased && currentTime - p1LastLeftDashTime >= DASH_COOLDOWN 
-                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerOne.isAirborne) {
                     playerOne.dashLeft();
                     p1LastLeftDashTime = currentTime;
                 }
@@ -273,18 +273,18 @@ public class GameTimer extends AnimationTimer{
         }
 
         if (p2KeyBinds.contains(code)) {
-            KeyCode rightKey = p2KeyBinds.get(1); // MOVE_RIGHT
-            KeyCode leftKey = p2KeyBinds.get(0);  // MOVE_LEFT
+            KeyCode rightKey = p2KeyBinds.get(2); // MOVE_RIGHT
+            KeyCode leftKey = p2KeyBinds.get(1);  // MOVE_LEFT
             
             if (code == rightKey) { 
                 if (p2KeyReleased && currentTime - p2LastRightDashTime >= DASH_COOLDOWN 
-                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerTwo.isAirborne) {
                     playerTwo.dashRight();
                     p2LastRightDashTime = currentTime;
                 }
             } else if (code == leftKey) { 
                 if (p2KeyReleased && currentTime - p2LastLeftDashTime >= DASH_COOLDOWN 
-                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerTwo.isAirborne) {
                     playerTwo.dashLeft();
                     p2LastLeftDashTime = currentTime;
                 }
@@ -296,57 +296,79 @@ public class GameTimer extends AnimationTimer{
     }
   
 	private void updateWalk() {
-	    KeyCode p1Left = p1KeyBinds.get(0);
-        KeyCode p1Right = p1KeyBinds.get(1);
-        KeyCode p1Block = p1KeyBinds.get(4);
+	    KeyCode p1Jump = p1KeyBinds.get(0);
+	    KeyCode p1Left = p1KeyBinds.get(1);
+        KeyCode p1Right = p1KeyBinds.get(2);
+        KeyCode p1Block = p1KeyBinds.get(5);
         
-        if (activeKeys.contains(p1Right) && !activeKeys.contains(p1Left)) {
-            if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p1Right)) { 
-                playerOne.moveRight(0);
-            } else {
-                playerOne.moveRight(player_move_spd); 
-            }
-        } 
-        else if (activeKeys.contains(p1Left) && !activeKeys.contains(p1Right)) {
-            if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMinX() < 0 && activeKeys.contains(p1Left)) { 
-                playerOne.moveLeft(0);
-            } else {
-                playerOne.moveLeft(player_move_spd);
-            }
-        } else if (!activeKeys.contains(p1Block)) {
-            playerOne.idle(); 
+        if (activeKeys.contains(p1Jump)) {
+            playerOne.jump(activeKeys.contains(p1Left), activeKeys.contains(p1Right));
         }
 
-        KeyCode p2Left = p2KeyBinds.get(0);
-        KeyCode p2Right = p2KeyBinds.get(1);
-        KeyCode p2Block = p2KeyBinds.get(4);
+        if (playerOne.isAirborne) {
+            if (activeKeys.contains(p1Left)) playerOne.airSteerLeft();
+            else if (activeKeys.contains(p1Right)) playerOne.airSteerRight();
+            else playerOne.applyAirDrag(); 
+        } else {
+            if (activeKeys.contains(p1Right) && !activeKeys.contains(p1Left)) {
+                if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p1Right)) { 
+                    playerOne.moveRight(0);
+                } else {
+                    playerOne.moveRight(player_move_spd); 
+                }
+            } 
+            else if (activeKeys.contains(p1Left) && !activeKeys.contains(p1Right)) {
+                if(playerOne.playerHitBox != null && playerOne.playerHitBox.getMinX() < 0 && activeKeys.contains(p1Left)) { 
+                    playerOne.moveLeft(0);
+                } else {
+                    playerOne.moveLeft(player_move_spd);
+                }
+            } else if (!activeKeys.contains(p1Block)) {
+                playerOne.idle(); 
+            }
+        }
+
+        KeyCode p2Jump = p2KeyBinds.get(0);
+        KeyCode p2Left = p2KeyBinds.get(1);
+        KeyCode p2Right = p2KeyBinds.get(2);
+        KeyCode p2Block = p2KeyBinds.get(5);
         
-        if (activeKeys.contains(p2Right) && !activeKeys.contains(p2Left)) {
-            if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p2Right)) { 
-                playerTwo.moveRight(0);
-            } else {
-                playerTwo.moveRight(player_move_spd); 
+        if (activeKeys.contains(p2Jump)) {
+            playerTwo.jump(activeKeys.contains(p2Left), activeKeys.contains(p2Right));
+        }
+
+        if (playerTwo.isAirborne) {
+            if (activeKeys.contains(p2Left)) playerTwo.airSteerLeft();
+            else if (activeKeys.contains(p2Right)) playerTwo.airSteerRight();
+            else playerTwo.applyAirDrag(); 
+        } else {
+            if (activeKeys.contains(p2Right) && !activeKeys.contains(p2Left)) {
+                if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH && activeKeys.contains(p2Right)) { 
+                    playerTwo.moveRight(0);
+                } else {
+                    playerTwo.moveRight(player_move_spd); 
+                }
+            } 
+            else if (activeKeys.contains(p2Left) && !activeKeys.contains(p2Right)) {
+                if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMinX() < 0 && activeKeys.contains(p2Left)) { 
+                    playerTwo.moveLeft(0);
+                } else {
+                    playerTwo.moveLeft(player_move_spd);
+                }
+            } else if (!activeKeys.contains(p2Block)) {
+                playerTwo.idle(); 
             }
-        } 
-        else if (activeKeys.contains(p2Left) && !activeKeys.contains(p2Right)) {
-            if(playerTwo.playerHitBox != null && playerTwo.playerHitBox.getMinX() < 0 && activeKeys.contains(p2Left)) { 
-                playerTwo.moveLeft(0);
-            } else {
-                playerTwo.moveLeft(player_move_spd);
-            }
-        } else if (!activeKeys.contains(p2Block)) {
-            playerTwo.idle(); 
         }
 	}
 	
 	private void updateBlock() {
-	    if(activeKeys.contains(p1KeyBinds.get(4))) {
+	    if(activeKeys.contains(p1KeyBinds.get(5))) {
             playerOne.block();
         } else {
             playerOne.releaseBlockKey();
         }
 
-        if(activeKeys.contains(p2KeyBinds.get(4))) {
+        if(activeKeys.contains(p2KeyBinds.get(5))) {
             playerTwo.block();
         } else {
             playerTwo.releaseBlockKey();
@@ -355,11 +377,11 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateBasicAttk() {
 		long currentTime = System.nanoTime();
-		if(activeKeys.contains(p1KeyBinds.get(2))) {
+		if(activeKeys.contains(p1KeyBinds.get(3))) {
             playerOne.basicAttk();
             playerOne.setStartAttackTime(currentTime);
         }
-        if(activeKeys.contains(p2KeyBinds.get(2))) {
+        if(activeKeys.contains(p2KeyBinds.get(3))) {
             playerTwo.basicAttk();
             playerTwo.setStartAttackTime(currentTime);
         }
@@ -367,11 +389,11 @@ public class GameTimer extends AnimationTimer{
 	
 	private void updateHeavyAttk() {
 		long currentTime = System.nanoTime();
-		if(activeKeys.contains(p1KeyBinds.get(3))) {
+		if(activeKeys.contains(p1KeyBinds.get(4))) {
             playerOne.heavyAttk();
             playerOne.setStartAttackTime(currentTime);
         }
-        if(activeKeys.contains(p2KeyBinds.get(3))) {
+        if(activeKeys.contains(p2KeyBinds.get(4))) {
             playerTwo.heavyAttk();
             playerTwo.setStartAttackTime(currentTime);
         }
@@ -392,6 +414,9 @@ public class GameTimer extends AnimationTimer{
                     } else if(playerOne.getIsHeavy()) {
                         playerTwo.hurt(2, attackerIsOnLeft);
                     }
+                } else {
+                    boolean attackerIsOnLeft = playerOne.getX() < playerTwo.getX();
+                    playerTwo.applyAirBlockKnockback(attackerIsOnLeft);
                 }
             }
         }
@@ -405,6 +430,9 @@ public class GameTimer extends AnimationTimer{
                     } else if(playerTwo.getIsHeavy()) {
                         playerOne.hurt(2, attackerIsOnLeft);
                     }
+                } else {
+                    boolean attackerIsOnLeft = playerTwo.getX() < playerOne.getX();
+                    playerOne.applyAirBlockKnockback(attackerIsOnLeft);
                 }
             }
         }
@@ -679,7 +707,7 @@ public class GameTimer extends AnimationTimer{
 		renderHealth();
 		renderTime();
 		
-		showHitBox();
+//		showHitBox();
 	}
 	
 	@Override
