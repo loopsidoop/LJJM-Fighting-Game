@@ -14,12 +14,12 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
@@ -47,25 +47,34 @@ public class JoinLobby extends AnimationTimer {
 
         VBox vbox = new VBox(20);
         vbox.setAlignment(Pos.CENTER);
-        vbox.setMaxWidth(400);
+        vbox.setMaxSize(500, VBox.USE_PREF_SIZE);
 
-        Text title = new Text("Local Servers");
-        title.setFont(Font.font("Verdana", FontWeight.BOLD, 30));
+        Text title = new Text("Available Hosts");
+        title.setFont(Font.loadFont(getClass().getResource("/resources/font/pixelFont.ttf").toExternalForm(), 30));
         title.setFill(Color.WHITE);
 
         serverList = new ListView<>();
         serverList.setPrefHeight(300);
+        serverList.setStyle(
+            "-fx-control-inner-background: #1a1a2e;" +
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 16px;"
+        );
 
         HBox btnBox = new HBox(20);
         btnBox.setAlignment(Pos.CENTER);
 
-        Button btnConnect = new Button("Connect");
-        btnConnect.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
-        btnConnect.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5;");
-        
-        Button btnBack = new Button("Back");
-        btnBack.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
-        btnBack.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5;");
+        Image joinImg   = new Image(getClass().getResource("/resources/images/ui/buttons/joinBtn.png").toExternalForm());
+        Image cancelImg = new Image(getClass().getResource("/resources/images/ui/buttons/cancelBtn.png").toExternalForm());
+       
+
+        Button btnConnect = new Button();
+        btnConnect.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        btnConnect.setGraphic(new ImageView(joinImg));
+
+        Button btnBack = new Button();
+        btnBack.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        btnBack.setGraphic(new ImageView(cancelImg));
 
         Menu.animateBtn(btnConnect);
         Menu.animateBtn(btnBack);
