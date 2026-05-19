@@ -112,7 +112,7 @@ public class PlayLobby extends AnimationTimer {
 			}
 		});
 		
-		this.root.getChildren().addAll(canvas, btnBack, btnGroup);
+		this.root.getChildren().addAll(canvas, btnGroup, btnBack);
 
         this.setStage();
         this.start();
