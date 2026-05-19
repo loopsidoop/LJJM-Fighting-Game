@@ -46,34 +46,34 @@ public class Select extends AnimationTimer{
 	private int p1SelectionX = 250; 
 	private int p2SelectionX = 650; 
 	private int selectionY = 300;
-	private String p1Character = "boxer"; 
-	private String p2Character = "boxer"; 
+	private String p1Character = "blueBoxer"; 
+	private String p2Character = "greenBoxer"; 
 	private boolean p1HasSelected = false;
 	private boolean p2HasSelected = false;
 	
 	private final int SPRITESHEET_TOTAL_FRAMES = 14;
 	
 	// sprite sheets
-	private SpriteSheet blueBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/blueBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet greenBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/greenBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet pinkBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/pinkBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet redBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/redBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet blueBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet greenBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet pinkBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet redBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
 	
-	private SpriteSheet blueBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/blueBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet greenBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/greenBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet pinkBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/pinkBoxerIdle.png", 14, 384, 384);
-	private SpriteSheet redBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/redBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet blueBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet greenBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet pinkBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet redBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
 	
-	private SpriteSheet blueBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/blueBoxerWin.png", 12, 384, 384);
-	private SpriteSheet greenBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/greenBoxerWin.png", 12, 384, 384);
-	private SpriteSheet pinkBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/pinkBoxerWin.png", 12, 384, 384);
-	private SpriteSheet redBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/redBoxerWin.png", 12, 384, 384);
+	private SpriteSheet blueBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
+	private SpriteSheet greenBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
+	private SpriteSheet pinkBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
+	private SpriteSheet redBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
 	
 	
-	private SpriteSheet blueBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/blueBoxerWin.png", 12, 384, 384);
-	private SpriteSheet greenBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/greenBoxerWin.png", 12, 384, 384);
-	private SpriteSheet pinkBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/pinkBoxerWin.png", 12, 384, 384);
-	private SpriteSheet redBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/redBoxerWin.png", 12, 384, 384);
+	private SpriteSheet blueBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
+	private SpriteSheet greenBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
+	private SpriteSheet pinkBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
+	private SpriteSheet redBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
 
 	// font
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);

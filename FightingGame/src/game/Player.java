@@ -127,19 +127,61 @@ public class Player  implements Runnable {
 		this.facingRight = (this.whichPlayer == 1);
 
 		// character select, load necessary spritesheets
-		if(character.equals("boxerBlue")) {
-			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
+		if(character.equals("blueBoxer")) {
+			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
 			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
 			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
 			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBasic.png", 11, 384, 384);
-			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavyFirst.png", 9, 512, 384);
-			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavySecond.png", 9, 512, 384);
-			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHurt.png", 10, 384, 384);
+			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHeavyFirst.png", 9, 512, 384);
+			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHeavySecond.png", 9, 512, 384);
+			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBlock.png", 8, 384, 384);
 			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
-			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDeath.png", 12, 512, 384);
+			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
+			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerLose.png", 12, 512, 384);
+		}
+		if(character.equals("greenBoxer")) {
+			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerBasic.png", 11, 384, 384);
+			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavyFirst.png", 9, 512, 384);
+			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavySecond.png", 9, 512, 384);
+			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHurt.png", 10, 384, 384);
+			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerBlock.png", 8, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
+			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerLose.png", 12, 512, 384);
+		}
+		if(character.equals("pinkBoxer")) {
+			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerBasic.png", 11, 384, 384);
+			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavyFirst.png", 9, 512, 384);
+			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavySecond.png", 9, 512, 384);
+			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHurt.png", 10, 384, 384);
+			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerBlock.png", 8, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
+			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerLose.png", 12, 512, 384);
+		}
+		if(character.equals("redBoxer")) {
+			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerBasic.png", 11, 384, 384);
+			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavyFirst.png", 9, 512, 384);
+			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavySecond.png", 9, 512, 384);
+			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHurt.png", 10, 384, 384);
+			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerBlock.png", 8, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
+			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerLose.png", 12, 512, 384);
 		}
 
 //        updateCurrentFrame(); // get the overall frame image (why not)
@@ -370,7 +412,7 @@ public class Player  implements Runnable {
 		double player_y_hitbox_size = (240 * SCALE);
 
 
-		if(facingRight) { // player One/Three (looking right)
+		if(facingRight) {
 			if(isHeavy) {
 				if(frameIndex >=7 && frameIndex <= 9) {
 					player_x_frame_dist_right += (104 * SCALE);
@@ -383,7 +425,7 @@ public class Player  implements Runnable {
 			}
 			playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 		}
-		else if(!facingRight) { // player Two/Four (looking left)
+		else if(!facingRight) { 
 			if(isHeavy) {
 				if(frameIndex >=7 && frameIndex <= 9) {
 					player_x_frame_dist_left -= (144 * SCALE);
@@ -398,7 +440,7 @@ public class Player  implements Runnable {
 		}
 		
 	
-		if(facingRight) { // player One/Three (looking right)
+		if(facingRight) { 
 			if(isBasic) {
 				if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
 					player_x_frame_dist_right += (104 * SCALE);
@@ -415,7 +457,7 @@ public class Player  implements Runnable {
 			}
 			playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 		}
-		else if(!facingRight) { // player Two/Four (looking left)
+		else if(!facingRight) { 
 			if(isBasic) {
 				if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
 					player_x_frame_dist_left -= (64 * SCALE);
@@ -896,9 +938,9 @@ public class Player  implements Runnable {
 			drawX = x - (48 * SCALE);
 		}
 
-		// we flip the image if you're player two/four
+		// we flip the image depending on direction
 		if ((!facingRight) && state != State.WALK_LEFT && state != State.WALK_RIGHT
-				&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2/4
+				&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { 
 			// adjust heavy animation
 			if(state == State.HEAVY) {
 				scaleX = -1; 
