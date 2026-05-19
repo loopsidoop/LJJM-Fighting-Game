@@ -11,9 +11,9 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import utils.SpriteSheet;
 
 public class PlayLobby extends AnimationTimer {
     private Stage stage;
@@ -29,11 +29,14 @@ public class PlayLobby extends AnimationTimer {
     private long lastFrameTime = 0;
     private static final long FRAME_DURATION = 1000 / 24;
     
-    // button image
-    private Image backImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
-    
+    // button images
+    private Image backImg  = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
+    private Image hostImg  = new Image(getClass().getResource("/resources/images/ui/buttons/hostBtn.png").toExternalForm());
+    private Image joinImg  = new Image(getClass().getResource("/resources/images/ui/buttons/joinBtn.png").toExternalForm());
+    private Image localImg = new Image(getClass().getResource("/resources/images/ui/buttons/localBtn.png").toExternalForm());
+
     // bg image
-    private Image bgImg = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm()); 
+    private Image bgImg = new Image(getClass().getResource("/resources/images/background/lobbyBg.png").toExternalForm());
     
     public PlayLobby(Stage stage) {
         this.stage = stage;
@@ -54,25 +57,25 @@ public class PlayLobby extends AnimationTimer {
 	    btnBack.setTranslateY(50); 
 	    
 		// host button
-		Button btnHost = new Button("Host Game");
-		btnHost.setStyle("-fx-background-color: #ff8c00; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold; -fx-min-width: 200;");
-		StackPane.setAlignment(btnHost, Pos.CENTER_LEFT);  
-		btnHost.setTranslateX(100);  
-		btnHost.setTranslateY(-200); 
+		Button btnHost = new Button();
+		btnHost.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+		btnHost.setGraphic(new ImageView(hostImg));
 
 		// join button
-		Button btnJoin = new Button("Join Game");
-		btnJoin.setStyle("-fx-background-color: #ff8c00; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold; -fx-min-width: 200;");
-		StackPane.setAlignment(btnJoin, Pos.CENTER_LEFT);  
-		btnJoin.setTranslateX(100);  
-		btnJoin.setTranslateY(-100);
+		Button btnJoin = new Button();
+		btnJoin.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+		btnJoin.setGraphic(new ImageView(joinImg));
 
 		// local button
-		Button btnLocal = new Button("Local Play");
-		btnLocal.setStyle("-fx-background-color: #ff8c00; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold; -fx-min-width: 200;");
-		StackPane.setAlignment(btnLocal, Pos.CENTER_LEFT);  
-		btnLocal.setTranslateX(100);  
-		btnLocal.setTranslateY(0);
+		Button btnLocal = new Button();
+		btnLocal.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+		btnLocal.setGraphic(new ImageView(localImg));
+
+		// group the three buttons horizontally
+		HBox btnGroup = new HBox(40, btnHost, btnJoin, btnLocal);
+		btnGroup.setAlignment(Pos.CENTER);
+		StackPane.setAlignment(btnGroup, Pos.CENTER);
+		btnGroup.setTranslateY(50);
 
 		// animate the buttons
 		Menu.animateBtn(btnBack);
@@ -109,7 +112,7 @@ public class PlayLobby extends AnimationTimer {
 			}
 		});
 		
-		this.root.getChildren().addAll(canvas, btnBack, btnHost, btnJoin, btnLocal);
+		this.root.getChildren().addAll(canvas, btnBack, btnGroup);
 
         this.setStage();
         this.start();
