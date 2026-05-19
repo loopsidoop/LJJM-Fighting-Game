@@ -127,15 +127,15 @@ public class Player  implements Runnable {
 		this.facingRight = (this.whichPlayer == 1);
 
 		// character select, load necessary spritesheets
-		if(character.equals("boxer")) {
+		if(character.equals("boxerBlue")) {
 			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
 			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
 			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
-			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerBasicBlue.png", 11, 384, 384);
+			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBasic.png", 11, 384, 384);
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerHurt.png", 10, 384, 384);
-			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerBlockBlue.png", 12, 384, 384);
+			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBlock.png", 8, 384, 384);
 			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
@@ -369,72 +369,72 @@ public class Player  implements Runnable {
 		double player_x_hitbox_size = (136 * SCALE);
 		double player_y_hitbox_size = (240 * SCALE);
 
-		if(character == "boxer") {
-			if(facingRight) { // player One/Three (looking right)
-				if(isHeavy) {
-					if(frameIndex >=7 && frameIndex <= 9) {
-						player_x_frame_dist_right += (104 * SCALE);
-						player_x_hitbox_size = (176 * SCALE);
-					}
-					else if(frameIndex >=10 && frameIndex <= 15) {
-						player_x_frame_dist_right += (104 * SCALE);
-						player_x_hitbox_size = (88 * SCALE);
-					}
+
+		if(facingRight) { // player One/Three (looking right)
+			if(isHeavy) {
+				if(frameIndex >=7 && frameIndex <= 9) {
+					player_x_frame_dist_right += (104 * SCALE);
+					player_x_hitbox_size = (176 * SCALE);
 				}
-				playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
-			}
-			else if(!facingRight) { // player Two/Four (looking left)
-				if(isHeavy) {
-					if(frameIndex >=7 && frameIndex <= 9) {
-						player_x_frame_dist_left -= (144 * SCALE);
-						player_x_hitbox_size = (184 * SCALE);
-					}
-					else if(frameIndex >=10 && frameIndex <= 15) {
-						player_x_frame_dist_left -= (72 * SCALE);
-						player_x_hitbox_size = (88 * SCALE);
-					}
+				else if(frameIndex >=10 && frameIndex <= 15) {
+					player_x_frame_dist_right += (104 * SCALE);
+					player_x_hitbox_size = (88 * SCALE);
 				}
-				playerHitBox = new Rectangle2D(player_x_frame_dist_left, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 			}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 		}
-		else {
-			if(facingRight) { // player One/Three (looking right)
-				if(isBasic) {
-					if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
-						player_x_frame_dist_right += (104 * SCALE);
-						player_x_hitbox_size = (200 * SCALE);
-					}
+		else if(!facingRight) { // player Two/Four (looking left)
+			if(isHeavy) {
+				if(frameIndex >=7 && frameIndex <= 9) {
+					player_x_frame_dist_left -= (144 * SCALE);
+					player_x_hitbox_size = (184 * SCALE);
 				}
-				else if(isHeavy) {
-					if(frameIndex >= 10 && frameIndex <= 15) {
-						player_x_hitbox_size = (240 * SCALE);
-					}
-					else if(frameIndex >= 16 && frameIndex <= 19) {
-						player_x_hitbox_size = (158 * SCALE);
-					}
+				else if(frameIndex >=10 && frameIndex <= 15) {
+					player_x_frame_dist_left -= (72 * SCALE);
+					player_x_hitbox_size = (88 * SCALE);
 				}
-				playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 			}
-			else if(!facingRight) { // player Two/Four (looking left)
-				if(isBasic) {
-					if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
-						player_x_frame_dist_left -= (64 * SCALE);
-					}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_left, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
+		}
+		
+	
+		if(facingRight) { // player One/Three (looking right)
+			if(isBasic) {
+				if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
+					player_x_frame_dist_right += (104 * SCALE);
+					player_x_hitbox_size = (200 * SCALE);
 				}
-				else if(isHeavy) {
-					if(frameIndex >= 10 && frameIndex <= 15) {
-						player_x_frame_dist_left -= (112 * SCALE);
-						player_x_hitbox_size = (240 * SCALE);
-					}
-					else if(frameIndex >= 16 && frameIndex <= 19) {
-						player_x_frame_dist_left -= (40 * SCALE);
-						player_x_hitbox_size = (176 * SCALE);
-					}
-				}
-				playerHitBox = new Rectangle2D(player_x_frame_dist_left, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 			}
+			else if(isHeavy) {
+				if(frameIndex >= 10 && frameIndex <= 15) {
+					player_x_hitbox_size = (240 * SCALE);
+				}
+				else if(frameIndex >= 16 && frameIndex <= 19) {
+					player_x_hitbox_size = (158 * SCALE);
+				}
+			}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_right, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
+		}
+		else if(!facingRight) { // player Two/Four (looking left)
+			if(isBasic) {
+				if(frameIndex >= 7 && frameIndex <= 12 && isBasic) {
+					player_x_frame_dist_left -= (64 * SCALE);
+				}
+			}
+			else if(isHeavy) {
+				if(frameIndex >= 10 && frameIndex <= 15) {
+					player_x_frame_dist_left -= (112 * SCALE);
+					player_x_hitbox_size = (240 * SCALE);
+				}
+				else if(frameIndex >= 16 && frameIndex <= 19) {
+					player_x_frame_dist_left -= (40 * SCALE);
+					player_x_hitbox_size = (176 * SCALE);
+				}
+			}
+			playerHitBox = new Rectangle2D(player_x_frame_dist_left, player_y_frame_dist, player_x_hitbox_size, player_y_hitbox_size);
 		}
 	}
+	
 
 	// UPDATING ATTACK BOX
 	public void updateAttackBox() {
@@ -450,88 +450,48 @@ public class Player  implements Runnable {
 		double basicAttkXSize = 0;
 		double basicAttkYSize = 0;
 
-		this.playerAttackBox = new Rectangle2D(0,0,0,0); // initialize it at nothing
-		if(this.character == "boxer") {
-			if ((facingRight) && !isHurt && !isBlock) { // looking right
-				if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
-					basicAttkXFrameDistRight += (240 * SCALE);
-					basicAttkYFrameDist += (168 * SCALE);
-					basicAttkXSize = (104 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
-					basicAttkXFrameDistRight += (208 * SCALE);
-					basicAttkYFrameDist += (184 * SCALE);
-					basicAttkXSize = (232 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				this.playerAttackBox = new Rectangle2D(
-						basicAttkXFrameDistRight, 
-						basicAttkYFrameDist,
-						basicAttkXSize,
-						basicAttkYSize);
-			}
-			else if ((!facingRight)  && !isHurt && !isBlock) { // looking left
-				if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
-					basicAttkXFrameDistLeft += (40 * SCALE);
-					basicAttkYFrameDist += (168 * SCALE);
-					basicAttkXSize = (104 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
-					basicAttkXFrameDistLeft -= (56 * SCALE);
-					basicAttkYFrameDist += (184 * SCALE);
-					basicAttkXSize = (232 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
 
-				this.playerAttackBox = new Rectangle2D(
-						basicAttkXFrameDistLeft, 
-						basicAttkYFrameDist,
-						basicAttkXSize,
-						basicAttkYSize);
-			}        	
-		}
-		else { // knight
-			if ((facingRight) && !isHurt && !isBlock) { // looking right
-				if((frameIndex == 7 || frameIndex == 8 || frameIndex == 9) && isBasic) {
-					basicAttkXFrameDistRight += (232 * SCALE);
-					basicAttkYFrameDist += (192 * SCALE);
-					basicAttkXSize = (200 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				else if(isHeavy && (frameIndex >= 10 && frameIndex <= 12)) {
-					basicAttkXFrameDistRight += (104 * SCALE);
-					basicAttkYFrameDist += (192 * SCALE);
-					basicAttkXSize = (416 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				this.playerAttackBox = new Rectangle2D(
-						basicAttkXFrameDistRight, 
-						basicAttkYFrameDist,
-						basicAttkXSize,
-						basicAttkYSize);
+		if ((facingRight) && !isHurt && !isBlock) { // looking right
+			if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
+				basicAttkXFrameDistRight += (240 * SCALE);
+				basicAttkYFrameDist += (168 * SCALE);
+				basicAttkXSize = (104 * SCALE);
+				basicAttkYSize = (40 * SCALE);
 			}
-			else if ((!facingRight)  && !isHurt && !isBlock) { // looking left
-				if((frameIndex == 7 || frameIndex == 8 || frameIndex == 9) && isBasic) {
-					basicAttkXFrameDistLeft -= (48 * SCALE);
-					basicAttkYFrameDist += (192 * SCALE);
-					basicAttkXSize = (200 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				else if(isHeavy && (frameIndex >= 10 && frameIndex <= 12)) {
-					basicAttkXFrameDistLeft -= (144 * SCALE);
-					basicAttkYFrameDist += (192 * SCALE);
-					basicAttkXSize = (416 * SCALE);
-					basicAttkYSize = (40 * SCALE);
-				}
-				this.playerAttackBox = new Rectangle2D(
-						basicAttkXFrameDistLeft, 
-						basicAttkYFrameDist,
-						basicAttkXSize,
-						basicAttkYSize);
-			}     
+			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
+				basicAttkXFrameDistRight += (208 * SCALE);
+				basicAttkYFrameDist += (184 * SCALE);
+				basicAttkXSize = (232 * SCALE);
+				basicAttkYSize = (40 * SCALE);
+			}
+			this.playerAttackBox = new Rectangle2D(
+					basicAttkXFrameDistRight, 
+					basicAttkYFrameDist,
+					basicAttkXSize,
+					basicAttkYSize);
 		}
+		else if ((!facingRight)  && !isHurt && !isBlock) { // looking left
+			if((frameIndex == 4 || frameIndex == 5 || frameIndex == 6) && isBasic) {
+				basicAttkXFrameDistLeft += (40 * SCALE);
+				basicAttkYFrameDist += (168 * SCALE);
+				basicAttkXSize = (104 * SCALE);
+				basicAttkYSize = (40 * SCALE);
+			}
+			else if(isHeavy && (frameIndex >= 7 && frameIndex <= 9)) {
+				basicAttkXFrameDistLeft -= (56 * SCALE);
+				basicAttkYFrameDist += (184 * SCALE);
+				basicAttkXSize = (232 * SCALE);
+				basicAttkYSize = (40 * SCALE);
+			}
+
+			this.playerAttackBox = new Rectangle2D(
+					basicAttkXFrameDistLeft, 
+					basicAttkYFrameDist,
+					basicAttkXSize,
+					basicAttkYSize);
+		}        	
+		
+
 
 	}
 
@@ -930,27 +890,27 @@ public class Player  implements Runnable {
 		double drawX = x; 
 		double scaleX = 1;
 
-		if (this.character == "boxer") {
-			// adjust the heavy animation
-			if((facingRight) && state == State.HEAVY) {
-				drawX = x - (48 * SCALE);
-			}
 
-			// we flip the image if you're player two/four
-			if ((!facingRight) && state != State.WALK_LEFT && state != State.WALK_RIGHT
-					&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2/4
-				// adjust heavy animation
-				if(state == State.HEAVY) {
-					scaleX = -1; 
-					drawX = x + (frameWidth * SCALE) - (80 * SCALE);
-				}
-				else {
-					scaleX = -1; 
-					drawX = x + (frameWidth * SCALE);
-				}
-
-			}
+		// adjust the heavy animation
+		if((facingRight) && state == State.HEAVY) {
+			drawX = x - (48 * SCALE);
 		}
+
+		// we flip the image if you're player two/four
+		if ((!facingRight) && state != State.WALK_LEFT && state != State.WALK_RIGHT
+				&& state != State.DASH_LEFT && state != State.DASH_RIGHT) { // player 2/4
+			// adjust heavy animation
+			if(state == State.HEAVY) {
+				scaleX = -1; 
+				drawX = x + (frameWidth * SCALE) - (80 * SCALE);
+			}
+			else {
+				scaleX = -1; 
+				drawX = x + (frameWidth * SCALE);
+			}
+
+		}
+		
 
 		gc.save(); 
 		gc.scale(scaleX, 1); 
@@ -1108,6 +1068,17 @@ public class Player  implements Runnable {
 
 	public void initialLives() {
 		this.lives = 10;
+		this.isDeath = false;
+		this.isHurt = false;
+		this.isWin = false;
+		this.finishedDeath = false;
+		this.finishedWin = false;
+		this.isBasic = false;
+		this.isHeavy = false;
+		this.isBlock = false;
+		this.isDash = false;
+		this.state = State.IDLE;
+		this.frameIndex = 0;
 	}
 
 	public void setLives(int d) {

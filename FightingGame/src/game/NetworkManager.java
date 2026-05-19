@@ -33,9 +33,16 @@ public class NetworkManager {
     public static final byte PACKET_JOIN_ACCEPT = 5;
     public static final byte PACKET_LOBBY_FULL = 6;
 
+    public static final byte PACKET_PLAY_AGAIN = 7;
+    public static final byte PACKET_OPPONENT_LEFT = 8;
+    public static final byte PACKET_MATCH_OVER = 9;
+
     public static Consumer<String> onArenaUpdate;
     public static java.util.function.Consumer<Integer> onClientReady;
+    public static java.util.function.Consumer<Integer> onMatchOver;
     public static Runnable onStartGame;
+    public static Runnable onPlayAgain;
+    public static Runnable onOpponentLeft;
 
     public static int localPlayerId = 1; // 1 = Host, 2,3,4 = Clients
     
@@ -378,6 +385,22 @@ public class NetworkManager {
             Platform.runLater(() -> {
                 if (onStartGame != null) onStartGame.run();
             });
+        // THIS IS A PLAY AGAIN PACKET
+        } else if (packetType == PACKET_PLAY_AGAIN) {
+            Platform.runLater(() -> {
+                if (onPlayAgain != null) onPlayAgain.run();
+            });
+        // THIS IS AN OPPONENT LEFT PACKET
+        } else if (packetType == PACKET_OPPONENT_LEFT) {
+            Platform.runLater(() -> {
+                if (onOpponentLeft != null) onOpponentLeft.run();
+            });
+        // THIS IS A MATCH OVER PACKET
+        } else if (packetType == PACKET_MATCH_OVER) {
+            int winnerId = inStream.readInt();
+            Platform.runLater(() -> {
+                if (onMatchOver != null) onMatchOver.accept(winnerId);
+            });
         }
     }
 
@@ -451,6 +474,50 @@ public class NetworkManager {
             } else if (clientOut != null) {
                 clientOut.writeByte(PACKET_START_GAME);
                 clientOut.flush();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendPlayAgain() {
+        try {
+            if (isHost) {
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_PLAY_AGAIN);
+                    connectedClient.out.flush();
+                }
+            } else if (clientOut != null) {
+                clientOut.writeByte(PACKET_PLAY_AGAIN);
+                clientOut.flush();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendOpponentLeft() {
+        try {
+            if (isHost) {
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_OPPONENT_LEFT);
+                    connectedClient.out.flush();
+                }
+            } else if (clientOut != null) {
+                clientOut.writeByte(PACKET_OPPONENT_LEFT);
+                clientOut.flush();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendMatchOver(int winnerId) {
+        try {
+            if (isHost && connectedClient != null) {
+                connectedClient.out.writeByte(PACKET_MATCH_OVER);
+                connectedClient.out.writeInt(winnerId);
+                connectedClient.out.flush();
             }
         } catch (IOException e) {
             e.printStackTrace();
