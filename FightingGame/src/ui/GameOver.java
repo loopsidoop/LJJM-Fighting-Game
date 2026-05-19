@@ -15,6 +15,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
+import javafx.scene.control.Label;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import game.NetworkManager;
 
 public class GameOver {
 
@@ -71,6 +75,11 @@ public class GameOver {
 		this.setStage();
 	}
 
+	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);
+	private Label statusLabel;
+	private boolean localReady = false;
+	private boolean opponentReady = false;
+
 	private void setStage() {
 		// set bg & bg overlay
 		gc.drawImage(backgroundImage, 0, 0);
@@ -107,16 +116,55 @@ public class GameOver {
 		Menu.animateBtn(btnHome);
 		Menu.animateBtn(btnAgain);
 
+		// status label
+		statusLabel = new Label("");
+		if (pixelFont != null) {
+		    statusLabel.setFont(pixelFont);
+		} else {
+		    statusLabel.setStyle("-fx-font-size: 30px; -fx-font-family: 'Arial';");
+		}
+		statusLabel.setTextFill(Color.WHITE);
+		StackPane.setAlignment(statusLabel, Pos.CENTER);
+		statusLabel.setTranslateY(100);
+		this.root.getChildren().add(statusLabel);
+
+		if (NetworkManager.isMultiplayer) {
+		    NetworkManager.onPlayAgain = () -> {
+		        opponentReady = true;
+		        if (localReady) {
+		            switchToSelection(stage);
+		        }
+		    };
+		    NetworkManager.onOpponentLeft = () -> {
+		        btnAgain.setDisable(true);
+		        statusLabel.setText("Opponent has left the game");
+		    };
+		}
+
 		// set action to button when clicked
 		btnHome.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
+			    if (NetworkManager.isMultiplayer) {
+			        NetworkManager.sendOpponentLeft();
+			        // NetworkManager.shutdown(); 
+			    }
 				switchToMainMenu(stage);
 			}
 		});
 		
 		btnAgain.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
-				switchToSelection(stage);
+			    if (NetworkManager.isMultiplayer) {
+			        localReady = true;
+			        NetworkManager.sendPlayAgain();
+			        btnAgain.setDisable(true);
+			        statusLabel.setText("Waiting for opponent...");
+			        if (opponentReady) {
+			            switchToSelection(stage);
+			        }
+			    } else {
+				    switchToSelection(stage);
+			    }
 			}
 		});
 		

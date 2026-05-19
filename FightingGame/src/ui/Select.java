@@ -46,24 +46,43 @@ public class Select extends AnimationTimer{
 	private int p1SelectionX = 250; 
 	private int p2SelectionX = 650; 
 	private int selectionY = 300;
-	private String p1Character = "boxer"; 
-	private String p2Character = "boxer"; 
+	private String p1Character = "blueBoxer"; 
+	private String p2Character = "greenBoxer"; 
 	private boolean p1HasSelected = false;
 	private boolean p2HasSelected = false;
 	
 	private final int SPRITESHEET_TOTAL_FRAMES = 14;
 	
 	// sprite sheets
-	private SpriteSheet boxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);;
-	private SpriteSheet boxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BoxerIdle.png", 14, 384, 384);
+	private SpriteSheet blueBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet greenBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet pinkBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet redBoxerIdleP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
 	
-	private SpriteSheet boxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
-	private SpriteSheet boxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BoxerWin.png", 12, 384, 384);
+	private SpriteSheet blueBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet greenBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet pinkBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
+	private SpriteSheet redBoxerIdleP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
 	
+	private SpriteSheet blueBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
+	private SpriteSheet greenBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
+	private SpriteSheet pinkBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
+	private SpriteSheet redBoxerSelectedP1 = new SpriteSheet(p1SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
+	
+	
+	private SpriteSheet blueBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
+	private SpriteSheet greenBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
+	private SpriteSheet pinkBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
+	private SpriteSheet redBoxerSelectedP2 = new SpriteSheet(p2SelectionX, selectionY,"/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
+
+	// font
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);
 	
+	// images
 	private Image leftImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
 	private Image rightImg = new Image(getClass().getResource("/resources/images/ui/buttons/rightBtn.png").toExternalForm());
+	private Image startImg = new Image(getClass().getResource("/resources/images/ui/buttons/startBtn.png").toExternalForm());
+	
 	
 	private boolean havePlayersSelected = false;
 	private boolean doneWithCharSelect = false;
@@ -140,11 +159,75 @@ public class Select extends AnimationTimer{
 	}
 	
 	private void cycleCharacterLeft(int playerNum) {
-	    // disabled for now, only boxer is available
+		// ordering: blue red pink green
+		if (playerNum == 1) { // player 1
+	        switch (p1Character) {
+	            case "blueBoxer":
+	                p1Character = "redBoxer";
+	                break;
+	            case "redBoxer":
+	                p1Character = "pinkBoxer";
+	                break;
+	            case "pinkBoxer":
+	                p1Character = "greenBoxer";
+	                break;
+	            case "greenBoxer":
+	                p1Character = "blueBoxer";
+	                break;
+	        }
+		}
+		else {
+	        switch (p2Character) {
+            case "blueBoxer":
+            	p2Character = "redBoxer";
+                break;
+            case "redBoxer":
+            	p2Character = "pinkBoxer";
+                break;
+            case "pinkBoxer":
+            	p2Character = "greenBoxer";
+                break;
+            case "greenBoxer":
+            	p2Character = "blueBoxer";
+                break;
+	        }
+		}
     }
 	
 	private void cycleCharacterRight(int playerNum) {
-        // disabled for now, only boxer is available
+		// ordering: blue green pink red
+		if (playerNum == 1) { // player 1
+	        switch (p1Character) {
+	            case "blueBoxer":
+	                p1Character = "greenBoxer";
+	                break;
+	            case "greenBoxer":
+	                p1Character = "pinkBoxer";
+	                break;
+	            case "pinkBoxer":
+	                p1Character = "redBoxer";
+	                break;
+	            case "redBoxer":
+	                p1Character = "blueBoxer";
+	                break;
+	        }
+		}
+		else {
+	        switch (p2Character) {
+            case "blueBoxer":
+            	p2Character = "greenBoxer";
+                break;
+            case "greenBoxer":
+            	p2Character = "pinkBoxer";
+                break;
+            case "pinkBoxer":
+            	p2Character = "redBoxer";
+                break;
+            case "redBoxer":
+            	p2Character = "blueBoxer";
+                break;
+	        }
+		}
     }
 	
 	private void cycleBGLeft() {
@@ -201,6 +284,7 @@ public class Select extends AnimationTimer{
 	}
 	
 	private void addBgBtns() {
+		// left button
         Button btnLeft = new Button();
         ImageView btnLeftImg = new ImageView(leftImg);
         btnLeft.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); 
@@ -208,6 +292,7 @@ public class Select extends AnimationTimer{
 		StackPane.setAlignment(btnLeft, Pos.CENTER_LEFT);  
 		btnLeft.setTranslateX(50);  
 		
+		// right button
 		Button btnRight = new Button();
         ImageView btnRightImg = new ImageView(rightImg);
         btnRight.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;"); 
@@ -215,20 +300,24 @@ public class Select extends AnimationTimer{
 		StackPane.setAlignment(btnRight, Pos.CENTER_RIGHT);  
 		btnRight.setTranslateX(-50);  
 		
+		// custom ready for multiplayer
 		Button btnReady = new Button("READY");
 		btnReady.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 24px; -fx-font-weight: bold;");
 		StackPane.setAlignment(btnReady, Pos.CENTER);  		
 
+		// default p1, not yet ready
 		javafx.scene.control.Label p1ReadyLabel = new javafx.scene.control.Label("P1: Not Ready");
 		p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
 		StackPane.setAlignment(p1ReadyLabel, Pos.CENTER_LEFT);
 		p1ReadyLabel.setTranslateX(p1SelectionX + 50); p1ReadyLabel.setTranslateY(150);
 
+		// default p2, not yet ready
 		javafx.scene.control.Label p2ReadyLabel = new javafx.scene.control.Label("P2: Not Ready");
 		p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
 		StackPane.setAlignment(p2ReadyLabel, Pos.CENTER_LEFT);
 		p2ReadyLabel.setTranslateX(p2SelectionX + 50); p2ReadyLabel.setTranslateY(150);
 
+		// only host can ready
 		if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isHost) {
 			btnLeft.setDisable(true);
 			btnRight.setDisable(true);
@@ -236,6 +325,7 @@ public class Select extends AnimationTimer{
 
 		Menu.animateBtn(btnLeft); Menu.animateBtn(btnRight); Menu.animateBtn(btnReady);
 
+		// only host can change bg (left and right)
 		btnLeft.setOnAction(new EventHandler<ActionEvent>() {
 			public void handle(ActionEvent e) {
 				cycleBGLeft();
@@ -252,14 +342,16 @@ public class Select extends AnimationTimer{
 				}
 			}
 		});
+		
+		// players ready action
 		btnReady.setOnAction(new EventHandler<ActionEvent>() { 
 			public void handle(ActionEvent e) {
 				btnReady.setDisable(true);
 				if (game.NetworkManager.isMultiplayer) {
-				    // Everyone marks themselves ready
+				    // everyone marks themselves ready
 					game.NetworkManager.sendClientReady(); 
 					
-					// Update local label
+					// update local label
 					if(game.NetworkManager.localPlayerId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 					if(game.NetworkManager.localPlayerId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 					
@@ -273,6 +365,7 @@ public class Select extends AnimationTimer{
 			}
 		});
 
+		// update arena in the network
 		game.NetworkManager.onArenaUpdate = (arenaName) -> {
 			this.background = arenaName;
 			switch (arenaName) {
@@ -284,12 +377,14 @@ public class Select extends AnimationTimer{
 			}
 		};
 
+		// client side ready
 		game.NetworkManager.onClientReady = (rId) -> {
 		    if (rId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
 		    if (rId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
   			if(game.NetworkManager.isHost) checkStartGame();
   		};
 
+  		// start game
 		game.NetworkManager.onStartGame = () -> {
 			Game gameObj = new Game(stage, p1Character, p2Character, background, mediaPlayer);
 			stage.setScene(gameObj.getScene());
@@ -315,13 +410,19 @@ public class Select extends AnimationTimer{
 	    
 		if (!hasSel) {
 			switch (character) {
-			case "boxer": return p==1?boxerIdleP1 : boxerIdleP2;
-			default: return p==1?boxerIdleP1 : boxerIdleP2;
+			case "blueBoxer": return p==1?blueBoxerIdleP1 : blueBoxerIdleP2;
+			case "greenBoxer": return p==1?greenBoxerIdleP1 : greenBoxerIdleP2;
+			case "pinkBoxer": return p==1?pinkBoxerIdleP1 : pinkBoxerIdleP2;
+			case "redBoxer": return p==1?redBoxerIdleP1 : redBoxerIdleP2;
+			default: return p==1?blueBoxerIdleP1 : greenBoxerIdleP2;
 			}
 		} else {
 			switch (character) {
-			case "boxer": return p==1?boxerSelectedP1 : boxerSelectedP2;
-			default: return p==1?boxerIdleP1 : boxerIdleP2;
+			case "blueBoxer": return p==1?blueBoxerSelectedP1 : blueBoxerSelectedP2;
+			case "greenBoxer": return p==1?greenBoxerSelectedP1 : greenBoxerSelectedP2;
+			case "pinkBoxer": return p==1?pinkBoxerSelectedP1 : pinkBoxerSelectedP2;
+			case "redBoxer": return p==1?redBoxerSelectedP1 : redBoxerSelectedP2;
+			default: return p==1?blueBoxerSelectedP1 : greenBoxerSelectedP2;
 			}
 		}
 	}
