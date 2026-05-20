@@ -103,8 +103,10 @@ public class NetworkManager {
         // thread for LAN discovery (UDP)
         new Thread(() -> {
         	// temporary UDP socket for client connection to host
-            try (DatagramSocket udpSocket = new DatagramSocket(
-        new java.net.InetSocketAddress(getLocalLanIp(), 0))) { 
+            InetAddress lanIp = getLocalLanIp();
+            try (DatagramSocket udpSocket = lanIp != null
+                    ? new DatagramSocket(new java.net.InetSocketAddress(lanIp, 0))
+                    : new DatagramSocket()) {
                 udpSocket.setBroadcast(true); // host can broadcast its ip to client
                 String msg = "GAME_SERVER_ACTIVE_LABAN_JAN"; // secret ping message hehehe
                 byte[] buffer = msg.getBytes();
@@ -608,6 +610,29 @@ public class NetworkManager {
         udpListenerThread.start();
     }
     
+    private static InetAddress getLocalLanIp() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface iface = interfaces.nextElement();
+                if (iface.isLoopback() || !iface.isUp()) continue;
+                String name = iface.getDisplayName().toLowerCase();
+                if (name.contains("virtual") || name.contains("vethernet") ||
+                    name.contains("wsl") || name.contains("loopback")) continue;
+                java.util.Enumeration<InetAddress> addresses = iface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    InetAddress addr = addresses.nextElement();
+                    if (addr instanceof java.net.Inet4Address && !addr.isLoopbackAddress()) {
+                        return addr;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        try { return InetAddress.getLocalHost(); } catch (Exception e) { return null; }
+    }
+
     // pings the client UDP port to host
     public static void pingHostUdp(String hostIp, int hostPort) {
         if (isHost || udpGameSocket == null) return;
