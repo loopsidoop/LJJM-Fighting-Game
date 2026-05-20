@@ -182,7 +182,7 @@ public class GameTimer extends AnimationTimer{
 					NetworkManager.sendKeyEvent(true, code);
 				}
             	
-//            	doubleTapDash(code);
+            	doubleTapDash(code);
 
             	if(p1KeyBinds.contains(code)) {
             	    p1PrevCode = code;

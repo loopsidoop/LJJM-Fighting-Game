@@ -154,8 +154,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerJump.png", 4, 384, 384);
@@ -170,8 +170,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerJump.png", 4, 384, 384);
@@ -186,8 +186,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerJump.png", 4, 384, 384);
@@ -621,6 +621,12 @@ public class Player  implements Runnable {
 			this.facingRight = true;
 			this.isDash = true;
 			this.x += GameTimer.dash_dist;
+			
+			// boundary check
+			this.updateHitBox();
+			if (this.playerHitBox != null && this.playerHitBox.getMaxX() > Menu.WINDOW_WIDTH) {
+			    this.x -= (this.playerHitBox.getMaxX() - Menu.WINDOW_WIDTH);
+			}
 		}
 	}
 
@@ -634,6 +640,12 @@ public class Player  implements Runnable {
 			this.facingRight = false;
 			this.isDash = true;
 			this.x -= GameTimer.dash_dist;
+			
+			// boundary check
+			this.updateHitBox();
+			if (this.playerHitBox != null && this.playerHitBox.getMinX() < 0) {
+			    this.x += (0 - this.playerHitBox.getMinX());
+			}
 		}
 	}
 
@@ -899,7 +911,7 @@ public class Player  implements Runnable {
 	}
 
 	public void dashAnimation(SpriteSheet sheet) {
-		if (frameIndex+1 < sheet.getFrameCount()) {
+		if (frameIndex+1 < sheet.getFrameCount()/2) {
 			frameIndex++;
 		} 
 		else { // animation is finished
