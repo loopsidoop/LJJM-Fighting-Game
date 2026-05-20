@@ -247,7 +247,6 @@ public class Player  implements Runnable {
 		        }
 		        
 		        if (!onPlatform) {
-		            // --- NEW: Anchor the player if they are actively attacking ---
 		            // If the hitbox shrinks off the ledge during an attack, ignore it.
 		            if (isBasic || isHeavy) {
 		                // Do nothing. Stay planted until the animation finishes.
