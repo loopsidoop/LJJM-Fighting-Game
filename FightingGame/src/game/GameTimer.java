@@ -794,18 +794,8 @@ public class GameTimer extends AnimationTimer{
             	playerOne.win();
             }
 
-            if (p1StateOrdinal == State.DASH_RIGHT.ordinal() || p1StateOrdinal == State.DASH_LEFT.ordinal()) {
-                if (playerOne.getStateOrdinal() != p1StateOrdinal) {
-                    playerOne.setStateOrdinal(p1StateOrdinal);
-                    playerOne.setFrameIndex(0);
-                    playerOne.setIsDash(true);
-                    playerOne.setVelocityY(0); // prevent vertical physics jitter during airborne dash
-                }
-            } else {
-                playerOne.setStateOrdinal(p1StateOrdinal);
-                playerOne.setFrameIndex(p1FrameIndex);
-                playerOne.setIsDash(false);
-            }
+            playerOne.setStateOrdinal(p1StateOrdinal);
+            playerOne.setFrameIndex(p1FrameIndex);
             playerOne.setFacingRight(p1FacingRight);
 
             // apply P2 State
@@ -827,18 +817,8 @@ public class GameTimer extends AnimationTimer{
             	playerTwo.win();
             }
 
-            if (p2StateOrdinal == State.DASH_RIGHT.ordinal() || p2StateOrdinal == State.DASH_LEFT.ordinal()) {
-                if (playerTwo.getStateOrdinal() != p2StateOrdinal) {
-                    playerTwo.setStateOrdinal(p2StateOrdinal);
-                    playerTwo.setFrameIndex(0);
-                    playerTwo.setIsDash(true);
-                    playerTwo.setVelocityY(0); // prevent vertical physics jitter during airborne dash
-                }
-            } else {
-                playerTwo.setStateOrdinal(p2StateOrdinal);
-                playerTwo.setFrameIndex(p2FrameIndex);
-                playerTwo.setIsDash(false);
-            }
+            playerTwo.setStateOrdinal(p2StateOrdinal);
+            playerTwo.setFrameIndex(p2FrameIndex);
             playerTwo.setFacingRight(p2FacingRight);
         });
     }
