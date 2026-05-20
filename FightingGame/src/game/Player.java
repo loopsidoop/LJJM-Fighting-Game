@@ -252,6 +252,10 @@ public class Player  implements Runnable {
 //	}
 	
 	public void applyPhysics() {
+		if (NetworkManager.isMultiplayer && !NetworkManager.isHost) {
+	        return;
+	    }
+		
 	    // Check if player walked off a platform
 	    if (!isAirborne) {
 	        if (this.y < GROUND_Y) {
@@ -930,8 +934,8 @@ public class Player  implements Runnable {
 			}
 		} 
 		else { // heavy animation is finished
-			isWin = false; 
 			finishedWin = true;
+			// isWin remains true so they hold the final pose
 		}
 	}
 
@@ -946,6 +950,7 @@ public class Player  implements Runnable {
 			}
 		} 
 		else { // death animation is finished
+			// isWin = false; 
 			finishedDeath = true;
 			// isDeath remains true so they do not resurrect
 		}

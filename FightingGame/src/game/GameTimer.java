@@ -149,6 +149,8 @@ public class GameTimer extends AnimationTimer{
 			break;
 		case "cityDirty": 
 			backgroundImage = cityDirty; 
+			platforms.add(new Rectangle2D(120, 475, 320, 20)); // left platform
+			platforms.add(new Rectangle2D(885, 475, 320, 20)); // right platform
 			break;
 		case "desert": 
 			backgroundImage = desert; 
