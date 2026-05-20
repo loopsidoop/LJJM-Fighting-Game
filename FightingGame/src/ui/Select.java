@@ -34,7 +34,8 @@ public class Select extends AnimationTimer{
 	private long lastFrameTime = 0;
 	private static final long FRAME_DURATION = 1000 / 24;
 
-	private Image charSelectBgImg = new Image(getClass().getResource("/resources/images/background/selection/charSelectBg.png").toExternalForm()); 
+	private Image charSelectBgImg = new Image(getClass().getResource("/resources/images/background/selection/charSelectBg.png").toExternalForm());
+	private Image localCharSelectBgImg = new Image(getClass().getResource("/resources/images/background/selection/localCharSelectBg.png").toExternalForm());
 	private Image mountain = new Image(getClass().getResource("/resources/images/background/selection/mountainBgSelection.png").toExternalForm()); 
 	private Image jungle = new Image(getClass().getResource("/resources/images/background/selection/jungleBgSelection.png").toExternalForm()); 
 	private Image desert = new Image(getClass().getResource("/resources/images/background/selection/desertBgSelection.png").toExternalForm()); 
@@ -103,6 +104,7 @@ public class Select extends AnimationTimer{
 		this.scene = new Scene(root);
 		this.canvas = new Canvas(Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		this.gc = this.canvas.getGraphicsContext2D();
+		this.bgImg = game.NetworkManager.isMultiplayer ? charSelectBgImg : localCharSelectBgImg;
 
 		game.MultiplayerInputManager inputManager = null;
 		if (game.NetworkManager.isMultiplayer) {
