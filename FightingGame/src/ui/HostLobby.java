@@ -45,6 +45,17 @@ public class HostLobby extends AnimationTimer {
         StackPane.setAlignment(waitingText, Pos.CENTER);
         waitingText.setTranslateY(-50);
 
+        // Display IP Address
+        String localIp = "Unknown IP";
+        try {
+            localIp = java.net.InetAddress.getLocalHost().getHostAddress();
+        } catch (Exception e) {}
+        Text ipText = new Text("Your IP: " + localIp);
+        ipText.setFont(Font.loadFont(getClass().getResource("/resources/font/pixelFont.ttf").toExternalForm(), 20));
+        ipText.setFill(Color.LIGHTGRAY);
+        StackPane.setAlignment(ipText, Pos.CENTER);
+        ipText.setTranslateY(0);
+
         // Cancel button
         Image cancelImg = new Image(getClass().getResource("/resources/images/ui/buttons/cancelBtn.png").toExternalForm());
         Button btnCancel = new Button();
@@ -62,7 +73,7 @@ public class HostLobby extends AnimationTimer {
             }
         });
 
-        this.root.getChildren().addAll(this.canvas, waitingText, btnCancel);
+        this.root.getChildren().addAll(this.canvas, waitingText, ipText, btnCancel);
 
         this.setStage();
         this.start();
