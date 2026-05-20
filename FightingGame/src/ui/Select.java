@@ -39,7 +39,7 @@ public class Select extends AnimationTimer{
 	private Image mountain = new Image(getClass().getResource("/resources/images/background/selection/mountainBgSelection.png").toExternalForm()); 
 	private Image jungle = new Image(getClass().getResource("/resources/images/background/selection/jungleBgSelection.png").toExternalForm()); 
 	private Image desert = new Image(getClass().getResource("/resources/images/background/selection/desertBgSelection.png").toExternalForm()); 
-	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/selection/cityDirtyBgSelection.png").toExternalForm()); 
+	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/selection/cityBgSelection.png").toExternalForm()); 
 	private Image cityClean = new Image(getClass().getResource("/resources/images/background/selection/cityCleanBgSelection.png").toExternalForm()); 
 	private Image bgImg = charSelectBgImg;	
 	
@@ -51,6 +51,9 @@ public class Select extends AnimationTimer{
 	private String p2Character = "greenBoxer"; 
 	private boolean p1HasSelected = false;
 	private boolean p2HasSelected = false;
+	private static final java.util.List<String> CHARACTERS = java.util.List.of(
+		"blueBoxer", "greenBoxer", "pinkBoxer", "redBoxer"
+	);
 	
 	private final int SPRITESHEET_TOTAL_FRAMES = 14;
 	
@@ -189,94 +192,71 @@ public class Select extends AnimationTimer{
 			else if (key == KeyCode.D && !p1HasSelected) { 
 				cycleCharacterRight(1); 
 			} 
-			else if (key == KeyCode.F && !p1HasSelected) { 
-				p1HasSelected = true; frameIndex = 0; 
+			else if (key == KeyCode.F && !p1HasSelected) {
+				p1HasSelected = true; frameIndex = 0;
+				if (!p2HasSelected && p2Character.equals(p1Character)) {
+					p2Character = getNextAvailable(p2Character, p1Character, 1);
+					frameIndexp2 = 0;
+				}
 			}
-			
+
 			// player 2
-			if (key == KeyCode.LEFT && !p2HasSelected) { 
-				cycleCharacterLeft(2); 
-			} 
-			else if (key == KeyCode.RIGHT && !p2HasSelected) { 
-				cycleCharacterRight(2); 
-			} 
-			else if (key == KeyCode.NUMPAD1 && !p2HasSelected) { 
-				p2HasSelected = true; frameIndexp2 = 0; 
+			if (key == KeyCode.LEFT && !p2HasSelected) {
+				cycleCharacterLeft(2);
+			}
+			else if (key == KeyCode.RIGHT && !p2HasSelected) {
+				cycleCharacterRight(2);
+			}
+			else if (key == KeyCode.NUMPAD1 && !p2HasSelected) {
+				p2HasSelected = true; frameIndexp2 = 0;
+				if (!p1HasSelected && p1Character.equals(p2Character)) {
+					p1Character = getNextAvailable(p1Character, p2Character, 1);
+					frameIndex = 0;
+				}
 			}
 		} 
 	}
 	
+	private String getNextAvailable(String current, String locked, int direction) {
+		int idx = CHARACTERS.indexOf(current);
+		for (int i = 1; i < CHARACTERS.size(); i++) {
+			int next = Math.floorMod(idx + direction * i, CHARACTERS.size());
+			if (!CHARACTERS.get(next).equals(locked)) return CHARACTERS.get(next);
+		}
+		return current;
+	}
+
 	private void cycleCharacterLeft(int playerNum) {
-		// ordering: blue red pink green
-		if (playerNum == 1) { // player 1
-	        switch (p1Character) {
-	            case "blueBoxer":
-	                p1Character = "redBoxer";
-	                break;
-	            case "redBoxer":
-	                p1Character = "pinkBoxer";
-	                break;
-	            case "pinkBoxer":
-	                p1Character = "greenBoxer";
-	                break;
-	            case "greenBoxer":
-	                p1Character = "blueBoxer";
-	                break;
-	        }
+		if (playerNum == 1 && !p1HasSelected) {
+			String locked = p2HasSelected ? p2Character : null;
+			p1Character = (locked != null)
+				? getNextAvailable(p1Character, locked, -1)
+				: CHARACTERS.get(Math.floorMod(CHARACTERS.indexOf(p1Character) - 1, CHARACTERS.size()));
+			frameIndex = 0;
+		} else if (playerNum == 2 && !p2HasSelected) {
+			String locked = p1HasSelected ? p1Character : null;
+			p2Character = (locked != null)
+				? getNextAvailable(p2Character, locked, -1)
+				: CHARACTERS.get(Math.floorMod(CHARACTERS.indexOf(p2Character) - 1, CHARACTERS.size()));
+			frameIndexp2 = 0;
 		}
-		else {
-	        switch (p2Character) {
-            case "blueBoxer":
-            	p2Character = "redBoxer";
-                break;
-            case "redBoxer":
-            	p2Character = "pinkBoxer";
-                break;
-            case "pinkBoxer":
-            	p2Character = "greenBoxer";
-                break;
-            case "greenBoxer":
-            	p2Character = "blueBoxer";
-                break;
-	        }
-		}
-    }
-	
+	}
+
 	private void cycleCharacterRight(int playerNum) {
-		// ordering: blue green pink red
-		if (playerNum == 1) { // player 1
-	        switch (p1Character) {
-	            case "blueBoxer":
-	                p1Character = "greenBoxer";
-	                break;
-	            case "greenBoxer":
-	                p1Character = "pinkBoxer";
-	                break;
-	            case "pinkBoxer":
-	                p1Character = "redBoxer";
-	                break;
-	            case "redBoxer":
-	                p1Character = "blueBoxer";
-	                break;
-	        }
+		if (playerNum == 1 && !p1HasSelected) {
+			String locked = p2HasSelected ? p2Character : null;
+			p1Character = (locked != null)
+				? getNextAvailable(p1Character, locked, 1)
+				: CHARACTERS.get((CHARACTERS.indexOf(p1Character) + 1) % CHARACTERS.size());
+			frameIndex = 0;
+		} else if (playerNum == 2 && !p2HasSelected) {
+			String locked = p1HasSelected ? p1Character : null;
+			p2Character = (locked != null)
+				? getNextAvailable(p2Character, locked, 1)
+				: CHARACTERS.get((CHARACTERS.indexOf(p2Character) + 1) % CHARACTERS.size());
+			frameIndexp2 = 0;
 		}
-		else {
-	        switch (p2Character) {
-            case "blueBoxer":
-            	p2Character = "greenBoxer";
-                break;
-            case "greenBoxer":
-            	p2Character = "pinkBoxer";
-                break;
-            case "pinkBoxer":
-            	p2Character = "redBoxer";
-                break;
-            case "redBoxer":
-            	p2Character = "blueBoxer";
-                break;
-	        }
-		}
-    }
+	}
 	
 	private void cycleBGLeft() {
 		switch (background) {
