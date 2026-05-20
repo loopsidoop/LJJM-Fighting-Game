@@ -48,7 +48,7 @@ public class Player  implements Runnable {
 	public boolean isAirborne = false;
 	private double groundY = GROUND_Y;
 
-	private enum State {IDLE, WALK_LEFT, WALK_RIGHT, JUMP, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
+	private enum State {IDLE, WALK_LEFT, WALK_RIGHT, JUMP, FALL, BASIC, HEAVY, HURT, BLOCK, DASH_RIGHT, DASH_LEFT, WIN, DEATH}
 	private State state = State.IDLE;
 
 	private SpriteSheet idleSheet;
@@ -63,6 +63,8 @@ public class Player  implements Runnable {
 	private SpriteSheet dashSheetLeft;
 	private SpriteSheet winSheet;
 	private SpriteSheet deathSheet;
+	private SpriteSheet jumpSheet;
+	private SpriteSheet fallSheet;
 
 	public Rectangle2D playerHitBox;
 	public Rectangle2D playerAttackBox;
@@ -129,8 +131,8 @@ public class Player  implements Runnable {
 		// character select, load necessary spritesheets
 		if(character.equals("blueBoxer")) {
 			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BlueBoxerIdle.png", 14, 384, 384);
-			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
-			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BlueBoxerWalkLeft.png", 8, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerWalkRight.png", 8, 384, 384);
 			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBasic.png", 11, 384, 384);
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHeavySecond.png", 9, 512, 384);
@@ -140,11 +142,13 @@ public class Player  implements Runnable {
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerLose.png", 12, 512, 384);
+			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerJump.png", 4, 384, 384);
+			this.fallSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerFall.png", 4, 384, 384);
 		}
 		if(character.equals("greenBoxer")) {
 			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/GreenBoxerIdle.png", 14, 384, 384);
-			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
-			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/GreenBoxerWalkLeft.png", 8, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerWalkRight.png", 8, 384, 384);
 			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerBasic.png", 11, 384, 384);
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavySecond.png", 9, 512, 384);
@@ -154,11 +158,13 @@ public class Player  implements Runnable {
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerLose.png", 12, 512, 384);
+			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerJump.png", 4, 384, 384);
+			this.fallSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerFall.png", 4, 384, 384);
 		}
 		if(character.equals("pinkBoxer")) {
 			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/PinkBoxerIdle.png", 14, 384, 384);
-			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
-			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/PinkBoxerWalkLeft.png", 8, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerWalkRight.png", 8, 384, 384);
 			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerBasic.png", 11, 384, 384);
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavySecond.png", 9, 512, 384);
@@ -168,11 +174,13 @@ public class Player  implements Runnable {
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerLose.png", 12, 512, 384);
+			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerJump.png", 4, 384, 384);
+			this.fallSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerFall.png", 4, 384, 384);
 		}
 		if(character.equals("redBoxer")) {
 			this.idleSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/RedBoxerIdle.png", 14, 384, 384);
-			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/BoxerWalkLeft.png", 14, 384, 384);
-			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerWalkRight.png", 14, 384, 384);
+			this.walkLeftSheet = new SpriteSheet(this.x, this.y,"/resources/images/spritesheets/RedBoxerWalkLeft.png", 8, 384, 384);
+			this.walkRightSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerWalkRight.png", 8, 384, 384);
 			this.basicAttkSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerBasic.png", 11, 384, 384);
 			this.heavyAttkSheetFirst = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavyFirst.png", 9, 512, 384);
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavySecond.png", 9, 512, 384);
@@ -182,6 +190,8 @@ public class Player  implements Runnable {
 			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BoxerDashLeft.png", 5, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerLose.png", 12, 512, 384);
+			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerJump.png", 4, 384, 384);
+			this.fallSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerFall.png", 4, 384, 384);
 		}
 
 //        updateCurrentFrame(); // get the overall frame image (why not)
@@ -242,6 +252,10 @@ public class Player  implements Runnable {
 //	}
 	
 	public void applyPhysics() {
+		if (NetworkManager.isMultiplayer && !NetworkManager.isHost) {
+	        return;
+	    }
+		
 	    // Check if player walked off a platform
 	    if (!isAirborne) {
 	        if (this.y < GROUND_Y) {
@@ -260,6 +274,8 @@ public class Player  implements Runnable {
 	            if (!onPlatform) {
 	                isAirborne = true;
 	                groundY = GROUND_Y;
+	                this.state = State.FALL;
+	                this.frameIndex = 0;
 	            }
 	        }
 	    }
@@ -320,7 +336,7 @@ public class Player  implements Runnable {
 	                        velocityY = 0;
 	                        velocityX = 0;
 	                        landedOnPlatform = true;
-	                        if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
+	                        if (state == State.JUMP || state == State.FALL || state == State.HURT || state == State.BLOCK) {
 	                            idle();
 	                        }
 	                        break;
@@ -335,7 +351,7 @@ public class Player  implements Runnable {
 	            isAirborne = false;
 	            velocityY = 0;
 	            velocityX = 0;
-	            if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
+	            if (state == State.JUMP || state == State.FALL || state == State.HURT || state == State.BLOCK) {
 	                idle();
 	            }
 	        }
@@ -353,8 +369,11 @@ public class Player  implements Runnable {
 			else if (holdingRight) velocityX = AIR_SPEED;
 			else velocityX = 0;
 
+			if (this.state != State.JUMP) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.JUMP;
-			frameIndex = 0;
 		}
 	}
 
@@ -553,6 +572,10 @@ public class Player  implements Runnable {
 	// STATE RELATED ===========
 	public void idle() {
 		if(!isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) { // can't idle during an attack animation
+			if (this.state != State.IDLE) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.IDLE;
 			canBlock = true;
 			if(whichPlayer == 1) { // player 1
@@ -579,6 +602,10 @@ public class Player  implements Runnable {
 			canBasic = true;
 			canHeavy = true;
 			canBlock = true;
+			if (this.state != State.WALK_LEFT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			this.state = State.WALK_LEFT;
 			this.facingRight = false;
 			this.x -= dist;
@@ -590,6 +617,10 @@ public class Player  implements Runnable {
 			canBasic = true;
 			canHeavy = true;
 			canBlock = true;
+			if (this.state != State.WALK_RIGHT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			this.state = State.WALK_RIGHT;
 			this.facingRight = true;
 			this.x += dist;
@@ -598,42 +629,64 @@ public class Player  implements Runnable {
 
 	public void dashRight() {
 		if(!isBlock && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
+			if (this.state != State.DASH_RIGHT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			this.state = State.DASH_RIGHT;
 			this.facingRight = true;
 			this.isDash = true;
-			this.frameIndex = 0;
 			this.x += GameTimer.dash_dist;
 		}
 	}
 
 	public void dashLeft() {
 		if(!isBlock && !isBasic && !isHeavy && !isHurt && !isWin && !isDeath) {
+			if (this.state != State.DASH_LEFT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			this.state = State.DASH_LEFT;
 			this.facingRight = false;
 			this.isDash = true;
-			this.frameIndex = 0;
 			this.x -= GameTimer.dash_dist;
 		}
 	}
 
 	public void basicAttk() {
+		if (isHurt) {
+			basicAttkKeyHeld = true; // Lock the input so it doesn't auto-trigger after hurt ends
+			return;
+		}
 		if(!basicAttkKeyHeld && !isBasic && !isHeavy && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			basicAttkKeyHeld = true;
 			canBlock = false; // you cant block while attacking
 			isBasic = true; // we set to indicate you're attacking
 			canBasic = false; // you can't cut your basic attack by another basic attack
-			frameIndex = 0; // set to 0 to start the animation
+			
+			if (this.state != State.BASIC) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.BASIC;
 		}
 	}
 
 	public void heavyAttk() {
+		if (isHurt) {
+			heavyAttkKeyHeld = true; // Lock the input so it doesn't auto-trigger after hurt ends
+			return;
+		}
 		if(!heavyAttkKeyHeld && !isHeavy && !isBasic && !isHurt && !isBlock && !isDash && !isWin && !isDeath) {
 			heavyAttkKeyHeld = true;
 			canBlock = false; // you cant block while attacking
 			isHeavy = true; // we set to indicate you're attacking
 			canHeavy = false; // you can't cut your basic attack by another basic attack
-			frameIndex = 0; // set to 0 to start the animation
+			
+			if (this.state != State.HEAVY) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.HEAVY;
 		}
 	}
@@ -648,7 +701,10 @@ public class Player  implements Runnable {
 			isDash = false;
 			isBlock = false;
 
-			frameIndex = 0;
+			if (this.state != State.HURT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			isHurt = true;
 			state = State.HURT;
 
@@ -681,7 +737,10 @@ public class Player  implements Runnable {
 			isDash = false;
 			isBlock = false;
 
-			frameIndex = 0;
+			if (this.state != State.HURT) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			isHurt = true;
 			state = State.HURT;
 		}
@@ -700,7 +759,10 @@ public class Player  implements Runnable {
 			isHeavy = false;
 			canHeavy = true;
 
-			frameIndex = 0;
+			if (this.state != State.BLOCK) {
+				this.frameIndex = 0;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.BLOCK;
 		}
 
@@ -735,7 +797,11 @@ public class Player  implements Runnable {
 			isHurt = false;
 
 			winFrames = 0;
-			frameIndex = 1;
+			
+			if (this.state != State.WIN) {
+				this.frameIndex = 1;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.WIN;
 
 			winRounds += 1;
@@ -755,7 +821,11 @@ public class Player  implements Runnable {
 			isBasic = false;
 
 			deathFrames = 0;
-			frameIndex = 1;
+			
+			if (this.state != State.DEATH) {
+				this.frameIndex = 1;
+				this.lastUpdateTime = System.currentTimeMillis();
+			}
 			state = State.DEATH;
 		}
 	}
@@ -767,7 +837,7 @@ public class Player  implements Runnable {
 		} 
 		else { // basic animation is finished
 			isBasic = false; 
-			if (isAirborne) state = State.JUMP;
+			if (isAirborne) state = State.FALL;
 			if(whichPlayer == 1) { // player one
 				if(GameTimer.activeKeys.contains(KeyBinds.P1_BASIC)) {
 					canBasic = false;
@@ -789,7 +859,7 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHeavy = false; 
-			if (isAirborne) state = State.JUMP;
+			if (isAirborne) state = State.FALL;
 			if(whichPlayer == 1) { // player 1
 				if(GameTimer.activeKeys.contains(KeyBinds.P1_HEAVY)) {
 					canHeavy = false;
@@ -829,7 +899,7 @@ public class Player  implements Runnable {
 		} 
 		else { // heavy animation is finished
 			isHurt = false; 
-			if (isAirborne) state = State.JUMP;
+			if (isAirborne) state = State.FALL;
 		}
 	}
 
@@ -864,8 +934,8 @@ public class Player  implements Runnable {
 			}
 		} 
 		else { // heavy animation is finished
-			isWin = false; 
 			finishedWin = true;
+			// isWin remains true so they hold the final pose
 		}
 	}
 
@@ -880,12 +950,45 @@ public class Player  implements Runnable {
 			}
 		} 
 		else { // death animation is finished
+			// isWin = false; 
 			finishedDeath = true;
 			// isDeath remains true so they do not resurrect
 		}
 	}
 
+	private void updateJumpFallAnimation() {
+	    // We use the same hang-time threshold you established in your physics logic
+	    double apexThreshold = GRAVITY * 2.0;
+
+	    // Dynamically transition to FALL state on the server when passing the apex
+	    if (this.state == State.JUMP && velocityY > apexThreshold) {
+	        this.state = State.FALL;
+	        this.frameIndex = 0;
+	        this.lastUpdateTime = System.currentTimeMillis();
+	    }
+
+	    if (this.state == State.JUMP) {
+	        if (velocityY < -apexThreshold) {
+	            // 1. ASCENDING: Map the 4 frames to the upward velocity
+	            double ratio = velocityY / JUMP_FORCE; 
+	            double progress = 1.0 - ratio; // Inverts to go from 0.0 to 1.0
+	            frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
+	        } else {
+	            // APEX HANG
+	            frameIndex = 3; 
+	        }
+	    } else if (this.state == State.FALL) {
+	        // 2. DESCENDING: Map the 4 frames to the downward fall
+	        double expectedMaxFall = GRAVITY * TARGET_APEX_FRAMES; 
+	        double progress = velocityY / expectedMaxFall;
+	        frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
+	    }
+	}
+
 	public void updatePlayer() {
+		if (NetworkManager.isMultiplayer && !NetworkManager.isHost) {
+			return;
+		}
 		long now = System.currentTimeMillis();
 		if (now - lastUpdateTime > FRAME_DURATION) {
 			SpriteSheet sheet = getCurrentSheet();
@@ -915,6 +1018,9 @@ public class Player  implements Runnable {
 			else if (isHeavy && !isBasic &&!isHurt) { // do the heavy attack animation
 				heavyAttackAnimation(sheet);
 			}
+			else if (state == State.JUMP || state == State.FALL) {
+	            updateJumpFallAnimation(); // Let velocity handle the frames
+	        }
 			else {
 				frameIndex = (frameIndex + 1) % sheet.getFrameCount();  
 			}    	
@@ -993,7 +1099,8 @@ public class Player  implements Runnable {
 		case HURT: return this.hurtSheet;
 		case DASH_LEFT: return this.dashSheetLeft;
 		case DASH_RIGHT: return this.dashSheetRight;
-		case JUMP: return this.idleSheet; // Default airborne sheet
+		case JUMP: return this.jumpSheet;
+		case FALL: return this.fallSheet;
 		case WIN: return this.winSheet;
 		case DEATH: return this.deathSheet;
 		default: return this.idleSheet;
@@ -1058,6 +1165,10 @@ public class Player  implements Runnable {
 
 	public boolean getIsHurt() {
 		return this.isHurt;
+	}
+
+	public void setIsHurt(boolean hurt) {
+		this.isHurt = hurt;
 	}
 
 	public boolean getCanHurt() {
@@ -1145,5 +1256,27 @@ public class Player  implements Runnable {
 
 	public void setStartAttackTime(long b) {
 		this.startAttackTime = b;
+	}
+
+	public int getStateOrdinal() {
+		return this.state.ordinal();
+	}
+
+	public void setStateOrdinal(int ordinal) {
+		if (ordinal >= 0 && ordinal < State.values().length) {
+			this.state = State.values()[ordinal];
+		}
+	}
+
+	public void setFrameIndex(int index) {
+		this.frameIndex = index;
+	}
+
+	public boolean isFacingRight() {
+		return this.facingRight;
+	}
+
+	public void setFacingRight(boolean facingRight) {
+		this.facingRight = facingRight;
 	}
 }
