@@ -95,6 +95,7 @@ public class Select extends AnimationTimer{
 	private Media music;
 	private MediaPlayer mediaPlayer;
 	private final String gamePlaySong = "/resources/audio/jojo2.mp3";
+	private javafx.scene.control.TextField chatInputRef;
 	
 	public Select(Stage stage) {
 		this.stage = stage;
@@ -110,6 +111,7 @@ public class Select extends AnimationTimer{
 		final game.MultiplayerInputManager finalInputManager = inputManager;
 
 		scene.setOnKeyPressed(e -> {
+			if (this.chatInputRef != null && this.chatInputRef.isFocused()) return;
 			KeyCode code = e.getCode();
 			if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isInjecting) {
 				KeyCode translated = finalInputManager.translateLocalKey(code);
@@ -121,7 +123,50 @@ public class Select extends AnimationTimer{
 		});
 		this.root.getChildren().add(this.canvas);
 		
+		if (game.NetworkManager.isMultiplayer) {
+		    javafx.scene.layout.VBox chatBox = new javafx.scene.layout.VBox(5);
+		    chatBox.setMaxSize(300, 200);
+		    StackPane.setAlignment(chatBox, Pos.BOTTOM_LEFT);
+		    chatBox.setTranslateX(20);
+		    chatBox.setTranslateY(-20);
+		    
+		    javafx.scene.control.TextArea chatHistory = new javafx.scene.control.TextArea();
+		    chatHistory.setEditable(false);
+		    chatHistory.setWrapText(true);
+		    chatHistory.setPrefHeight(160);
+		    chatHistory.setStyle("-fx-control-inner-background: #000000AA; -fx-text-fill: white; -fx-font-family: monospace;");
+		    
+		    javafx.scene.control.TextField chatInput = new javafx.scene.control.TextField();
+		    chatInput.setPromptText("Type here to chat...");
+		    chatInput.setStyle("-fx-background-color: #222222; -fx-text-fill: white;");
+		    
+		    chatBox.getChildren().addAll(chatHistory, chatInput);
+		    this.root.getChildren().add(chatBox);
+		    
+		    this.chatInputRef = chatInput;
+		    
+		    chatInput.setOnAction(e -> {
+		        String msg = chatInput.getText().trim();
+		        if (!msg.isEmpty()) {
+		            String prefix = game.NetworkManager.isHost ? "P1: " : "P2: ";
+		            game.NetworkManager.sendChatMessage(prefix + msg);
+		            chatHistory.appendText(prefix + msg + "\n");
+		            chatInput.clear();
+		        }
+		    });
+		    
+		    game.NetworkManager.onChatMessage = (msg) -> {
+		        chatHistory.appendText(msg + "\n");
+		    };
+		}
+		
+		this.root.setFocusTraversable(true);
+		this.root.setOnMouseClicked(e -> {
+		    this.root.requestFocus();
+		});
+		
 		this.setStage();
+		this.root.requestFocus(); // Force focus away from the textfield
 		this.start();
 		playMusic(gamePlaySong);
 	}
