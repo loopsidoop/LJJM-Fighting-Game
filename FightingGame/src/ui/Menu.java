@@ -199,7 +199,7 @@ public class Menu extends AnimationTimer {
 		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
 		Menu.mediaPlayer = new MediaPlayer(music);
     	Menu.mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-//    	Menu.mediaPlayer.play();    	
+    	Menu.mediaPlayer.play();    	
     }
 
 	public static void animateBtn(Button btnBack) {

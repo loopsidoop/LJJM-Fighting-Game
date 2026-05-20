@@ -192,6 +192,7 @@ public class Select extends AnimationTimer{
 		this.music = new Media(getClass().getResource(chooseMusic).toExternalForm());
 		this.mediaPlayer = new MediaPlayer(music);
     	mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+    	Menu.mediaPlayer.play();   
     }
 	
 	private void handleKeyPress(KeyCode key) {

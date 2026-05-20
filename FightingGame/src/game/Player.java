@@ -1006,10 +1006,18 @@ public class Player  implements Runnable {
 	}
 
 	public void updatePlayer() {
+		long now = System.currentTimeMillis();
 		if (NetworkManager.isMultiplayer && !NetworkManager.isHost) {
+			// Client-side animation lock for Dash (allows dash to run locally bypassing network jitter)
+			if (now - lastUpdateTime > FRAME_DURATION) {
+				SpriteSheet sheet = getCurrentSheet();
+				if (state == State.DASH_RIGHT || state == State.DASH_LEFT) {
+					dashAnimation(sheet);
+				}
+				lastUpdateTime = now;
+			}
 			return;
 		}
-		long now = System.currentTimeMillis();
 		if (now - lastUpdateTime > FRAME_DURATION) {
 			SpriteSheet sheet = getCurrentSheet();
 			if(isHurt) {
@@ -1298,5 +1306,13 @@ public class Player  implements Runnable {
 
 	public void setFacingRight(boolean facingRight) {
 		this.facingRight = facingRight;
+	}
+
+	public void setVelocityY(double velocityY) {
+		this.velocityY = velocityY;
+	}
+
+	public void setIsDash(boolean isDash) {
+		this.isDash = isDash;
 	}
 }
