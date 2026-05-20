@@ -38,7 +38,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private static final long FRAME_DURATION = 1000 / 24;
     
-	public static int set_spd = 15;
+	public static int set_spd = 13;
 	public static int player_move_spd = set_spd;
 	public static int dash_dist = 150;
 
@@ -57,7 +57,7 @@ public class GameTimer extends AnimationTimer{
 	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desert.png").toExternalForm());
 	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountainPlatform.png").toExternalForm());
 	private Image cityClean = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm());
-	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirty.png").toExternalForm());
+	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirtyPlatform.png").toExternalForm());
 	private final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 70); 
 	
 	private boolean p1KeyReleased = true;
@@ -66,6 +66,9 @@ public class GameTimer extends AnimationTimer{
 	
 	private boolean isRoundStarting = false;
 	private long roundStartTime = 0;
+
+	private boolean isTimeOut = false;
+	private int timeOutWinner = 0; // 0 = tie, 1 = P1, 2 = P2
 
 	public static volatile int curRound = 0; 	
 	
@@ -502,25 +505,59 @@ public class GameTimer extends AnimationTimer{
             lastAlive = playerTwo;
         }
         
-        if (aliveCount <= 1 || time == -1) {
+        if (aliveCount <= 1 || time == -1 || isTimeOut) {
             disableKeys = true;
             activeKeys.clear();
             
             boolean allReady = true;
-            if(playerOne.getLives() <= 0 && !playerOne.getFinishedDeath()) {
-                if(!playerOne.getIsHurt()) playerOne.death();
-                allReady = false;
-            } else if (playerOne.getLives() > 0 && !playerOne.getFinishedWin()) {
-                if(!playerOne.getIsHurt()) playerOne.win();
-                allReady = false;
-            }
+            
+            if (isTimeOut) {
+                // Time Out Resolution
+                if (timeOutWinner == 1) { // P1 Wins, P2 Loses
+                    if (!playerOne.getFinishedWin()) {
+                        if (!playerOne.getIsHurt()) playerOne.win();
+                        allReady = false;
+                    }
+                    if (!playerTwo.getFinishedDeath()) {
+                        if (!playerTwo.getIsHurt()) playerTwo.death();
+                        allReady = false;
+                    }
+                } else if (timeOutWinner == 2) { // P2 Wins, P1 Loses
+                    if (!playerOne.getFinishedDeath()) {
+                        if (!playerOne.getIsHurt()) playerOne.death();
+                        allReady = false;
+                    }
+                    if (!playerTwo.getFinishedWin()) {
+                        if (!playerTwo.getIsHurt()) playerTwo.win();
+                        allReady = false;
+                    }
+                } else { // Round Tie: Both play Win animation
+                    if (!playerOne.getFinishedWin()) {
+                        if (!playerOne.getIsHurt()) playerOne.win();
+                        allReady = false;
+                    }
+                    if (!playerTwo.getFinishedWin()) {
+                        if (!playerTwo.getIsHurt()) playerTwo.win();
+                        allReady = false;
+                    }
+                }
+            } else {
+                // Normal KO Resolution
+                if(playerOne.getLives() <= 0 && !playerOne.getFinishedDeath()) {
+                    if(!playerOne.getIsHurt()) playerOne.death();
+                    allReady = false;
+                } else if (playerOne.getLives() > 0 && !playerOne.getFinishedWin()) {
+                    if(!playerOne.getIsHurt()) playerOne.win();
+                    allReady = false;
+                }
 
-            if(playerTwo.getLives() <= 0 && !playerTwo.getFinishedDeath()) {
-                if(!playerTwo.getIsHurt()) playerTwo.death();
-                allReady = false;
-            } else if (playerTwo.getLives() > 0 && !playerTwo.getFinishedWin()) {
-                if(!playerTwo.getIsHurt()) playerTwo.win();
-                allReady = false;
+                if(playerTwo.getLives() <= 0 && !playerTwo.getFinishedDeath()) {
+                    if(!playerTwo.getIsHurt()) playerTwo.death();
+                    allReady = false;
+                } else if (playerTwo.getLives() > 0 && !playerTwo.getFinishedWin()) {
+                    if(!playerTwo.getIsHurt()) playerTwo.win();
+                    allReady = false;
+                }
             }
 
             if(allReady) {
@@ -528,6 +565,7 @@ public class GameTimer extends AnimationTimer{
                 playerOne.setFinishedWin(false);
                 playerTwo.setFinishedDeath(false);
                 playerTwo.setFinishedWin(false);
+                isTimeOut = false; // Reset the timeout flag for the next round
                 nextRound();
             }
         }
@@ -606,21 +644,36 @@ public class GameTimer extends AnimationTimer{
 	    }
 
 	    if (!disableKeys) {
-            this.updateBlock();	   
-            checkWalkCollision();
-            // host will calculate collisions
+            // Only host or single player processes inputs to prevent client prediction flickering
             if (!NetworkManager.isMultiplayer || NetworkManager.isHost) {
+                this.updateBlock();	   
+                checkWalkCollision();
                 checkAttackCollision();
+                this.updateWalk();
+                this.updateBasicAttk();
+                this.updateHeavyAttk();
             }
-//            dashCollisions(); 
-            this.updateWalk();
-            this.updateBasicAttk();
-            this.updateHeavyAttk();
 	    }
 	    
 	    if (!NetworkManager.isMultiplayer || NetworkManager.isHost) {
 	        if (!isRoundStarting) {
-	            checkLives(1);
+	            long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
+	            long timeLeft = countDownTime(twoMinutesInSec);
+	            if (timeLeft <= 0) {
+	                if (!isTimeOut) {
+	                    isTimeOut = true;
+	                    if (playerOne.getLives() > playerTwo.getLives()) {
+	                        timeOutWinner = 1;
+	                    } else if (playerTwo.getLives() > playerOne.getLives()) {
+	                        timeOutWinner = 2;
+	                    } else {
+	                        timeOutWinner = 0;
+	                    }
+	                }
+	                checkLives(-1);
+	            } else {
+	                checkLives(1);
+	            }
 	        }
 	    }
 	    
@@ -664,7 +717,7 @@ public class GameTimer extends AnimationTimer{
 	
 	private byte[] buildGameState() {
 		// compress the state of all 2 players into a byte array
-        ByteBuffer buf = ByteBuffer.allocate(2 * 7 * 4); // 2 players * 7 vars * 4 bytes = 56 bytes
+        ByteBuffer buf = ByteBuffer.allocate(2 * 10 * 4); // 2 players * 10 vars * 4 bytes = 80 bytes
         buf.putInt((int)playerOne.getX());
         buf.putInt((int)playerOne.getY());
         buf.putInt(playerOne.getLives());
@@ -672,6 +725,9 @@ public class GameTimer extends AnimationTimer{
         buf.putInt(playerOne.getIsDeath() ? 1 : 0);
         buf.putInt(playerOne.getIsWin() ? 1 : 0);
         buf.putInt(playerOne.getWinRounds());
+        buf.putInt(playerOne.getStateOrdinal());
+        buf.putInt(playerOne.getFrameIndex());
+        buf.putInt(playerOne.isFacingRight() ? 1 : 0);
 
         buf.putInt((int)playerTwo.getX());
         buf.putInt((int)playerTwo.getY());
@@ -680,13 +736,16 @@ public class GameTimer extends AnimationTimer{
         buf.putInt(playerTwo.getIsDeath() ? 1 : 0);
         buf.putInt(playerTwo.getIsWin() ? 1 : 0);
         buf.putInt(playerTwo.getWinRounds());
+        buf.putInt(playerTwo.getStateOrdinal());
+        buf.putInt(playerTwo.getFrameIndex());
+        buf.putInt(playerTwo.isFacingRight() ? 1 : 0);
         
         return buf.array();
     }
     
     private void applyGameState(byte[] data) {
     	// forces the client to match the data sent by host to the game state
-        if (data.length < 56) return;
+        if (data.length < 80) return;
         Platform.runLater(() -> {
             ByteBuffer buf = ByteBuffer.wrap(data);
             
@@ -698,6 +757,9 @@ public class GameTimer extends AnimationTimer{
             boolean p1IsDeath = buf.getInt() == 1;
             boolean p1IsWin = buf.getInt() == 1;
             int p1WinRounds = buf.getInt();
+            int p1StateOrdinal = buf.getInt();
+            int p1FrameIndex = buf.getInt();
+            boolean p1FacingRight = buf.getInt() == 1;
 
             // Read P2 Data
             int p2X = buf.getInt();
@@ -707,6 +769,9 @@ public class GameTimer extends AnimationTimer{
             boolean p2IsDeath = buf.getInt() == 1;
             boolean p2IsWin = buf.getInt() == 1;
             int p2WinRounds = buf.getInt();
+            int p2StateOrdinal = buf.getInt();
+            int p2FrameIndex = buf.getInt();
+            boolean p2FacingRight = buf.getInt() == 1;
 
             // Detect if a round reset happened
             boolean roundRestarted = false;
@@ -726,8 +791,13 @@ public class GameTimer extends AnimationTimer{
             playerOne.setWinRounds(p1WinRounds);
             
             if (p1IsHurt && !playerOne.getIsHurt()) playerOne.clientHurt();
+            else if (!p1IsHurt && playerOne.getIsHurt()) playerOne.setIsHurt(false);
             if (p1IsDeath && !playerOne.getIsDeath()) playerOne.death();
             if (p1IsWin && !playerOne.getIsWin()) playerOne.win();
+
+            playerOne.setStateOrdinal(p1StateOrdinal);
+            playerOne.setFrameIndex(p1FrameIndex);
+            playerOne.setFacingRight(p1FacingRight);
 
             // Apply P2 State
             playerTwo.setX(p2X);
@@ -736,8 +806,13 @@ public class GameTimer extends AnimationTimer{
             playerTwo.setWinRounds(p2WinRounds);
             
             if (p2IsHurt && !playerTwo.getIsHurt()) playerTwo.clientHurt();
+            else if (!p2IsHurt && playerTwo.getIsHurt()) playerTwo.setIsHurt(false);
             if (p2IsDeath && !playerTwo.getIsDeath()) playerTwo.death();
             if (p2IsWin && !playerTwo.getIsWin()) playerTwo.win();
+
+            playerTwo.setStateOrdinal(p2StateOrdinal);
+            playerTwo.setFrameIndex(p2FrameIndex);
+            playerTwo.setFacingRight(p2FacingRight);
         });
     }
 
@@ -763,9 +838,9 @@ public class GameTimer extends AnimationTimer{
 		// P2 Top Right (Flipped)
 		gc.save(); 
 		gc.scale(-1, 1); 
-		gc.drawImage(healthBarSheet.getImage(), (10-playerTwo.getLives()) * frameWidth, 0, frameWidth, frameHeight, -1350, HP_Y_TOP, 768, 384);	
+		gc.drawImage(healthBarSheet.getImage(), (10-playerTwo.getLives()) * frameWidth, 0, frameWidth, frameHeight, (800+frameWidth)*-1, HP_Y_TOP, 768, 384);	
 		gc.restore();
-		drawRound(playerTwo.getWinRounds(), -80, -100);
+		drawRound(playerTwo.getWinRounds(), 224, -100);
 	}
 	
 	private void drawRound(int rounds, int x, int y) {
@@ -793,6 +868,9 @@ public class GameTimer extends AnimationTimer{
 		long twoMinutesInSec = TimeUnit.MINUTES.toSeconds(2);
 		
 		long timeLeft = countDownTime(twoMinutesInSec);
+		if (timeLeft < 0) {
+		    timeLeft = 0;
+		}
 		gc.setFont(pixelFont);  
 		gc.setFill(Color.WHITE);  
 		if(timeLeft >= 100) {
@@ -801,13 +879,8 @@ public class GameTimer extends AnimationTimer{
 		else if(timeLeft <= 99 && timeLeft >= 10) {
 			gc.fillText(""+timeLeft, 600, 104); 
 		}
-		else if(timeLeft >= 0){
+		else {
 			gc.fillText(""+timeLeft, 624, 104); 
-		}
-		if(timeLeft <= -1) {
-			if (!NetworkManager.isMultiplayer || NetworkManager.isHost) {
-			    checkLives(-1);
-			}
 		}
 	}
 	
