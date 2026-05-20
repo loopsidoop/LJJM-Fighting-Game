@@ -231,7 +231,7 @@ public class Player  implements Runnable {
 	        return;
 	    }
 		
-		// Check if player walked off a platform
+		// check if player walked off a platform
 		if (!isAirborne) {
 		    if (this.y < GROUND_Y) {
 		        boolean onPlatform = false;
@@ -248,11 +248,11 @@ public class Player  implements Runnable {
 		        }
 		        
 		        if (!onPlatform) {
-		            // If the hitbox shrinks off the ledge during an attack, ignore it.
+		            // if the hitbox shrinks off the ledge during an attack, ignore it.
 		            if (isBasic || isHeavy) {
-		                // Do nothing. Stay planted until the animation finishes.
+		                // do nothing, stay planted until the animation finishes.
 		            } else {
-		                // Normal ledge drop-off logic
+		                // normal ledge drop-off logic
 		                isAirborne = true;
 		                groundY = GROUND_Y;
 		                this.state = State.FALL;
@@ -292,7 +292,7 @@ public class Player  implements Runnable {
 	        }
 	        
 	        // hang time and gravity logic
-	        // If moving slowly at the peak of the jump, apply lower gravity for a "float" effect
+	        // if moving slowly at the peak of the jump, apply lower gravity so you kinda stay in the air a lil bit
 	        if (Math.abs(velocityY) < (GRAVITY * 2)) { 
 	            velocityY += GRAVITY * 0.5; // 50% gravity at the apex
 	        } else {
@@ -309,6 +309,7 @@ public class Player  implements Runnable {
 	            velocityY = (GRAVITY * 15);
 	        }
 
+	        // platform checks, since every map has different platforms
 	        boolean landedOnPlatform = false;
 	        if (velocityY > 0 && this.playerHitBox != null) {
 	            for (Rectangle2D platform : GameTimer.platforms) {
@@ -331,7 +332,7 @@ public class Player  implements Runnable {
 	            }
 	        }
 
-	        // ground collision (will change when platforms are added)
+	        // ground collision (the very buttom, so you dont fall into the void)
 	        if (!landedOnPlatform && this.y >= groundY) {
 	            this.y = groundY;
 	            isAirborne = false;
@@ -352,9 +353,15 @@ public class Player  implements Runnable {
 			groundY = GROUND_Y;
 			velocityY = JUMP_FORCE;
 			
-			if (holdingLeft) velocityX = -AIR_SPEED;
-			else if (holdingRight) velocityX = AIR_SPEED;
-			else velocityX = 0;
+			if (holdingLeft) {
+				velocityX = -AIR_SPEED;
+			}
+			else if (holdingRight) {
+				velocityX = AIR_SPEED;
+			}
+			else {
+				velocityX = 0;
+			}
 
 			if (this.state != State.JUMP) {
 				this.frameIndex = 0;
@@ -978,7 +985,7 @@ public class Player  implements Runnable {
 	}
 
 	private void updateJumpFallAnimation() {
-	    // Dynamically transition to FALL state on the server when passing the apex exactly
+	    // dynamically transition to FALL state on the server when passing the apex exactly
 	    if (this.state == State.JUMP && velocityY >= 0) {
 	        this.state = State.FALL;
 	        this.frameIndex = 0;
@@ -986,12 +993,12 @@ public class Player  implements Runnable {
 	    }
 
 	    if (this.state == State.JUMP) {
-	        // 1. ASCENDING: Map the 4 frames to the upward velocity
+	        // 4 frames are for upward velocity
 	        double ratio = Math.abs(velocityY) / Math.abs(JUMP_FORCE); 
-	        double progress = 1.0 - ratio; // Inverts to go from 0.0 to 1.0
+	        double progress = 1.0 - ratio; 
 	        frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
 	    } else if (this.state == State.FALL) {
-	        // 2. DESCENDING: Map the 4 frames to the downward fall
+	        // 4 frames for the downward fall
 	        double expectedMaxFall = GRAVITY * TARGET_APEX_FRAMES; 
 	        double progress = velocityY / expectedMaxFall;
 	        frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
@@ -1032,7 +1039,7 @@ public class Player  implements Runnable {
 				heavyAttackAnimation(sheet);
 			}
 			else if (state == State.JUMP || state == State.FALL) {
-	            updateJumpFallAnimation(); // Let velocity handle the frames
+	            updateJumpFallAnimation(); // let velocity handle the frames
 	        }
 			else {
 				frameIndex = (frameIndex + 1) % sheet.getFrameCount();  
