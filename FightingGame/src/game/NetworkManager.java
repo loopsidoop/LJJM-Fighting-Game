@@ -103,7 +103,8 @@ public class NetworkManager {
         // thread for LAN discovery (UDP)
         new Thread(() -> {
         	// temporary UDP socket for client connection to host
-            try (DatagramSocket udpSocket = new DatagramSocket()) {
+            try (DatagramSocket udpSocket = new DatagramSocket(
+        new java.net.InetSocketAddress(getLocalLanIp(), 0))) { 
                 udpSocket.setBroadcast(true); // host can broadcast its ip to client
                 String msg = "GAME_SERVER_ACTIVE_LABAN_JAN"; // secret ping message hehehe
                 byte[] buffer = msg.getBytes();
