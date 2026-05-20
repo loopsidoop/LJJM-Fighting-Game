@@ -38,9 +38,9 @@ public class GameTimer extends AnimationTimer{
 	
 	private static final long FRAME_DURATION = 1000 / 24;
     
-	public static int set_spd = 13;
+	public static int set_spd = 15;
 	public static int player_move_spd = set_spd;
-	public static int dash_dist = 150;
+	public static int dash_dist = 170;
 
 	private Player playerOne;
 	private Player playerTwo;

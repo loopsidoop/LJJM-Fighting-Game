@@ -79,6 +79,7 @@ public class GameOver {
 	private Label statusLabel;
 	private boolean localReady = false;
 	private boolean opponentReady = false;
+	private javafx.scene.control.TextField chatInputRef;
 
 	private void setStage() {
 		// set bg & bg overlay
@@ -125,7 +126,7 @@ public class GameOver {
 		}
 		statusLabel.setTextFill(Color.WHITE);
 		StackPane.setAlignment(statusLabel, Pos.CENTER);
-		statusLabel.setTranslateY(100);
+		statusLabel.setTranslateY(300);
 		this.root.getChildren().add(statusLabel);
 
 		if (NetworkManager.isMultiplayer) {
@@ -171,7 +172,51 @@ public class GameOver {
 		this.root.getChildren().add(btnHome);
 		this.root.getChildren().add(btnAgain);
 		
+		// chat box only for multiplayer
+		if (NetworkManager.isMultiplayer) {
+		    javafx.scene.layout.VBox chatBox = new javafx.scene.layout.VBox(5);
+		    chatBox.setMaxSize(300, 200);
+		    StackPane.setAlignment(chatBox, Pos.BOTTOM_LEFT);
+		    chatBox.setTranslateX(20);
+		    chatBox.setTranslateY(-20);
+		    
+		    javafx.scene.control.TextArea chatHistory = new javafx.scene.control.TextArea();
+		    chatHistory.setEditable(false);
+		    chatHistory.setWrapText(true);
+		    chatHistory.setPrefHeight(160);
+		    chatHistory.setStyle("-fx-control-inner-background: #000000AA; -fx-text-fill: white; -fx-font-family: monospace;");
+		    
+		    javafx.scene.control.TextField chatInput = new javafx.scene.control.TextField();
+		    chatInput.setPromptText("Type here to chat...");
+		    chatInput.setStyle("-fx-background-color: #222222; -fx-text-fill: white;");
+		    
+		    chatBox.getChildren().addAll(chatHistory, chatInput);
+		    this.root.getChildren().add(chatBox);
+		    
+		    this.chatInputRef = chatInput;
+		    
+		    chatInput.setOnAction(e -> {
+		        String msg = chatInput.getText().trim();
+		        if (!msg.isEmpty()) {
+		            String prefix = NetworkManager.isHost ? "P1: " : "P2: ";
+		            NetworkManager.sendChatMessage(prefix + msg);
+		            chatHistory.appendText(prefix + msg + "\n");
+		            chatInput.clear();
+		        }
+		    });
+		    
+		    NetworkManager.onChatMessage = (msg) -> {
+		        chatHistory.appendText(msg + "\n");
+		    };
+		}
+		
+		this.root.setFocusTraversable(true);
+		this.root.setOnMouseClicked(e -> {
+		    this.root.requestFocus();
+		});
+		
 		stage.setScene(this.scene);
+		this.root.requestFocus(); // force focus away from the textfield
 		stage.show();		
 	}
 
