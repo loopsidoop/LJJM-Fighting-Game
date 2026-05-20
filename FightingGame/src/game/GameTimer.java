@@ -53,8 +53,8 @@ public class GameTimer extends AnimationTimer{
 	public final static int P2_START_X = 1000; public final static int P2_START_Y = 500;
 	
 	private Image backgroundImage;
-	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/jungle.png").toExternalForm());
-	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desert.png").toExternalForm());
+	private Image jungle = new Image(getClass().getResource("/resources/images/background/game/junglePlatform.png").toExternalForm());
+	private Image desert = new Image(getClass().getResource("/resources/images/background/game/desertPlatform.png").toExternalForm());
 	private Image mountain = new Image(getClass().getResource("/resources/images/background/game/mountainPlatform.png").toExternalForm());
 	private Image cityClean = new Image(getClass().getResource("/resources/images/background/game/cityClean.png").toExternalForm());
 	private Image cityDirty = new Image(getClass().getResource("/resources/images/background/game/cityDirtyPlatform.png").toExternalForm());
@@ -141,8 +141,6 @@ public class GameTimer extends AnimationTimer{
 		switch (bg) {
 		case "mountain": 
 			backgroundImage = mountain; 
-			// Example placeholder rock platform for mountain
-//			platforms.add(new Rectangle2D(50, 450, 200, 20));
 			platforms.add(new Rectangle2D(100, 475, 360, 20)); // left platform
 			platforms.add(new Rectangle2D(865, 475, 360, 20)); // right platform
 			platforms.add(new Rectangle2D(490, 315, 360, 20)); // middle platform
@@ -154,12 +152,14 @@ public class GameTimer extends AnimationTimer{
 			break;
 		case "desert": 
 			backgroundImage = desert; 
-			break;
-		case "cityClean": 
-			backgroundImage = cityClean; 
+//			platforms.add(new Rectangle2D(490, 475, 470, 20)); // middle platform
+			platforms.add(new Rectangle2D(330, 475, 630, 20)); // middle platform
 			break;
 		case "jungle": 
 			backgroundImage = jungle; 
+			platforms.add(new Rectangle2D(125, 315, 300, 20)); // left platform
+			platforms.add(new Rectangle2D(930, 315, 275, 20)); // right platform
+			platforms.add(new Rectangle2D(510, 475, 320, 20)); // middle platform
 			break;
 		}
 	}

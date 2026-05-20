@@ -234,8 +234,7 @@ public class Select extends AnimationTimer{
 		switch (background) {
 		case "mountain": background = "cityDirty"; bgImg = cityDirty; break;
 		case "cityDirty": background = "desert"; bgImg = desert; break;
-		case "desert": background = "cityClean"; bgImg = cityClean; break;
-		case "cityClean": background = "jungle"; bgImg = jungle; break;
+		case "desert": background = "jungle"; bgImg = jungle; break;
 		case "jungle": background = "mountain"; bgImg = mountain; break;
 		}
 	}
@@ -245,8 +244,7 @@ public class Select extends AnimationTimer{
 		case "mountain": background = "jungle"; bgImg = jungle; break;
 		case "cityDirty": background = "mountain"; bgImg = mountain; break;
 		case "desert": background = "cityDirty"; bgImg = cityDirty; break;
-		case "cityClean": background = "desert"; bgImg = desert; break;
-		case "jungle": background = "cityClean"; bgImg = cityClean; break;
+		case "jungle": background = "desert"; bgImg = desert; break;
 		}
 	}
 
