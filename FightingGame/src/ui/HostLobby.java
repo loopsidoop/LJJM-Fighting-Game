@@ -10,10 +10,10 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
@@ -39,16 +39,17 @@ public class HostLobby extends AnimationTimer {
         this.gc = this.canvas.getGraphicsContext2D();
 
         // Waiting text
-        Text waitingText = new Text("Waiting for player...");
-        waitingText.setFont(Font.font("Verdana", FontWeight.BOLD, 40));
+        Text waitingText = new Text("Waiting for opponent...");
+        waitingText.setFont(Font.loadFont(getClass().getResource("/resources/font/pixelFont.ttf").toExternalForm(), 40));
         waitingText.setFill(Color.WHITE);
         StackPane.setAlignment(waitingText, Pos.CENTER);
         waitingText.setTranslateY(-50);
 
         // Cancel button
-        Button btnCancel = new Button("Cancel");
-        btnCancel.setFont(Font.font("Verdana", FontWeight.BOLD, 20));
-        btnCancel.setStyle("-fx-background-color: #ff4444; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5;");
+        Image cancelImg = new Image(getClass().getResource("/resources/images/ui/buttons/cancelBtn.png").toExternalForm());
+        Button btnCancel = new Button();
+        btnCancel.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        btnCancel.setGraphic(new ImageView(cancelImg));
         StackPane.setAlignment(btnCancel, Pos.CENTER);
         btnCancel.setTranslateY(50);
 
