@@ -79,13 +79,8 @@ public class JoinLobby extends AnimationTimer {
         Menu.animateBtn(btnConnect);
         Menu.animateBtn(btnBack);
 
-        javafx.scene.control.TextField manualIpInput = new javafx.scene.control.TextField();
-        manualIpInput.setPromptText("Or enter Host IP manually...");
-        manualIpInput.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-font-size: 16px;");
-        manualIpInput.setMaxWidth(300);
-
         btnBox.getChildren().addAll(btnConnect, btnBack);
-        vbox.getChildren().addAll(title, serverList, manualIpInput, btnBox);
+        vbox.getChildren().addAll(title, serverList, btnBox);
 
         this.root.getChildren().addAll(this.canvas, vbox);
 
@@ -95,18 +90,10 @@ public class JoinLobby extends AnimationTimer {
         });
 
         btnConnect.setOnAction(e -> {
-            String manualIp = manualIpInput.getText().trim();
             String selectedIp = serverList.getSelectionModel().getSelectedItem();
-            
-            if (!manualIp.isEmpty()) {
-                NetworkManager.stopDiscoveryClient();
-                connectToServer(manualIp);
-            } else if (selectedIp != null) {
+            if (selectedIp != null) {
                 NetworkManager.stopDiscoveryClient();
                 connectToServer(selectedIp);
-            } else {
-                Alert alert = new Alert(AlertType.WARNING, "Please select a server or enter an IP manually.");
-                alert.show();
             }
         });
 
