@@ -225,60 +225,45 @@ public class Player  implements Runnable {
 
 	// ----------------------------------------------------------------------------
 	
-//	public void applyPhysics() {
-//		if (isAirborne) {
-//			this.y += velocityY;
-//			this.x += velocityX;
-//			velocityY += GRAVITY;
-//			
-//	        // If the player is near the top of their jump (moving very slowly up or down)
-//	        if (Math.abs(velocityY) < (15.0 * SCALE)) { 
-//	            velocityY += GRAVITY * 0.4; // Apply only 40% gravity so they float momentarily
-//	        } else {
-//	            velocityY += GRAVITY;       // Otherwise, apply normal fast gravity
-//	        }
-//	        // ---------------------------
-//
-//			if (this.y >= groundY) {
-//				this.y = groundY;
-//				isAirborne = false;
-//				velocityY = 0;
-//				velocityX = 0;
-//				if (state == State.JUMP || state == State.HURT || state == State.BLOCK) {
-//					idle();
-//				}
-//			}
-//		}
-//	}
-	
 	public void applyPhysics() {
 		if (NetworkManager.isMultiplayer && !NetworkManager.isHost) {
 	        return;
 	    }
 		
-	    // Check if player walked off a platform
-	    if (!isAirborne) {
-	        if (this.y < GROUND_Y) {
-	            boolean onPlatform = false;
-	            this.updateHitBox();
-	            if (this.playerHitBox != null) {
-	                for (Rectangle2D platform : GameTimer.platforms) {
-	                    if (this.playerHitBox.getMaxX() >= platform.getMinX() &&
-	                        this.playerHitBox.getMinX() <= platform.getMaxX() &&
-	                        Math.abs(this.groundY - (platform.getMinY() - (320 * SCALE))) < 2.0) {
-	                        onPlatform = true;
-	                        break;
-	                    }
-	                }
-	            }
-	            if (!onPlatform) {
-	                isAirborne = true;
-	                groundY = GROUND_Y;
-	                this.state = State.FALL;
-	                this.frameIndex = 0;
-	            }
-	        }
-	    }
+		// Check if player walked off a platform
+		if (!isAirborne) {
+		    if (this.y < GROUND_Y) {
+		        boolean onPlatform = false;
+		        this.updateHitBox();
+		        if (this.playerHitBox != null) {
+		            for (Rectangle2D platform : GameTimer.platforms) {
+		                if (this.playerHitBox.getMaxX() >= platform.getMinX() &&
+		                    this.playerHitBox.getMinX() <= platform.getMaxX() &&
+		                    Math.abs(this.groundY - (platform.getMinY() - (320 * SCALE))) < 2.0) {
+		                    onPlatform = true;
+		                    break;
+		                }
+		            }
+		        }
+		        
+		        if (!onPlatform) {
+		            // --- NEW: Anchor the player if they are actively attacking ---
+		            // If the hitbox shrinks off the ledge during an attack, ignore it.
+		            if (isBasic || isHeavy) {
+		                // Do nothing. Stay planted until the animation finishes.
+		            } else {
+		                // Normal ledge drop-off logic
+		                isAirborne = true;
+		                groundY = GROUND_Y;
+		                this.state = State.FALL;
+		                this.frameIndex = 0;
+		                
+		                this.isBlock = false;
+		                this.isDash = false;
+		            }
+		        }
+		    }
+		}
 
 	    if (isAirborne) {
 	        double prevY = this.y;
