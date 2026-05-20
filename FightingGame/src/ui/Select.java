@@ -78,13 +78,14 @@ public class Select extends AnimationTimer{
 
 	// font
 	public final Font pixelFont = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 30);
+	public final Font pixelFont20 = Font.loadFont(getClass().getResourceAsStream("/resources/font/pixelFont.ttf"), 20);
 	
 	// images
 	private Image leftImg = new Image(getClass().getResource("/resources/images/ui/buttons/backBtn.png").toExternalForm());
 	private Image rightImg = new Image(getClass().getResource("/resources/images/ui/buttons/rightBtn.png").toExternalForm());
 	private Image startImg = new Image(getClass().getResource("/resources/images/ui/buttons/startBtn.png").toExternalForm());
-	
-	
+	private Image readyImg = new Image(getClass().getResource("/resources/images/ui/buttons/readyBtn.png").toExternalForm());
+
 	private boolean havePlayersSelected = false;
 	private boolean doneWithCharSelect = false;
 	private boolean isBgButtonAdded = false;
@@ -318,8 +319,6 @@ public class Select extends AnimationTimer{
 		gc.drawImage(p1Sheet.getImage(), frameIndex * p1Sheet.getFrameWidth(), 0, p1Sheet.getFrameWidth(), p1Sheet.getFrameHeight(), p1SelectionX, selectionY, p1Sheet.getFrameWidth(), p1Sheet.getFrameHeight());
 		gc.drawImage(p2Sheet.getImage(), frameIndexp2 * p2Sheet.getFrameWidth(), 0, p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight(), p2SelectionX, selectionY, p2Sheet.getFrameWidth(), p2Sheet.getFrameHeight());
 		
-	    if (p1HasSelected) gc.fillText("P1: " + p1Character, p1SelectionX + 50, selectionY + 50);
-	    if (p2HasSelected) gc.fillText("P2: " + p2Character, p2SelectionX + 50, selectionY + 50);
 	    
 	    if (p1HasSelected && p2HasSelected && !isBgButtonAdded) {
 	        havePlayersSelected = true;
@@ -345,22 +344,33 @@ public class Select extends AnimationTimer{
 		StackPane.setAlignment(btnRight, Pos.CENTER_RIGHT);  
 		btnRight.setTranslateX(-50);  
 		
-		// custom ready for multiplayer
-		Button btnReady = new Button("READY");
-		btnReady.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 24px; -fx-font-weight: bold;");
-		StackPane.setAlignment(btnReady, Pos.CENTER);  		
+		// ready button
+		Button btnReady = new Button();
+		ImageView btnReadyImg = new ImageView(readyImg);
+		btnReady.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+		btnReady.setGraphic(btnReadyImg);
+		if (game.NetworkManager.isMultiplayer) {
+			StackPane.setAlignment(btnReady, Pos.BOTTOM_CENTER);
+			btnReady.setTranslateY(-50);
+		} else {
+			StackPane.setAlignment(btnReady, Pos.CENTER);
+		}
 
 		// default p1, not yet ready
 		javafx.scene.control.Label p1ReadyLabel = new javafx.scene.control.Label("P1: Not Ready");
-		p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
+		p1ReadyLabel.setFont(pixelFont20);
+		p1ReadyLabel.setStyle("-fx-text-fill: red;");
 		StackPane.setAlignment(p1ReadyLabel, Pos.CENTER_LEFT);
-		p1ReadyLabel.setTranslateX(p1SelectionX + 50); p1ReadyLabel.setTranslateY(150);
+		p1ReadyLabel.setTranslateX(p1SelectionX + 110);
+		p1ReadyLabel.setTranslateY(selectionY + 50 - Menu.WINDOW_HEIGHT / 2);
 
 		// default p2, not yet ready
 		javafx.scene.control.Label p2ReadyLabel = new javafx.scene.control.Label("P2: Not Ready");
-		p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: red;");
+		p2ReadyLabel.setFont(pixelFont20);
+		p2ReadyLabel.setStyle("-fx-text-fill: red;");
 		StackPane.setAlignment(p2ReadyLabel, Pos.CENTER_LEFT);
-		p2ReadyLabel.setTranslateX(p2SelectionX + 50); p2ReadyLabel.setTranslateY(150);
+		p2ReadyLabel.setTranslateX(p2SelectionX + 110);
+		p2ReadyLabel.setTranslateY(selectionY + 50 - Menu.WINDOW_HEIGHT / 2);
 
 		// only host can ready
 		if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isHost) {
@@ -397,14 +407,14 @@ public class Select extends AnimationTimer{
 					game.NetworkManager.sendClientReady(); 
 					
 					// update local label
-					if(game.NetworkManager.localPlayerId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-					if(game.NetworkManager.localPlayerId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
+					if(game.NetworkManager.localPlayerId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-text-fill: #4CAF50;"); }
+					if(game.NetworkManager.localPlayerId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-text-fill: #4CAF50;"); }
 					
 					if (game.NetworkManager.isHost) checkStartGame();
 				} else {
 					p1ReadyToStart = true; p2ReadyToStart = true;
-					p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
-					p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;");
+					p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-text-fill: #4CAF50;");
+					p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-text-fill: #4CAF50;");
 					checkStartGame();
 				}
 			}
@@ -424,8 +434,8 @@ public class Select extends AnimationTimer{
 
 		// client side ready
 		game.NetworkManager.onClientReady = (rId) -> {
-		    if (rId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
-		    if (rId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #4CAF50;"); }
+		    if (rId == 2) { p2ReadyToStart = true; p2ReadyLabel.setText("P2: READY"); p2ReadyLabel.setStyle("-fx-text-fill: #4CAF50;"); }
+		    if (rId == 1) { p1ReadyToStart = true; p1ReadyLabel.setText("P1: READY"); p1ReadyLabel.setStyle("-fx-text-fill: #4CAF50;"); }
   			if(game.NetworkManager.isHost) checkStartGame();
   		};
 
