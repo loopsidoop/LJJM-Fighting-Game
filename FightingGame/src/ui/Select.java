@@ -44,8 +44,8 @@ public class Select extends AnimationTimer{
 	private Image bgImg = charSelectBgImg;	
 	
 	// spawn positions (1280 total width)
-	private int p1SelectionX = 250; 
-	private int p2SelectionX = 650; 
+	private int p1SelectionX = game.NetworkManager.isMultiplayer ? 350 : 150;
+	private int p2SelectionX = game.NetworkManager.isMultiplayer ? 720 : 750;
 	private int selectionY = 300;
 	private String p1Character = "blueBoxer"; 
 	private String p2Character = "greenBoxer"; 
