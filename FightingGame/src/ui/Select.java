@@ -425,6 +425,15 @@ public class Select extends AnimationTimer{
 			stage.setScene(gameObj.getScene());
 		};
 
+		if (game.NetworkManager.isMultiplayer) {
+			javafx.scene.control.Label hostOnlyLabel = new javafx.scene.control.Label("Only the host can choose the battleground");
+			hostOnlyLabel.setFont(pixelFont20);
+			hostOnlyLabel.setStyle("-fx-text-fill: white;");
+			StackPane.setAlignment(hostOnlyLabel, Pos.CENTER);
+			hostOnlyLabel.setTranslateY(-150);
+			this.root.getChildren().add(hostOnlyLabel);
+		}
+
 		this.root.getChildren().addAll(btnLeft, btnRight, btnReady, p1ReadyLabel, p2ReadyLabel);
 	}
 
