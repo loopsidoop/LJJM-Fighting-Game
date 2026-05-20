@@ -414,25 +414,31 @@ public class NetworkManager {
 
     // sends key inputs in the tcp network
     public static void sendKeyEvent(boolean pressed, KeyCode code) {
-        try {
-            if (isHost) {
-            	// sends the key input to the client
-                if (connectedClient != null) {
-                    connectedClient.out.writeByte(PACKET_KEY_EVENT);
-                    connectedClient.out.writeBoolean(pressed);
-                    connectedClient.out.writeUTF(code.name());
-                    connectedClient.out.flush();
+        new Thread(() -> {
+            try {
+                if (isHost) {
+                	// sends the key input to the client
+                    if (connectedClient != null && connectedClient.out != null) {
+                        synchronized(connectedClient.out) {
+                            connectedClient.out.writeByte(PACKET_KEY_EVENT);
+                            connectedClient.out.writeBoolean(pressed);
+                            connectedClient.out.writeUTF(code.name());
+                            connectedClient.out.flush();
+                        }
+                    }
+                } else if (clientOut != null) {
+                	// send key input to host
+                    synchronized(clientOut) {
+                        clientOut.writeByte(PACKET_KEY_EVENT);
+                        clientOut.writeBoolean(pressed);
+                        clientOut.writeUTF(code.name());
+                        clientOut.flush();
+                    }
                 }
-            } else if (clientOut != null) {
-            	// send key input to host
-                clientOut.writeByte(PACKET_KEY_EVENT);
-                clientOut.writeBoolean(pressed);
-                clientOut.writeUTF(code.name());
-                clientOut.flush();
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        }).start();
     }
 
     public static void sendArenaUpdate(String arenaName) {

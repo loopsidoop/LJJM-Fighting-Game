@@ -139,8 +139,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/BlueBoxerJump.png", 4, 384, 384);
@@ -155,8 +155,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/GreenBoxerJump.png", 4, 384, 384);
@@ -171,8 +171,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/PinkBoxerJump.png", 4, 384, 384);
@@ -187,8 +187,8 @@ public class Player  implements Runnable {
 			this.heavyAttkSheetSecond = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHeavySecond.png", 9, 512, 384);
 			this.hurtSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerHurt.png", 10, 384, 384);
 			this.blockSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerBlock.png", 8, 384, 384);
-			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashRight.png", 5, 384, 384);
-			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashLeft.png", 5, 384, 384);
+			this.dashSheetRight = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashRight.png", 8, 384, 384);
+			this.dashSheetLeft = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerDashLeft.png", 8, 384, 384);
 			this.winSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerWin.png", 12, 384, 384);
 			this.deathSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerLose.png", 12, 512, 384);
 			this.jumpSheet = new SpriteSheet(this.x, this.y, "/resources/images/spritesheets/RedBoxerJump.png", 4, 384, 384);
