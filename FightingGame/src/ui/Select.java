@@ -111,11 +111,16 @@ public class Select extends AnimationTimer{
 		final game.MultiplayerInputManager finalInputManager = inputManager;
 
 		scene.setOnKeyPressed(e -> {
-			if (this.chatInputRef != null && this.chatInputRef.isFocused()) return;
+			if (this.chatInputRef != null && this.chatInputRef.isFocused()) 
+				{ 
+					return;
+				}
 			KeyCode code = e.getCode();
 			if (game.NetworkManager.isMultiplayer && !game.NetworkManager.isInjecting) {
 				KeyCode translated = finalInputManager.translateLocalKey(code);
-				if (translated == null) return; // ignore inputs not belonging to the local player
+				if (translated == null) {
+					return; // ignore inputs not belonging to the local player
+				}
 				code = translated;
 				game.NetworkManager.sendKeyEvent(true, code);
 			}
@@ -123,23 +128,29 @@ public class Select extends AnimationTimer{
 		});
 		this.root.getChildren().add(this.canvas);
 		
+		// chat box only for multiplayer
 		if (game.NetworkManager.isMultiplayer) {
+			// create box for the chat
 		    javafx.scene.layout.VBox chatBox = new javafx.scene.layout.VBox(5);
 		    chatBox.setMaxSize(300, 200);
 		    StackPane.setAlignment(chatBox, Pos.BOTTOM_LEFT);
 		    chatBox.setTranslateX(20);
 		    chatBox.setTranslateY(-20);
 		    
+		    // chat history design
 		    javafx.scene.control.TextArea chatHistory = new javafx.scene.control.TextArea();
 		    chatHistory.setEditable(false);
 		    chatHistory.setWrapText(true);
 		    chatHistory.setPrefHeight(160);
 		    chatHistory.setStyle("-fx-control-inner-background: #000000AA; -fx-text-fill: white; -fx-font-family: monospace;");
 		    
+		    
+		    // player can input for chat
 		    javafx.scene.control.TextField chatInput = new javafx.scene.control.TextField();
 		    chatInput.setPromptText("Type here to chat...");
 		    chatInput.setStyle("-fx-background-color: #222222; -fx-text-fill: white;");
 		    
+		    // add the children of chatBox and add chatBox to root
 		    chatBox.getChildren().addAll(chatHistory, chatInput);
 		    this.root.getChildren().add(chatBox);
 		    
@@ -166,7 +177,7 @@ public class Select extends AnimationTimer{
 		});
 		
 		this.setStage();
-		this.root.requestFocus(); // Force focus away from the textfield
+		this.root.requestFocus(); // force focus away from the textfield
 		this.start();
 		playMusic(gamePlaySong);
 	}

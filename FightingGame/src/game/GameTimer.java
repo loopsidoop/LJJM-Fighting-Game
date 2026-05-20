@@ -288,13 +288,13 @@ public class GameTimer extends AnimationTimer{
             
             if (code == rightKey) { 
                 if (p1KeyReleased && currentTime - p1LastRightDashTime >= DASH_COOLDOWN 
-                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerOne.isAirborne) {
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
                     playerOne.dashRight();
                     p1LastRightDashTime = currentTime;
                 }
             } else if (code == leftKey) { 
                 if (p1KeyReleased && currentTime - p1LastLeftDashTime >= DASH_COOLDOWN 
-                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerOne.isAirborne) {
+                        && code == p1PrevCode && currentTime - p1LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
                     playerOne.dashLeft();
                     p1LastLeftDashTime = currentTime;
                 }
@@ -310,13 +310,13 @@ public class GameTimer extends AnimationTimer{
             
             if (code == rightKey) { 
                 if (p2KeyReleased && currentTime - p2LastRightDashTime >= DASH_COOLDOWN 
-                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerTwo.isAirborne) {
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
                     playerTwo.dashRight();
                     p2LastRightDashTime = currentTime;
                 }
             } else if (code == leftKey) { 
                 if (p2KeyReleased && currentTime - p2LastLeftDashTime >= DASH_COOLDOWN 
-                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD && !playerTwo.isAirborne) {
+                        && code == p2PrevCode && currentTime - p2LastKeyPressTime <= DOUBLE_TAP_THRESHOLD) {
                     playerTwo.dashLeft();
                     p2LastLeftDashTime = currentTime;
                 }
@@ -829,20 +829,30 @@ public class GameTimer extends AnimationTimer{
 	private void renderHealth() {		
         double frameWidth = healthBarSheet.getFrameWidth();
         double frameHeight = healthBarSheet.getFrameHeight();
+        double S = 0.7; // UI scale factor (70% size)
 	
-        // P1 Top Left
+        // P1 Top Left (Anchored to Top Left)
         gc.save(); 
-        gc.scale(1, 1); 
+        gc.scale(S, S); 
 		gc.drawImage(healthBarSheet.getImage(), (10-playerOne.getLives()) * frameWidth, 0, frameWidth, frameHeight, -96, HP_Y_TOP, 768, 384);
-		gc.restore();
 		drawRound(playerOne.getWinRounds(), -24, -100);
+		gc.restore();
 		
-		// P2 Top Right (Flipped)
+		// P2 Top Right (Anchored to Top Right)
 		gc.save(); 
+        gc.translate(Menu.WINDOW_WIDTH, 0);
+        gc.scale(S, S);
+        gc.translate(-Menu.WINDOW_WIDTH, 0);
+        
+        // Flipped Health Bar
+        gc.save();
 		gc.scale(-1, 1); 
 		gc.drawImage(healthBarSheet.getImage(), (10-playerTwo.getLives()) * frameWidth, 0, frameWidth, frameHeight, (800+frameWidth)*-1, HP_Y_TOP, 768, 384);	
 		gc.restore();
+        
+        // Standard Rounds
 		drawRound(playerTwo.getWinRounds(), 224, -100);
+		gc.restore();
 	}
 	
 	private void drawRound(int rounds, int x, int y) {
@@ -860,10 +870,17 @@ public class GameTimer extends AnimationTimer{
 	}
 	
 	private void renderTime() {
+        double S = 0.7; // UI scale factor
+        gc.save();
+        gc.translate(Menu.WINDOW_WIDTH / 2.0, 0);
+        gc.scale(S, S);
+        gc.translate(-Menu.WINDOW_WIDTH / 2.0, 0);
+        
         if (isRoundStarting && disableKeys) {
             gc.setFont(pixelFont);  
             gc.setFill(Color.WHITE);  
             gc.fillText("120", 576, 104); 
+            gc.restore();
             return;
         }
 
@@ -884,6 +901,7 @@ public class GameTimer extends AnimationTimer{
 		else {
 			gc.fillText(""+timeLeft, 624, 104); 
 		}
+        gc.restore();
 	}
 	
 	private void render() {
