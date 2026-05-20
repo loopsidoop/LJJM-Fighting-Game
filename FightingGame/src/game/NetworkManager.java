@@ -36,8 +36,10 @@ public class NetworkManager {
     public static final byte PACKET_PLAY_AGAIN = 7;
     public static final byte PACKET_OPPONENT_LEFT = 8;
     public static final byte PACKET_MATCH_OVER = 9;
+    public static final byte PACKET_CHAT = 10;
 
     public static Consumer<String> onArenaUpdate;
+    public static Consumer<String> onChatMessage;
     public static java.util.function.Consumer<Integer> onClientReady;
     public static java.util.function.Consumer<Integer> onMatchOver;
     public static Runnable onStartGame;
@@ -401,6 +403,12 @@ public class NetworkManager {
             Platform.runLater(() -> {
                 if (onMatchOver != null) onMatchOver.accept(winnerId);
             });
+        // THIS IS A CHAT PACKET
+        } else if (packetType == PACKET_CHAT) {
+            String msg = inStream.readUTF();
+            Platform.runLater(() -> {
+                if (onChatMessage != null) onChatMessage.accept(msg);
+            });
         }
     }
 
@@ -438,6 +446,24 @@ public class NetworkManager {
             } else if (clientOut != null) {
                 clientOut.writeByte(PACKET_ARENA_UPDATE);
                 clientOut.writeUTF(arenaName);
+                clientOut.flush();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendChatMessage(String msg) {
+        try {
+            if (isHost) {
+                if (connectedClient != null) {
+                    connectedClient.out.writeByte(PACKET_CHAT);
+                    connectedClient.out.writeUTF(msg);
+                    connectedClient.out.flush();
+                }
+            } else if (clientOut != null) {
+                clientOut.writeByte(PACKET_CHAT);
+                clientOut.writeUTF(msg);
                 clientOut.flush();
             }
         } catch (IOException e) {
