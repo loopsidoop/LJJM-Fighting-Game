@@ -928,9 +928,11 @@ public class Player  implements Runnable {
 	}
 
 	public void dashAnimation(SpriteSheet sheet) {
-		if (frameIndex+1 < sheet.getFrameCount()/2) {
-			frameIndex++;
-		} 
+		if (frameIndex + 2 < sheet.getFrameCount()) {
+			frameIndex += 2;
+		} else if (frameIndex + 1 < sheet.getFrameCount()) {
+		    frameIndex++;
+		}
 		else { // animation is finished
 			isDash = false; 
 			if (isAirborne) {
@@ -976,26 +978,18 @@ public class Player  implements Runnable {
 	}
 
 	private void updateJumpFallAnimation() {
-	    // We use the same hang-time threshold you established in your physics logic
-	    double apexThreshold = GRAVITY * 2.0;
-
-	    // Dynamically transition to FALL state on the server when passing the apex
-	    if (this.state == State.JUMP && velocityY > apexThreshold) {
+	    // Dynamically transition to FALL state on the server when passing the apex exactly
+	    if (this.state == State.JUMP && velocityY >= 0) {
 	        this.state = State.FALL;
 	        this.frameIndex = 0;
 	        this.lastUpdateTime = System.currentTimeMillis();
 	    }
 
 	    if (this.state == State.JUMP) {
-	        if (velocityY < -apexThreshold) {
-	            // 1. ASCENDING: Map the 4 frames to the upward velocity
-	            double ratio = velocityY / JUMP_FORCE; 
-	            double progress = 1.0 - ratio; // Inverts to go from 0.0 to 1.0
-	            frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
-	        } else {
-	            // APEX HANG
-	            frameIndex = 3; 
-	        }
+	        // 1. ASCENDING: Map the 4 frames to the upward velocity
+	        double ratio = Math.abs(velocityY) / Math.abs(JUMP_FORCE); 
+	        double progress = 1.0 - ratio; // Inverts to go from 0.0 to 1.0
+	        frameIndex = (int) Math.min(3, Math.max(0, progress * 4));
 	    } else if (this.state == State.FALL) {
 	        // 2. DESCENDING: Map the 4 frames to the downward fall
 	        double expectedMaxFall = GRAVITY * TARGET_APEX_FRAMES; 
