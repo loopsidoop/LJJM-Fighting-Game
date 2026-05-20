@@ -42,17 +42,20 @@ public class Menu extends AnimationTimer {
 	private static final int SPRITESHEET_TOTAL_FRAMES = 16;
 
 	// spawn positions
-	private int ninjaX = 500;
-	private int boxerX = 650;
-	private int knightX = 800; 
-	private int ninjaY = 320;
-	private int boxerY = 300;
-	private int knightY = 280;
+	private int redBoxerX   = 420;
+	private int blueBoxerX  = 570;
+	private int greenBoxerX = 740;
+	private int pinkBoxerX  = 900;
+	private int redBoxerY   = 325;
+	private int blueBoxerY  = 280;
+	private int greenBoxerY = 310;
+	private int pinkBoxerY  = 280;
 
 	// sprite sheets
-	private SpriteSheet boxerRun = new SpriteSheet(this.boxerX, this.boxerY,"/resources/images/spritesheets/BoxerRun.png", 16, 384, 384);
-	private SpriteSheet knightRun = new SpriteSheet(this.knightX, this.knightY,"/resources/images/spritesheets/KnightRun.png", 16, 384, 384);
-	private SpriteSheet ninjaRun= new SpriteSheet(this.ninjaX, this.ninjaY,"/resources/images/spritesheets/NinjaRun.png", 16, 384, 384);
+	private SpriteSheet redBoxerRun   = new SpriteSheet(this.redBoxerX,   this.redBoxerY,   "/resources/images/spritesheets/RedBoxerRun.png",   16, 384, 384);
+	private SpriteSheet blueBoxerRun  = new SpriteSheet(this.blueBoxerX,  this.blueBoxerY,  "/resources/images/spritesheets/BlueBoxerRun.png",  16, 384, 384);
+	private SpriteSheet greenBoxerRun = new SpriteSheet(this.greenBoxerX, this.greenBoxerY, "/resources/images/spritesheets/GreenBoxerRun.png", 16, 384, 384);
+	private SpriteSheet pinkBoxerRun  = new SpriteSheet(this.pinkBoxerX,  this.pinkBoxerY,  "/resources/images/spritesheets/PinkBoxerRun.png",  16, 384, 384);
 
 	// bg sprite sheet
 	private Image bgImgGif = new Image(getClass().getResource("/resources/images/background/menu.gif").toExternalForm()); 
@@ -228,23 +231,33 @@ public class Menu extends AnimationTimer {
 	private void render() {
 		gc.clearRect(0, 0, Menu.WINDOW_WIDTH, Menu.WINDOW_HEIGHT);
 		// title
-		gc.drawImage(titleImg, 400, 30);
+		gc.drawImage(titleImg, 400, 20);
 
-		// sprites
-		gc.drawImage(boxerRun.getImage(),
-				frameIndex * boxerRun.getFrameWidth(), 0,
-				boxerRun.getFrameWidth(), boxerRun.getFrameHeight(),
-				boxerX, boxerY, boxerRun.getFrameWidth(), boxerRun.getFrameHeight());
+		// sprites — each boxer starts at a different frame offset for staggered animation
+		int redFrame   = frameIndex % SPRITESHEET_TOTAL_FRAMES;
+		int blueFrame  = (frameIndex + 4)  % SPRITESHEET_TOTAL_FRAMES;
+		int greenFrame = (frameIndex + 8)  % SPRITESHEET_TOTAL_FRAMES;
+		int pinkFrame  = (frameIndex + 12) % SPRITESHEET_TOTAL_FRAMES;
 
-		gc.drawImage(ninjaRun.getImage(),
-				frameIndex * ninjaRun.getFrameWidth(), 0,
-				ninjaRun.getFrameWidth(), ninjaRun.getFrameHeight(),
-				ninjaX, ninjaY, ninjaRun.getFrameWidth(), ninjaRun.getFrameHeight());
+		gc.drawImage(redBoxerRun.getImage(),
+				redFrame * redBoxerRun.getFrameWidth(), 0,
+				redBoxerRun.getFrameWidth(), redBoxerRun.getFrameHeight(),
+				redBoxerX, redBoxerY, redBoxerRun.getFrameWidth(), redBoxerRun.getFrameHeight());
 
-		gc.drawImage(knightRun.getImage(),
-				frameIndex * knightRun.getFrameWidth(), 0,
-				knightRun.getFrameWidth(), knightRun.getFrameHeight(),
-				knightX, knightY, knightRun.getFrameWidth(), knightRun.getFrameHeight());
+		gc.drawImage(blueBoxerRun.getImage(),
+				blueFrame * blueBoxerRun.getFrameWidth(), 0,
+				blueBoxerRun.getFrameWidth(), blueBoxerRun.getFrameHeight(),
+				blueBoxerX, blueBoxerY, blueBoxerRun.getFrameWidth(), blueBoxerRun.getFrameHeight());
+
+		gc.drawImage(greenBoxerRun.getImage(),
+				greenFrame * greenBoxerRun.getFrameWidth(), 0,
+				greenBoxerRun.getFrameWidth(), greenBoxerRun.getFrameHeight(),
+				greenBoxerX, greenBoxerY, greenBoxerRun.getFrameWidth(), greenBoxerRun.getFrameHeight());
+
+		gc.drawImage(pinkBoxerRun.getImage(),
+				pinkFrame * pinkBoxerRun.getFrameWidth(), 0,
+				pinkBoxerRun.getFrameWidth(), pinkBoxerRun.getFrameHeight(),
+				pinkBoxerX, pinkBoxerY, pinkBoxerRun.getFrameWidth(), pinkBoxerRun.getFrameHeight());
 	}
 
 	@Override
